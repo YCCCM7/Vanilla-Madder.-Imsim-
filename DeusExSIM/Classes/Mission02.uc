@@ -556,19 +556,22 @@ function Timer()
 			flags.SetBool('MS_BumTurned', True,, 3);
 		}
 		
-		ClinicKeypad = GetClinicKeypad();
-		if (Flags.GetBool('BoughtClinicPlan'))
+		if (!class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 		{
-			if (ClinicKeypad != None)
+			ClinicKeypad = GetClinicKeypad();
+			if (Flags.GetBool('BoughtClinicPlan'))
 			{
-				ClinicKeypad.ValidCode = "2153";
+				if (ClinicKeypad != None)
+				{
+					ClinicKeypad.ValidCode = "2153";
+				}
 			}
-		}
-		else
-		{
-			if (ClinicKeypad != None)
+			else
 			{
-				ClinicKeypad.ValidCode = "sup?";
+				if (ClinicKeypad != None)
+				{
+					ClinicKeypad.ValidCode = "sup?";
+				}
 			}
 		}
 	}
