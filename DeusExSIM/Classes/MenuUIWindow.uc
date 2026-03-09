@@ -677,8 +677,10 @@ function ProcessCustomMenuButton(string key)
 
 function StartNewGame()
 {
+	local VMDBufferPlayer VMP;
 	local class<MenuUIWindow> LoadClass;
 	
+	VMP = VMDBufferPlayer(Player);
 	// Check to see if the player has already ran the training mission
 	// or been prompted
 	//--------------------
@@ -694,14 +696,21 @@ function StartNewGame()
 	else
 	{*/
 		//MADDERS: Character customization, ahoy!
-		if (!Player.IsA('Trestkon'))
-		{
-			player.ConsoleCommand("Open 00_CharacterSetup");
-		}
+		//if (!Player.IsA('Trestkon'))
+		//{
+			if (VMP == None || VMP.bDidVMDTraining)
+			{
+				player.ConsoleCommand("Open 00_CharacterSetup");
+			}
+			else
+			{
+				VMP.StartVMDTrainingMission();
+			}
+		/*}
 		else
 		{
 			root.InvokeMenuScreen(Class'MenuSelectDifficulty');
-		}
+		}*/
 	//}
 }
 
