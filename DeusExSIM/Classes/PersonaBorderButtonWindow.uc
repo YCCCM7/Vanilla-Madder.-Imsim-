@@ -264,7 +264,7 @@ defaultproperties
      leftMargin=6
      fontBaseLine=1
      fontAcceleratorLineHeight=1
-     fontButtonText=Font'DeusExUI.FontMenuHeaders'
+     fontButtonText=Font'DXRFontMenuHeaders'
      verticalTextMargin=1
      maxTextWidth=200
      bUseTextOffset=True

@@ -36,7 +36,7 @@ event InitWindow()
 function CreateControls()
 {
 	winIcon = PersonaHeaderTextWindow(NewChild(Class'PersonaHeaderTextWindow'));
-	winIcon.SetFont(Font'FontHUDWingDings');
+	winIcon.SetFont(Font'DXRFontHUDWingDings');
 	winIcon.SetText("C");
 
 	winLegend = PersonaHeaderTextWindow(NewChild(Class'PersonaHeaderTextWindow'));

@@ -49,5 +49,5 @@ event StyleChanged()
 
 defaultproperties
 {
-     fontText=Font'DeusExUI.FontMenuHeaders'
+     fontText=Font'DXRFontMenuHeaders'
 }

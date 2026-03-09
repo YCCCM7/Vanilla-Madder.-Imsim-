@@ -40,7 +40,7 @@ event DrawWindow(GC gc)
 	if (hotkeyNumber >= 3)
 	{
 		str = "F" $ hotkeyNumber;
-		gc.SetFont(Font'FontMenuSmall_DS');
+		gc.SetFont(Font'DXRFontMenuSmall_DS');
 		gc.SetAlignments(HALIGN_Left, VALIGN_Top);
 		gc.SetTextColor(colHeaderText);
 		gc.DrawText(2, iconPosHeight - 9, iconPosWidth - 2, 10, str);

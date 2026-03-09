@@ -77,7 +77,7 @@ event DrawWindow(GC gc)
 	// Draw the item name
 	descStr = ammo.Default.beltDescription;
 
-	gc.SetFont(Font'FontTiny');
+	gc.SetFont(Font'DXRFontTiny');
 	gc.SetAlignments(HALIGN_Center, VALIGN_Top);
 	gc.GetTextExtent(0, strWidth, strHeight, descStr);
 
