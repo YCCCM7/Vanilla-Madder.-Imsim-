@@ -111,6 +111,7 @@ function SetSkin(DeusExPlayer player)
 
 defaultproperties
 {
+     BiocellUseTime=1.500000
      MedicineSkillLevel=3
      EnviroSkillLevel=2
      MedkitHealthLevel=500
@@ -139,7 +140,6 @@ defaultproperties
      InitialInventory(2)=(Inventory=Class'DeusEx.WeaponPlasmaRifle')
      InitialInventory(3)=(Inventory=Class'DeusEx.AmmoPlasma')
      InitialInventory(4)=(Inventory=Class'DeusEx.WeaponSword')
-     BurnPeriod=0.000000
      bHasCloak=False
      CloakThreshold=0
      Health=600
