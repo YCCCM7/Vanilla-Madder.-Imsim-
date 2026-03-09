@@ -333,11 +333,24 @@ function CommitMapFixing()
 	
 	switch(GM)
 	{
-		case 11:
+		//MADDERS, 11/10/25: Better way of doing this now. Sigh.
+		/*case 11:
 			switch(MN)
 			{
 				case "11_PARIS_EVERETT":
 					Flags.SetBool('MeetTobyAtanwe_Played', True,, 12);
+				break;
+			}
+		break;*/
+		case 12:
+			switch(MN)
+			{
+				case "12_VANDENBERG_TUNNELS":
+					A = FindActorBySeed(class'Teleporter', 1);
+					if (A != None)
+					{
+						A.SetCollision(False, A.bBlockActors, A.bBlockPlayers);
+					}
 				break;
 			}
 		break;
@@ -420,7 +433,7 @@ function Actor FindActorBySeed(class<Actor> TarClass, int TarSeed)
 	
 	forEach AllActors(TarClass, TAct)
 	{
-		if ((TAct != None) && (class'VMDStaticFunctions'.Static.StripBaseActorSeed(TAct) == TarSeed))
+		if ((TAct != None) && (TarClass == TAct.Class) && (class'VMDStaticFunctions'.Static.StripBaseActorSeed(TAct) == TarSeed))
 		{
 			return TAct;
 		}
