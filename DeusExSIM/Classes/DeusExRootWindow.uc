@@ -72,6 +72,13 @@ var VMDHUDDisplayLayer VMDLayers[6];
 var AugmentationDisplayWindow augDisplay;
 var VMDHUDSkillNotifier SkillNotifier;
 
+var EInputKey DodgeKeys[3], HackKey;
+
+//MADDERS, 11/13/25: Autosave fix related.
+var Rotator OldViewRotation;
+
+var bool bExitPrompted;
+var localized string TitleViewportRestartRequired[2], StrViewportRestartRequired[2];
 
 // ----------------------------------------------------------------------
 // InitWindow()
@@ -79,11 +86,43 @@ var VMDHUDSkillNotifier SkillNotifier;
 
 event InitWindow()
 {
-	local int i;
+	local int i, THash;
+	local Actor A;
+	local Canvas TCanvas;
+	local DeusExPlayer DXP;
+	local Object O;
+	local VMDKentiesLauncherDetectedFlag TFlag;
 	
+	//MADDERS, 11/23/25: Detect kentie's launcher via hashing. If it's our guy, disable WinDrvLite.
+	DXP = DeusExPlayer(GetPlayerPawn());
+	THash = class'VMDFileFinder'.Static.GetLauncherHash();
+	if ((THash == 158066641) && (DXP != None) && (!class'VMDStaticFunctions'.Static.UsingKentiesLauncher(DXP)))
+	{
+		forEach DXP.GetEntryLevel().AllActors(class'Actor', A)
+		{
+			TFlag = A.Spawn(class'VMDKentiesLauncherDetectedFlag',,, A.Location);
+			if (TFlag != None)
+			{
+				break;
+			}
+		}
+	}
+	
+	O = DynamicLoadObject("WinDrvLite.WindowsClientLite", class'Class', true);
+	if (O != None)
+	{
+		AddTimer(0.01, False,, 'VMDSetWinDrvLite');
+	}
 	class'VMDNative.KentiesUIFix'.Static.AssertHook();
 	
+	VMDUpdateDodgeKeys();
+	
 	Super.InitWindow();
+	
+	foreach AllObjects(class'Canvas', TCanvas)
+	{
+		TCanvas.MedFont = Font'DXRFontMenuExtraLarge';
+	}
 	
 	// Initialize variables
 	winCount = 0;
@@ -437,9 +476,6 @@ function ShowHud(bool bShow)
 			scopeView.HideView();
 		}
 		
-		//MADDERS, 8/25/23: Hide HUD overrides the setting from here. Precise, efficient, and effective.
-		if ((bShow) && (VMDBufferPlayer(ParentPawn) != None) && (!VMDBufferPlayer(ParentPawn).bHUDVisible)) bShow = false;
-		
 		if (bShow)
 		{
 			hud.UpdateSettings(DeusExPlayer(parentPawn));
@@ -634,9 +670,14 @@ function ConfirmQuickLoad()
 
 event bool BoxOptionSelected(Window button, int buttonNumber)
 {
+	if (bExitPrompted)
+	{
+		ExitGame();
+	}
+	
 	// Destroy the msgbox!  
 	PopWindow();
-
+	
 	if (buttonNumber == 0) 
 		DeusExPlayer(parentPawn).QuickLoadConfirmed();
 
@@ -1330,11 +1371,137 @@ function VMDInvokeAutoSave()
 	if (VMDBufferPlayer(ParentPawn) != None)
 	{
 		VMDBufferPlayer(ParentPawn).VMDAutoSave();
+		VMDBufferPlayer(ParentPawn).ViewRotation = OldViewRotation;
+	}
+}
+
+function VMDSetWinDrvLite()
+{
+	local bool bKenties;
+	local string CompStr, NewStr, CurManager;
+	local Object O;
+	
+	O = DynamicLoadObject("WinDrvLite.WindowsClientLite", class'Class', true);
+	if (O != None)
+	{
+		bKenties = class'VMDStaticFunctions'.Static.UsingKentiesLauncher(GetPlayerPawn());
+		if (bKenties)
+		{
+			CompStr = "class'WinDrv.WindowsClient'";
+			NewStr = "WinDrv.WindowsClient";
+		}
+		else
+		{
+			CompStr = "class'WinDrvLite.WindowsClientLite'";
+			NewStr = "WinDrvLite.WindowsClientLite";
+		}
+		CurManager = GetPlayerPawn().ConsoleCommand("GET ini:Engine.Engine.ViewportManager Class");
+		
+		if (!(CurManager ~= CompStr))
+		{
+			class'VMDViewportFudger'.Static.SetNewViewportManager(NewStr);
+			bExitPrompted = True;
+			MessageBox(TitleViewportRestartRequired[int(bKenties)], StrViewportRestartRequired[int(bKenties)], 1, False, Self);
+		}
+	}
+}
+
+function VMDSetWinDrvLiteMap()
+{
+	local bool bKenties;
+	local string CompStr, CurManager;
+	local Object O;
+	
+	O = DynamicLoadObject("WinDrvLite.WindowsClientLite", class'Class', true);
+	//if (O != None)
+	//{
+		bKenties = class'VMDStaticFunctions'.Static.UsingKentiesLauncher(GetPlayerPawn());
+		if (bKenties)
+		{
+			CompStr = "class'WinDrv.WindowsClient'";
+		}
+		else
+		{
+			CompStr = "class'WinDrvLite.WindowsClientLite'";
+		}
+		CurManager = GetPlayerPawn().ConsoleCommand("GET ini:Engine.Engine.ViewportManager Class");
+		
+		Log("CUR MANAGER VS COMP STR?"@CurManager@CompStr);
+		if (!(CurManager ~= CompStr))
+		{
+			Log("SENDING CONSOLE COMMAND!"@GetPlayerPawn());
+			GetPlayerPawn().ConsoleCommand("Open DXOnly");
+		}
+	//}
+}
+
+function VMDUpdateDodgeKeys()
+{
+	local int i, Pos, Pos2, UsePos;
+	local string KeyName, Alias;
+	local PlayerPawn Player;
+	
+	Player = GetPlayerPawn();
+	if (Player == None) return;
+	
+	DodgeKeys[0] = IK_None;
+	DodgeKeys[1] = IK_None;
+	DodgeKeys[2] = IK_None;
+	
+	// Now loop through all the keynames and generate
+	// human-readable versions of keys that are mapped.
+	for (i=0; i<255; i++)
+	{
+		KeyName = Player.ConsoleCommand ( "KEYNAME "$i );
+		if ( KeyName != "" )
+		{
+			Alias = Player.ConsoleCommand( "KEYBINDING "$KeyName );
+			if ( Alias != "" )
+			{
+				Pos = InStr(Alias, " " );
+				Pos2 = InStr(Alias, "|"); //MADDERS, read muticommands' primary purpose.
+				
+				UsePos = Pos;
+				if (Pos == -1 || (Pos2 > -1 && Pos2 < Pos))
+				{
+					UsePos = Pos2;
+				}
+				if (UsePos != -1)
+				{
+					Alias = Left(Alias, UsePos);
+				}
+				
+				if ("HoldPlayerDodge" ~= Alias)
+				{
+					//MADDERS, 8/27/23: Both int and GetEnum tell me type mismatch.
+					//Suck on my SetPropertyText, nerd.
+					SetPropertyText("HackKey", string(GetEnum(enum'EInputKey', i)));
+					
+					if (DodgeKeys[0] == IK_None)
+					{
+						DodgeKeys[0] = HackKey;
+					}
+					else if (DodgeKeys[1] == IK_None)
+					{
+						DodgeKeys[1] = HackKey;
+					}
+					else if (DodgeKeys[2] == IK_None)
+					{
+						DodgeKeys[2] = HackKey;
+					}
+				}
+			}
+		}
 	}
 }
 
 defaultproperties
 {
+     TitleViewportRestartRequired(0)="Restart Required"
+     TitleViewportRestartRequired(1)="Restart Required"
+     StrViewportRestartRequired(0)="Your input handler has been upgraded to a more modern version. A game restart is required to take effect."
+     StrViewportRestartRequired(1)="Your input handler has been reverted, because you are using Kentie's Launcher. A game restart is required to take effect."
+     
      VMDLayerNames(0)=Blood
      VMDLayerNames(1)=Hunger
      VMDLayerNames(2)=LowModOverlay
