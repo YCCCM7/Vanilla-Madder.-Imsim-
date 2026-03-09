@@ -324,6 +324,7 @@ function LinkCurrentPaint()
 		if ((WindowPlayer.Credits >= CurPriceNeeded) && (ChoseNewStuff()))
 		{
 			WindowPlayer.Credits -= CurPriceNeeded;
+			class'VMDStaticHousingFunctions'.Static.UpdateLastHousingCredits(WindowPlayer, WindowPlayer.Credits);
 			
 			//TargetManager.SavedPalette = string(TargetManager.CurLoadedPalette);
 			if (TargetManager.CurDynamicPalette != None)
