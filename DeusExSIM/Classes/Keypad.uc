@@ -200,7 +200,7 @@ function bool GetCodebreakerPreference()
 {
 	local VMDBufferPlayer VMP;
 	
-	/*VMP = VMDBufferPlayer(GetPlayerPawn());
+	/*VMP = GetLastVMP();
 	
 	if (VMP != None)
 	{
