@@ -386,7 +386,7 @@ function LockSkillAugment(Name S)
 	
 	if (VMDBufferPlayer(Player) != None)
 	{
-		VMDBufferPlayer(Player).VMDSignalSkillAugmentUpdate(S, true);
+		VMDBufferPlayer(Player).VMDSignalSkillAugmentUpdate(S, false);
 	}
 }
 
@@ -486,16 +486,16 @@ function ResetSkillSpecializations()
 
 function ResetSkillAugments()
 {
- 	local int i;
- 	
- 	for (i=0; i<ArrayCount(SkillAugmentAcquired); i++)
- 	{
-  		if (i < ArrayCount(SkillAugmentPointsLeft))
-  		{
-   			SkillAugmentPointsLeft[i] = 0;
+	local int i;
+	
+	for (i=0; i<ArrayCount(SkillAugmentAcquired); i++)
+	{
+ 		if (i < ArrayCount(SkillAugmentPointsLeft))
+ 		{
+  			SkillAugmentPointsLeft[i] = 0;
 			SkillAugmentPointsSpent[i] = 0;
-  		}
-  		SkillAugmentAcquired[i] = 0;
+ 		}
+		LockSkillAugment(SkillAugmentIDs[i]);
  	}
 }
 
@@ -668,7 +668,7 @@ defaultproperties
      SkillAugmentSkillRequired(10)=class'SkillDemolition'
      //2.) No EMP'ing self damage (trained)
      SkillAugmentNames(11)="Technical Glitch"
-     SkillAugmentDescs(11)="~Your own EMP and scrambler grenades will no longer affect you."
+     SkillAugmentDescs(11)="~Your own EMP and scramble grenades will no longer affect you."
      SkillAugmentIDs(11)=DemolitionEMP
      SkillAugmentAssumed(11)=0
      SkillAugmentLevel(11)=1
@@ -912,7 +912,7 @@ defaultproperties
      SkillAugmentSkillRequired(36)=class'SkillTech'
      //5.) Hacked turrets change alliance (master)
      SkillAugmentNames(37)="IFF Override"
-     SkillAugmentDescs(37)="~Turrets bypassed via multitool will attack hostiles instead of being deactivated."
+     SkillAugmentDescs(37)="~Turrets bypassed via multitool or Megahertz will attack hostiles instead of being deactivated."
      SkillAugmentIDs(37)=ElectronicsTurrets
      SkillAugmentAssumed(37)=0
      SkillAugmentLevel(37)=2
@@ -939,7 +939,7 @@ defaultproperties
      SkillAugmentSkillRequired(39)=class'SkillTech'
      //8.) Doubled crafting efficiency.
      SkillAugmentNames(40)="Elbow Grease"
-     SkillAugmentDescs(40)="~Your mechanical crafting workspace requirements are decreased by 1 level.|n~Relative to skill level, your mechanical crafting efficiency bonus is significantly improved.|n*This bonus also benefits your MEGH and SIDD repair costs."
+     SkillAugmentDescs(40)="~Your maximum scrap metal is increased by 50%.|n~Your mechanical crafting workspace requirements are decreased by 1 level.|n~Relative to skill level, your mechanical crafting efficiency bonus is significantly improved.|n*This bonus also benefits your MEGH and SIDD repair costs."
      SkillAugmentIDs(40)=ElectronicsCrafting
      SkillAugmentAssumed(40)=0
      SkillAugmentLevel(40)=2
@@ -1015,7 +1015,7 @@ defaultproperties
      SkillAugmentSkillRequired(47)=class'SkillEnviro'
      //3.) Ability to stack carried pickup types (advanced)
      SkillAugmentNames(48)="Advanced Insulation"
-     SkillAugmentDescs(48)="~You may now store up to 3 of a particular type of wearable gear."
+     SkillAugmentDescs(48)="~You may now store up to 3 of a particular type of wearable gear.|n~Defensive gear now activates subsequent copies when depleted, except when depleted by EMP."
      SkillAugmentIDs(48)=EnviroCopyStacks
      SkillAugmentAssumed(48)=0
      SkillAugmentLevel(48)=2
@@ -1080,7 +1080,7 @@ defaultproperties
      SkillAugmentSkillRequired(54)=class'SkillMedicine'
      //5.) More efficiency for medicinal crafting. This is, controversially, not cross class.
      SkillAugmentNames(55)="PHD in Chemistry"
-     SkillAugmentDescs(55)="~Your medical crafting workspace requirements are decreased by 1 level.|n~Relative to skill level, your chemical crafting efficiency bonus is significantly improved."
+     SkillAugmentDescs(55)="~Your maximum chemicals are increased by 50%.|n~Your medical crafting workspace requirements are decreased by 1 level.|n~Relative to skill level, your chemical crafting efficiency bonus is significantly improved."
      SkillAugmentIDs(55)=MedicineCrafting
      SkillAugmentAssumed(55)=0
      SkillAugmentLevel(55)=2
@@ -1251,9 +1251,9 @@ defaultproperties
      SecondarySkillAugmentSkillRequired(69)=class'SkillTech'
      
      //DEMOLITIONS/ELECTRONICS HYBRID!
-     //1.) Scrambler grenades don't wear off (master)
+     //1.) Scramble grenades don't wear off (master)
      SkillAugmentNames(70)="Mega Hertz"
-     SkillAugmentDescs(70)="~The disorienting effects of scrambler grenades now stick around almost indefinitely.|n~EMP grenades deal permanent damage to cameras, turrets, control panels, and lasers, potentially rendering them useless."
+     SkillAugmentDescs(70)="~The disorienting effects of scramble grenades now stick around almost indefinitely.|n~EMP grenades and overcharge prod deal permanent damage to cameras, turrets, control panels, and lasers, potentially rendering them useless."
      SkillAugmentIDs(70)=TagTeamScrambler
      SkillAugmentAssumed(70)=0
      SkillAugmentLevel(70)=2
@@ -1319,7 +1319,7 @@ defaultproperties
      //FITNESS/MELEE HYBRID!
      //1.) Matrix-esque Dodge Roll.
      SkillAugmentNames(75)="Untouchable"
-     SkillAugmentDescs(75)="~You can now double tap a direction to 'dodge roll' towards it, granting high levels of damage reduction mid-roll.|n~For 2.5 seconds after starting a dodge roll, you gain 100% weapon draw and holster speeds|n*Pushing jump during a dodge will interrupt it as soon as possible.|n*Dodge rolls are longer lasting than tactical rolls, with a cooldown of 10 seconds."
+     SkillAugmentDescs(75)="~You can now double tap a direction to 'dodge roll' towards it (or use a held key bound in the keyboard/mouse menu), granting high levels of damage reduction mid-roll.|n~For 2.5 seconds after starting a dodge roll, you gain 100% weapon draw and holster speeds|n*Pushing jump during a dodge will interrupt it as soon as possible.|n*Dodge rolls are longer lasting than tactical rolls, with a cooldown of 10 seconds."
      SkillAugmentIDs(75)=TagTeamDodgeRoll
      SkillAugmentAssumed(75)=0
      SkillAugmentLevel(75)=2
@@ -1333,7 +1333,7 @@ defaultproperties
      //INFILTRATION EXPANSION!
      //5.) Poison is less noticeable. Interesting, given that poison is not weapon type specific anymore.
      SkillAugmentNames(76)="Null Aura"
-     SkillAugmentDescs(76)="~Tranquilizer poisons no longer alert animals of your presence|n~Tranquilizer poisons are no longer easily traced to you by neutral parties and allies.|n~Stealing noteworthy items found in the world no longer generates noise, although it can still be seen."
+     SkillAugmentDescs(76)="~Binoculars can be used to mark recon targets for 15/30/45/60 seconds, based on Infiltration skill level.|n~Tranquilizer poisons no longer alert animals of your presence|n~Tranquilizer poisons are no longer easily traced to you by neutral parties and allies."
      SkillAugmentIDs(76)=LockpickPoisonIdentity
      SkillAugmentAssumed(76)=0
      SkillAugmentLevel(76)=1
