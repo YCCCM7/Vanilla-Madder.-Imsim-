@@ -78,7 +78,7 @@ function Tick(float DT)
 			}
 			SP = VMDGetSeekingFrobber();
 			
-			if (SP != None) Frob(SP, None);
+			if ((SP != None) && (OnTime > 0.5)) Frob(SP, None);
 			OffCheckTimer = 1.0;
 		}
 		else
