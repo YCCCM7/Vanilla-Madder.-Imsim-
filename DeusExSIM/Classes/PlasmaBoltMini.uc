@@ -21,7 +21,7 @@ defaultproperties
 {
      mpDamage=8.000000
      mpBlastRadius=300.000000
-     bExplodes=True
+     bExplodes=False
      blastRadius=128.000000
      DamageType=Burned
      AccurateRange=1024
