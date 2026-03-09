@@ -4,7 +4,7 @@
 class VMDBountyHunter extends HumanMilitary
 	abstract;
 
-var bool bSprungAmbush;
+var bool bSprungAmbush, bEmplacedAmbush, bPlayedInitialAttack;
 var int AssignedID, LastCheckDir;
 var string HunterBarkBindName, HunterConversationPackage;
 var Rotator LastCheckRot;
@@ -173,6 +173,15 @@ function VMDUpdateHunterBarks()
 	
 	VMP = GetLastVMP();
 	if (VMP == None) return;
+	
+	if (!bEmplacedAmbush)
+	{
+		bSprungAmbush = True;
+	}
+	else
+	{
+		bPlayedInitialAttack = True;
+	}
 	
 	switch(VMP.SelectedCampaign)
 	{				
@@ -417,7 +426,15 @@ State Attacking
 		
 		if (VMDBufferPlayer(Enemy) != None)
 		{
-			bSprungAmbush = true;
+			if (bEmplacedAmbush)
+			{
+				bSprungAmbush = true;
+			}
+			else if (!bPlayedInitialAttack)
+			{
+				bPlayedInitialAttack = True;
+				PlayTargetAcquiredSound();
+			}
 		}
 	}
 }
@@ -430,7 +447,15 @@ function bool SetEnemy(Pawn NewEnemy, optional float newSeenTime, optional bool 
 	
 	if ((Ret) && (VMDBufferPlayer(NewEnemy) != None))
 	{
-		bSprungAmbush = true;
+		if (bEmplacedAmbush)
+		{
+			bSprungAmbush = true;
+		}
+		else if (!bPlayedInitialAttack)
+		{
+			bPlayedInitialAttack = True;
+			PlayTargetAcquiredSound();
+		}
 	}
 	
 	return Ret;
@@ -468,7 +493,42 @@ MoveToBase:
 					CheckDestLoc(MoveTarget.Location, true);
 				}
 				else
-					break;
+				{
+					if (bCanClimbLadders)
+					{
+						if (VMDFindLadderTowards(HomeLoc) != None)
+						{
+							MoveTarget = GetNextWaypoint(VMDFindLadderTowards(HomeLoc));
+							if (MoveTarget != None)
+							{
+								TargetedLadderPoint = VMDFindLadderTowards(HomeLoc);
+								OrderActor = TargetedLadderPoint;
+								GoToState('GoingTo', 'Begin');
+							}
+							else
+							{
+								break;
+							}
+						}
+						else
+						{
+							if (LastUsedLadder != None)
+							{
+								TargetedLadderPoint = LastUsedLadder;
+								OrderActor = TargetedLadderPoint;
+								GoToState('GoingTo', 'Begin');
+							}
+							else
+							{
+								break;
+							}
+						}
+					}
+					else
+					{
+						break;
+					}
+				}
 			}
 		}
 		EnableCheckDestLoc(false);
@@ -488,17 +548,71 @@ ContinueStand:
 	//bStasis = True; //MADDERS, 6/25/24: Keep us active, please.
 	
 	PlayWaiting();
-	Sleep(4+(FRand()*6));
+	if (bEmplacedAmbush)
+	{
+		Sleep(4+(FRand()*6));
+	}
+	else
+	{
+		if (!bPlayIdle)
+			Goto('DoNothing');
+		Sleep(FRand()*14+8);
+	}
 
 Fidget:
-	//TurnTo(Location + Vector(Rotation + Rot(0, 16384, 0)));
-	//TurnTo(Location + (Vect(1,0,0) * (FRand() - 0.5)) + (Vect(0,1,0) * (FRand() - 0.5)));
-	LastCheckRot = GetCheckCoastLocation(LastCheckDir);
-	if (ShouldPlayTurn(Location + Vector(LastCheckRot)))
+	if (bEmplacedAmbush)
 	{
-		PlayTurning();
+		//TurnTo(Location + Vector(Rotation + Rot(0, 16384, 0)));
+		//TurnTo(Location + (Vect(1,0,0) * (FRand() - 0.5)) + (Vect(0,1,0) * (FRand() - 0.5)));
+		LastCheckRot = GetCheckCoastLocation(LastCheckDir);
+		if (ShouldPlayTurn(Location + Vector(LastCheckRot)))
+		{
+			PlayTurning();
+		}
+		TurnTo(Location + Vector(LastCheckRot));
 	}
-	TurnTo(Location + Vector(LastCheckRot));
+	else
+	{
+		if (FRand() < 0.5)
+		{
+			PlayIdle();
+			FinishAnim();
+		}
+		else
+		{
+			if (FRand() > 0.5)
+			{
+				PlayTurnHead(LOOK_Up, 1.0, 1.0);
+				Sleep(2.0);
+				PlayTurnHead(LOOK_Forward, 1.0, 1.0);
+				Sleep(0.5);
+			}
+			else if (FRand() > 0.5)
+			{
+				PlayTurnHead(LOOK_Left, 1.0, 1.0);
+				Sleep(1.5);
+				PlayTurnHead(LOOK_Forward, 1.0, 1.0);
+				Sleep(0.9);
+				PlayTurnHead(LOOK_Right, 1.0, 1.0);
+				Sleep(1.2);
+				PlayTurnHead(LOOK_Forward, 1.0, 1.0);
+				Sleep(0.5);
+			}
+			else
+			{
+				PlayTurnHead(LOOK_Right, 1.0, 1.0);
+				Sleep(1.5);
+				PlayTurnHead(LOOK_Forward, 1.0, 1.0);
+				Sleep(0.9);
+				PlayTurnHead(LOOK_Left, 1.0, 1.0);
+				Sleep(1.2);
+				PlayTurnHead(LOOK_Forward, 1.0, 1.0);
+				Sleep(0.5);
+			}
+		}
+		if (FRand() < 0.3)
+			PlayIdleSound();
+	}
 	Goto('Stand');
 
 DoNothing:
@@ -596,7 +710,7 @@ function HandleLoudNoise(Name event, EAIEventState state, XAIParams params)
 			{
 				if (IsValidEnemy(instigator))
 				{
-					if ((VMDBufferPlayer(Instigator) != None) && (!bSprungAmbush))
+					if ((VMDBufferPlayer(Instigator) != None) && (bEmplacedAmbush) && (!bSprungAmbush))
 					{
 						SetEnemy(VMDBufferPlayer(Instigator));
 						SetOrders('Attacking',, true);
