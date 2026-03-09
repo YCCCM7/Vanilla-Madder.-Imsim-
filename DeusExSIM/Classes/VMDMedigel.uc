@@ -168,52 +168,9 @@ state Activated
 Begin:
 }
 
-function bool IsPlayerDamaged( DeusExPlayer Player )
-{
-	local float HealthDiffs[6];
-	local int HealthTotal, i;
-	local VMDBufferPlayer VMP;
-	local float ModMult;
-	
-	if (Player == None) return false;
-	VMP = VMDBufferPlayer(Player);
-	
-	ModMult = 1.0;
-	if (VMP != None)
-	{
-		if (VMP.KSHealthMult > 0)
-		{
-			ModMult *= VMP.KSHealthMult;
-		}
-		if (VMP.ModHealthMultiplier > 0.0)
-		{
-			ModMult *= VMP.ModHealthMultiplier;
-		}
-	}
-	
-	HealthTotal = Player.HealthHead + Player.HealthTorso + Player.HealthArmLeft + Player.HealthArmRight + Player.HealthLegLeft + Player.HealthLegRight;
-	
-	HealthDiffs[0] = Abs(float(Player.HealthHead) - (float(Player.Default.HealthHead) * ModMult));
-	HealthDiffs[1] = Abs(float(Player.HealthTorso) - (float(Player.Default.HealthTorso) * ModMult));
-	HealthDiffs[2] = Abs(float(Player.HealthLegLeft) - (float(Player.Default.HealthLegLeft) * ModMult));
-	HealthDiffs[3] = Abs(float(Player.HealthLegRight) - (float(Player.Default.HealthLegRight) * ModMult));
-	HealthDiffs[4] = Abs(float(Player.HealthArmLeft) - (float(Player.Default.HealthArmLeft) * ModMult));
-	HealthDiffs[5] = Abs(float(Player.HealthArmRight) - (float(Player.Default.HealthArmRight) * ModMult));
-	
-	for (i=0; i<ArrayCount(HealthDiffs); i++)
-	{
-		if (HealthDiffs[i] >= 1.0)
-		{
-			return true;
-		}
-	}
-	
-	return false;
-}
-
 function bool VMDHasActivationObjection()
 {
-	if ((DeusExPlayer(Owner) != None) && (!IsPlayerDamaged(DeusExPlayer(Owner))))
+	if ((DeusExPlayer(Owner) != None) && (!class'VMDStaticFunctions'.Static.IsPlayerDamaged(DeusExPlayer(Owner))))
 	{
 		DeusExPlayer(Owner).ClientMessage(MsgHealthFull);
 		return true;
