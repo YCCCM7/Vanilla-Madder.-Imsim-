@@ -44,6 +44,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					VMBP.DefaultAugs[3] = class'AugMechSpeed';
 					VMBP.DefaultAugs[4] = class'AugMechTarget';
 					VMBP.DefaultAugs[5] = class'AugMechEnergy';
+					VMBP.BurnPeriod = 30;
 					VMBP.VMDInitializeSubsystems();
 				}
 			}

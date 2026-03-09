@@ -244,11 +244,9 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 			
 			if (!bRevisionMapSet)
 			{
-				CreateHallucination(vect(1878, 6436, -3083), 6, false);
 			}
 			else
 			{
-				CreateHallucination(vect(272, 4512, -2950), 6, false);
 			}
 		break;
 	}

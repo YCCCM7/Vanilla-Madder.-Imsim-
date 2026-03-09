@@ -157,6 +157,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						DumbAllReactions(SP);
 					}
 				}
+				
+				A = FindActorBySeed(class'Teleporter', 5);
+				if (A != None)
+				{
+					A.SetCollisionSize(70.0, A.CollisionHeight);
+				}
 			}
 		break;
 		//09_NYC_SHIPBELOW: Bad door pivot.

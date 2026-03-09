@@ -18,7 +18,6 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 			}
 		break;
 		//03_NYC_AIRFIELD: Doors that don't open properly if you block them, and can soft lock you. Sigh.
-		//Also, 2nd easter egg.
 		case "03_NYC_AIRFIELD":
 			if (!bRevisionMapSet)
 			{
@@ -44,12 +43,9 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					PlugVect.Y = i;
 					AddBSPPlug(PlugVect, 13, 64);
 				}
-				
-				CreateHallucination(vect(-262, -1176, 324), 1, false);
 			}
 			else
 			{
-				CreateHallucination(vect(-262, -1176, 324), 1, false);
 			}
 		break;
 		//03_NYC_AIRFIELDHELIBASE Bad fragment class on these doors.
@@ -187,6 +183,13 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		break;
 		//03_NYC_BROOKLYNBRIDGESTATION: Pivot fixes, but also hide the hidden wall panel
 		case "03_NYC_BROOKLYNBRIDGESTATION":
+			//MADDERS, 10/10/25: Bad damage trigger burns you inside the pipe. Sigh.
+			A = FindActorBySeed(class'DamageTrigger', 1);
+			if (A != None)
+			{
+				A.SetCollisionSize(80, A.CollisionHeight);
+			}
+			
 			if (!bRevisionMapSet)
 			{
 				forEach AllActors(class'DeusExMover', DXM)
@@ -232,13 +235,6 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					{
 						VendingMachine(ED).NumUses = 0;
 					}
-				}
-				
-				//MADDERS, 10/10/25: Bad damage trigger burns you inside the pipe. Sigh.
-				A = FindActorBySeed(class'DamageTrigger', 1);
-				if (A != None)
-				{
-					A.SetCollisionSize(80, A.CollisionHeight);
 				}
 				
 				//MADDERS, 11/1/21: LDDP branching functionality.
@@ -307,10 +303,10 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						Datacube(A).TextPackage = "VMDText";
 						Datacube(A).TextTag = '03_AnnaThanks';
 					}
-					A = Spawn(class'Ammo10mmHEAT',,, Vect(-227,1292,244));
+					A = Spawn(class'Ammo10mmHEAT',,, Vect(-227,1292,244), Rot(0, 0, 0));
 					A.SetPhysics(PHYS_None);
 					A.SetRotation(Rot(0,0,0));
-					A = Spawn(class'Ammo10mmHEAT',,, Vect(-227,1302,244));
+					A = Spawn(class'Ammo10mmHEAT',,, Vect(-227,1302,244), Rot(0, 0, 0));
 					A.SetPhysics(PHYS_None);
 					A.SetRotation(Rot(0,0,0));
 				}

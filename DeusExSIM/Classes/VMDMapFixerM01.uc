@@ -20,6 +20,14 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					SP.ChangeAlly('Gunther', 1.0, true);
 					SP.ChangeAlly('UNATCO', 1.0, true);
 					SP.ChangeAlly('Paul', 1.0, true);
+					
+					if (bRevisionMapSet && (SP.BindName ~= "LDDPPrivateWills" || SP.BindName ~= "LDDPPrivateNash"))
+					{
+						if (VMP == None || !VMP.bAssignedFemale)
+						{
+							SP.Destroy();
+						}
+					}
 				}
 				else if (SecurityBot2(SP) != None)
 				{
@@ -36,6 +44,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				{
 					SP.ChangeAlly('Gunther', 1.0, true);
 					SP.ChangeAlly('UNATCO', 1.0, true);
+					PaulDenton(SP).RemoveInitialInventory(class'WeaponAssaultGun');
+					PaulDenton(SP).RemoveInitialInventory(class'WeaponPlasmaRifle');
+					PaulDenton(SP).AddToInitialInventory(class'AmmoTaserSlug', 3);
+					PaulDenton(SP).AddToInitialInventory(class'WeaponSawedOffShotgun', 1);
+					PaulDenton(SP).AddToInitialInventory(class'WeaponGasGrenade', 4);
+					PaulDenton(SP).AddToInitialInventory(class'BioelectricCell', 15);
 				}
 				else if (GuntherHermann(SP) != None)
 				{
@@ -108,8 +122,19 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					}
 				}
 			}
+			//MADDERS, 11/10/25: No idea WTF is going on with these lasers, but make them player trigger only, like in vanilla.
+			else
+			{
+				forEach AllActors(class'Actor', A)
+				{
+					if (LaserTrigger(A) != None)
+					{
+						LaserTrigger(A).TriggerType = TT_PlayerProximity;
+					}
+				}
+			}
 		break;
-		//01_NYC_UNATCOHQ: First easter egg, and return encroach type on Manderley's door.
+		//01_NYC_UNATCOHQ: Return encroach type on Manderley's door.
 		case "01_NYC_UNATCOHQ":
 			if (!bRevisionMapSet)
 			{
@@ -129,7 +154,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					if (LDXW != None)
 					{
 						A = Spawn(class'CrateUnbreakableSmall',,, vect(-397,1385,256), Rot(0, 8192, 0));
-						A = Spawn(class'Datacube',,, vect(-397,1348,242));
+						A = Spawn(class'Datacube',,, vect(-397,1348,242), Rot(0, 0, 0));
 						if (A != None)
 						{
 							Datacube(A).TextPackage = "VMDText";
@@ -139,7 +164,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						DXW = Spawn(LDXW,,, vect(-397,1385,276));
 						if (DXW != None)
 						{
-							A = Spawn(class'WeaponModAccuracy',,, Vect(-397,1385,296));
+							A = Spawn(class'WeaponModAccuracy',,, Vect(-397,1385,296), Rot(0, 0, 0));
 							
 							DXW.PickupAmmoCount = 0;
 							
@@ -246,8 +271,6 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						DXM.bMadderPatched = true;
 					}
 				}
-				
-				CreateHallucination(vect(-258, 1265, 290), 0, false);
 			}
 			else
 			{
@@ -261,7 +284,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					if (LDXW != None)
 					{
 						A = Spawn(class'CrateUnbreakableSmall',,, vect(-397,1385,256) + HackVect, Rot(0, 8192, 0));
-						A = Spawn(class'Datacube',,, vect(-397,1348,242) + HackVect);
+						A = Spawn(class'Datacube',,, vect(-397,1348,242) + HackVect, Rot(0, 0, 0));
 						if (A != None)
 						{
 							Datacube(A).TextPackage = "VMDText";
@@ -271,7 +294,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						DXW = Spawn(LDXW,,, vect(-397,1385,276) + HackVect);
 						if (DXW != None)
 						{
-							A = Spawn(class'WeaponModAccuracy',,, Vect(-397,1385,296) + HackVect);
+							A = Spawn(class'WeaponModAccuracy',,, Vect(-397,1385,296) + HackVect, Rot(0, 0, 0));
 							
 							DXW.PickupAmmoCount = 0;
 							
@@ -323,8 +346,6 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						SP.bHateHacking = false;
 					}
 				}
-				
-				CreateHallucination(vect(-258, 1265, 290) + HackVect, 0, false);
 			}
 		break;
 		//JH1_RITTERPARK: Alex freaks out.

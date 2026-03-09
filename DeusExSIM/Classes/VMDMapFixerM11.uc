@@ -46,6 +46,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					TCamp.CabinetDoorClosedFrames[1] = 0;
 					TCamp.bLastOpened = true;
 				}
+				
+				A = FindActorBySeed(class'Teleporter', 0);
+				if (A != None)
+				{
+					A.SetCollisionSize(A.CollisionRadius, 90);
+				}
 			}
 			
 			for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
@@ -55,6 +61,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				{
 					SP.EnemyTimeout = 3600;
 					SP.bReactLoudNoise = false;
+					GuntherHermann(SP).VMDAddAug(class'AugMechVision');
 				}
 			}
 		break;
@@ -90,6 +97,29 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					TCamp.CabinetDoorClosedFrames[1] = 0;
 					TCamp.bLastOpened = true;
 				}
+			}
+			
+			if (Flags.GetBool('VMD_SavedMiguel'))
+			{
+				HackVect = Vect(-2900,3896,85);
+				if (bRevisionMapSet)
+				{
+					HackVect = Vect(-2231, 3897, 85);
+				}
+				
+				A = Spawn(Class'Datacube',,, HackVect + Vect(0, 0, 16));
+				if (A != None)
+				{
+					Datacube(A).TextPackage = "VMDText";
+					Datacube(A).TextTag = '11_MiguelSecondThanks';
+				}
+				
+				A = Spawn(class'Medkit',,, HackVect + Vect(0, 0, 0), Rot(0, 0, 0));
+				A = Spawn(class'BioelectricCell',,, HackVect + Vect(0, 0, 8), Rot(0, 0, 0));
+				A = Spawn(class'AmmoDart',,, HackVect + Vect(0, 20, 1), Rot(0, 0, 0));
+				A = Spawn(class'AmmoDart',,, HackVect + Vect(0, 30, 1), Rot(0, 0, 0));
+				A = Spawn(class'Ammo20mm',,, HackVect + Vect(24, 0, 3), Rot(0, 0, 0));
+				A = Spawn(class'AmmoPlasma',,, HackVect + Vect(0, 44, 7), Rot(0, 0, 0));
 			}
 		break;
 	}

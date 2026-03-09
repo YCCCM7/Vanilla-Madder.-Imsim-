@@ -274,6 +274,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					VMBP.DefaultAugs[4] = class'AugHealing';
 					VMBP.DefaultAugs[5] = class'AugEMP';
 					VMBP.DefaultAugs[6] = class'AugMuscle';
+					VMBP.BurnPeriod = 30;
 					VMBP.VMDInitializeSubsystems();
 					
 					VMBP.HealthHead = 300;

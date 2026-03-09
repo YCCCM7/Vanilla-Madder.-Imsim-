@@ -267,12 +267,6 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		case "06_HONGKONG_WANCHAI_MARKET":
 			if (!bRevisionMapSet)
 			{
-				Spawn(class'WeaponModEvolution',,,vect(-162, -318, 389));
-				Spawn(class'WeaponModEvolution',,,vect(-146, -318, 389));
-				Spawn(class'WineBottle',,,vect(-321, -232, 16));
-				
-				CreateHallucination(vect(-620, 704, 100), 2, true);
-				
 				forEach AllActors(class'DeusExMover', DXM)
 				{
 					if ((DXM.Class == Class'DeusExMover') && (!DXM.bMadderPatched))
@@ -334,7 +328,6 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		case "06_HONGKONG_WANCHAI_COMPOUND":
 			if (bRevisionMapSet)
 			{
-				CreateHallucination(vect(3620, 2060, 5), 2, true);
 			}
 		break;
 		//06_HONGKONG_WANCHAI_STREET: Aw, screw it. Secondary easter egg for this unused vent,
@@ -375,7 +368,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					A.Event = 'JocksElevatorTop';
 				}
 				
-				//MADDRES, 4/6/25: Broken elevator behavior. Fun times.
+				//MADDERS, 4/6/25: Broken elevator behavior. Fun times.
 				A = FindActorBySeed(class'DeusExMover', 38);
 				if (A != None)
 				{

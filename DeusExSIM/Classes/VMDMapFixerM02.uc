@@ -13,21 +13,22 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		//02_NYC_BATTERYPARK: Unlock the side access, to make it a truly naked solution.
 		//Also: Large crates are inside the ground apparently, so WTF.
 		case "02_NYC_BATTERYPARK":
+			forEach AllActors(class'DeusExMover', DXM)
+			{
+				if ((DXM.Class == Class'DeusExMover') && (!DXM.bMadderPatched))
+				{
+					switch(SF.Static.StripBaseActorSeed(DXM))
+					{
+						case 6:
+							DXM.bLocked = false;
+						break;
+					}
+					DXM.bMadderPatched = true;
+				}
+			}
+			
 			if (!bRevisionMapSet)
 			{
-				forEach AllActors(class'DeusExMover', DXM)
-				{
-					if ((DXM.Class == Class'DeusExMover') && (!DXM.bMadderPatched))
-					{
-						switch(SF.Static.StripBaseActorSeed(DXM))
-						{
-							case 6:
-								DXM.bLocked = false;
-							break;
-						}
-						DXM.bMadderPatched = true;
-					}
-				}
 				forEach AllActors(class'DeusExDecoration', DXD)
 				{
 					if (CrateUnbreakableLarge(DXD) != None)
@@ -262,7 +263,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				//MADDERS, 11/18/24: Alternatively, Paul gives us some taser slugs for being a thoroughly cool dude.
 				if ((Flags.GetBool('AmbrosiaTagged')) && (!Flags.GetBool('BatteryParkSlaughter')) && (!Flags.GetBool('SubHostageMale_Dead')) && (!Flags.GetBool('SubHostageFemale_Dead')))
 				{
-					A = Spawn(Class'Datacube',,, Vect(14,-2972,114));
+					A = Spawn(Class'Datacube',,, Vect(14,-2972,114), Rot(0, 0, 0));
 					if (A != None)
 					{
 						Datacube(A).TextPackage = "VMDText";
@@ -303,7 +304,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 									DXM.KeyPos[1] = DXM.KeyPos[1] + FrameAdd[1];
 								}
 							break;
-							}
+						}
 						DXM.bMadderPatched = true;
 					}
 				}
@@ -480,31 +481,98 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		break;
 		//02_NYC_UNDERGROUND: Fix the ford bug remotely. Yeet.
 		case "02_NYC_UNDERGROUND":
+			forEach AllActors(class'Actor', A)
+			{
+				if (OfficeChair(A) != None)
+				{
+					switch(SF.Static.StripBaseActorSeed(A))
+					{
+						case 2:
+							UnRandoSeat(OfficeChair(A));
+						break;
+					}
+				}
+			}
+			
 			if (!bRevisionMapSet)
 			{
-				forEach AllActors(class'Actor', A)
+				forEach AllActors(class'FlagTrigger', FT)
 				{
-					if (OfficeChair(A) != None)
+					//Ford's flag isn't set right, notoriously.
+					if (FT.FlagName == 'FordSchickRescueDone' || FT.FlagName == 'FordSchickRescued')
 					{
-						switch(SF.Static.StripBaseActorSeed(A))
+						if (!bRevisionMapSet)
 						{
-							case 2:
-								UnRandoSeat(OfficeChair(A));
-							break;
+							FT.FlagExpiration = 0;
+						}
+						
+						if (FT.FlagName == 'FordSchickRescued')
+						{
+							HackVect = FT.Location;
 						}
 					}
 				}
 				
-				forEach AllActors(class'FlagTrigger', FT)
+				if (HackVect != Vect(0,0,0))
 				{
+					FT = Spawn(class'FlagTriggerMobile',,, HackVect);
 					if (FT != None)
 					{
-						//Ford's flag isn't set right, notoriously.
-						if (FT.FlagName == 'FordSchickRescueDone' || FT.FlagName == 'FordSchickRescued')
-						{
-							FT.FlagExpiration = 0;
-						}
+						FT.Event = 'FordActuallyLeave';
+						FT.SetCollisionSize(120, 40);
+						FT.bSetFlag = False;
+						FT.bTrigger = True;
+						FT.bWhileStandingOnly = False;
+						FT.FlagName = 'VMDFordReadyToLeave';
+						FT.FlagValue = True;
+						FT.TriggerType = TT_PlayerProximity;
+						FT.bTriggerOnceOnly = False;
+						FT.SetCollision(True, False, False);
 					}
+				}
+			}
+				
+			forEach AllActors(class'OrdersTrigger', OTrig)
+			{
+				if ((OTrig.Event == 'FordSchick') && (OTrig.Orders == 'Leaving'))
+				{
+					OTrig.SetCollision(False, False, False);
+					OTrig.Tag = 'FordActuallyLeave';
+					
+					FT = Spawn(class'FlagTriggerMobile',,, OTrig.Location);
+					if (FT != None)
+					{
+						FT.SetCollisionSize(80, 40);
+						FT.bSetFlag = True;
+						FT.bTrigger = False;
+						FT.bWhileStandingOnly = True;
+						FT.FlagName = 'VMDFordReadyToLeave';
+						FT.FlagValue = True;
+						FT.ClassProximityType = class'FordSchick';
+						FT.TriggerType = TT_ClassProximity;
+						FT.bTriggerOnceOnly = False;
+						FT.SetCollision(True, False, False);
+					}
+					
+					break;
+				}
+			}
+			
+			forEach AllActors(class'Teleporter', Tele, 'Teleporter')
+			{
+				FT = Spawn(class'FlagTriggerMobile',,, Tele.Location);
+				if (FT != None)
+				{
+					FT.Event = 'FordActuallyLeave';
+					FT.SetCollisionSize(Tele.CollisionRadius*2.0, Tele.CollisionHeight*2.0);
+					FT.bSetFlag = False;
+					FT.bTrigger = True;
+					FT.bWhileStandingOnly = False;
+					FT.FlagName = 'VMDFordReadyToLeave';
+					FT.FlagValue = True;
+					FT.TriggerType = TT_PlayerProximity;
+					FT.bTriggerOnceOnly = False;
+					FT.SetCollision(True, False, False);
 				}
 			}
 		break;
@@ -538,6 +606,34 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 							break;
 						}
 					}
+				}
+			}
+		break;
+		//02_NYC_SMUG: Remove extra lasers placed by Revision, to re-open a naked solution on lower difficulties.
+		case "02_NYC_SMUG":
+			//MADDERS, 11/11/25: Fix double triggering door cheesing robot.
+			A = FindActorBySeed(class'DeusExMover', 158);
+			if (A != None)
+			{
+				DeusExMover(A).InitialState = 'TriggerOpenTimed';
+				DeusExMover(A).GoToState('TriggerOpenTimed');
+				DeusExMover(A).StayOpenTime = 9999;
+			}
+			
+			if (bRevisionMapSet)
+			{
+				A = FindActorBySeed(class'BeamTrigger', 3);
+				if (A != None)
+				{
+					BeamTrigger(A).UnTrigger(Self, None);
+					A.bHidden = True;
+				}
+				
+				A = FindActorBySeed(class'BeamTrigger', 4);
+				if (A != None)
+				{
+					BeamTrigger(A).UnTrigger(Self, None);
+					A.bHidden = True;
 				}
 			}
 		break;

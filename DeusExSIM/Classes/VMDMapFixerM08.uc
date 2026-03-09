@@ -31,6 +31,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					}
 				}
 			}
+			else
+			{
+				FixDroneControlDoodad(Self, class'DeusExMover', 55);
+				FixDroneControlDoodad(Self, class'DeusExMover', 56);
+				FixDroneControlDoodad(Self, class'DeusExMover', 57);
+			}
 			
 			for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 			{
@@ -227,6 +233,36 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					VMP.VMDClearGenerousWeaponData();
 				}	
 			}
+
+			HackVect = Vect(-707,-3229,103);
+			if (bRevisionMapSet)
+			{
+				HackVect = Vect(-162, -3965, 103);
+			}
+			
+			if (Flags.GetBool('VMD_SavedMiguel'))
+			{
+				A = Spawn(Class'Datacube',,, HackVect);
+				if (A != None)
+				{
+					Datacube(A).TextPackage = "VMDText";
+					Datacube(A).TextTag = '08_MiguelThanks';
+				}
+				A = Spawn(class'Medkit',,, HackVect + Vect(0, 14, 0), Rot(0, 0, 0));
+				A = Spawn(class'Ammo10mmHEAT',,, HackVect + Vect(-13, -3, 3), Rot(0, 0, 0));
+				A = Spawn(class'Ammo10mmHEAT',,, HackVect + Vect(-13, 4, 3), Rot(0, 0, 0));
+				A = Spawn(class'Ammo3006Tranq',,, HackVect + Vect(-13, 10, 3), Rot(0, 0, 0));
+			}
+			else if (Flags.GetBool('VMD_MiguelSavedSelf'))
+			{
+				A = Spawn(Class'Datacube',,, HackVect);
+				if (A != None)
+				{
+					Datacube(A).TextPackage = "VMDText";
+					Datacube(A).TextTag = '08_MiguelPartialThanks';
+				}
+				A = Spawn(class'Medkit',,, HackVect + Vect(0, 14, 0));
+			}
 		break;
 		//08_NYC_FREECLINIC: Microscope inside floor.
 		case "08_NYC_FREECLINIC":
@@ -253,11 +289,9 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		case "08_NYC_UNDERGROUND":
 			if (!bRevisionMapSet)
 			{
-				CreateHallucination(vect(-1103, -92, -828), 3, false);
 			}
 			else
 			{
-				CreateHallucination(vect(-1062, -94, -827), 3, false);
 			}
 		break;
 		//08_NYC_BAR: LDDP stuff.
@@ -332,10 +366,20 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		break;
 		//08_NYC_SMUG: LDDP convo base fix for the augumentation upgrade, courtesy of the boys at DX Rando
 		case "08_NYC_SMUG":
+			//MADDERS, 11/11/25: Fix double triggering door cheesing robot.
+			A = FindActorBySeed(class'DeusExMover', 158);
+			if (A != None)
+			{
+				DeusExMover(A).InitialState = 'TriggerOpenTimed';
+				DeusExMover(A).GoToState('TriggerOpenTimed');
+				DeusExMover(A).StayOpenTime = 9999;
+			}
+			
+			//MADDERS, 11/10/25: Disable this shit because LDDP now includes confix. Yay.
 			if (!bRevisionMapSet)
 			{
-			        FixConversationGiveItem(GetConversation('M08MeetFordSchick'), "AugmentationUpgrade", None, class'AugmentationUpgradeCannister');
-      				FixConversationGiveItem(GetConversation('FemJCM08MeetFordSchick'), "AugmentationUpgrade", None, class'AugmentationUpgradeCannister');
+			        //FixConversationGiveItem(GetConversation('M08MeetFordSchick'), "AugmentationUpgrade", None, class'AugmentationUpgradeCannister');
+      				//FixConversationGiveItem(GetConversation('FemJCM08MeetFordSchick'), "AugmentationUpgrade", None, class'AugmentationUpgradeCannister');
 			}
 		break;
 	}

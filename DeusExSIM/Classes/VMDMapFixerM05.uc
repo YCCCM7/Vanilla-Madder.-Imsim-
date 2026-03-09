@@ -143,6 +143,13 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					SP.bReactLoudNoise = False;
 				}
 			}
+			
+			if (!Flags.GetBool('PaulDenton_Dead'))
+			{
+				HackVect = Vect(2150, -602, -219);
+				
+				A = Spawn(class'VialAmbrosia',,, HackVect, Rot(0, 0, 0));
+			}
 		break;
 		
 		//05_NYC_UNATCOHQ: Bad pivot on cabinets, and encroach type on manderley's door.
@@ -248,6 +255,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				}
 				else if (JaimeReyes(SP) != None)
 				{
+					DumbAllReactions(SP);
 					SP.Alliance = 'GoodGuyUNATCO';
 					SP.ChangeAlly('GoodGuyUNATCO', 1.0, true);
 					SP.ChangeAlly('UNATCO', 1.0, true);

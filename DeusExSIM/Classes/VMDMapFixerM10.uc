@@ -242,8 +242,13 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					}
 				}
 			}
+			else
+			{
+				FixDroneControlDoodad(Self, class'DeusExMover', 2);
+				FixDroneControlDoodad(Self, class'DeusExMover', 55);
+			}
 		break;
-		//10_PARIS_CHATEAU: Fifth easter egg.
+		//10_PARIS_CHATEAU: Bad mover properties.
 		case "10_PARIS_CHATEAU":
 			forEach AllActors(class'DeusExMover', DXM)
 			{
@@ -261,10 +266,15 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				}
 			}
 			
-			CreateHallucination(vect(-1250, 262, -12), 4, false);
-			
 			if (!bRevisionMapSet)
 			{
+			}
+		break;
+		//10_PARIS_CATACOMBS_METRO; REVISION EXCLUSIVE MAP: Fix drone doodad.
+		case "10_PARIS_CATACOMBS_METRO":
+			if (bRevisionMapSet)
+			{
+				FixDroneControlDoodad(Self, class'BreakableWall', 1);
 			}
 		break;
 	}

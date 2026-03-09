@@ -52,6 +52,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				}
 			}
 			
+			A = Spawn(class'GoalCompleteTriggerMobile',,, Vect(-1748,5312,-2135));
+			if (A != None)
+			{
+				GoalCompleteTriggerMobile(A).GoalName = 'GoToCommunicationsCenter';
+			}
+			
 			for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 			{
 				SP = ScriptedPawn(TPawn);
@@ -192,7 +198,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				}
 			}
 		break;
-		//12_VANDENBERG_GAS: Fix bad truck key, and add the sixth easter egg.
+		//12_VANDENBERG_GAS: Fix bad truck key.
 		//8/11/21: Oops. Loud noise bug inherited from Zodiac attempted fix.
 		case "12_VANDENBERG_GAS":
 			forEach AllActors(class'ScriptedPawn', SP)
@@ -226,12 +232,9 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					Key.Description = VMDPatchedTruckDesc;
 					Key.KeyID = 'VMDPatchedTruck';
 				}
-				
-				CreateHallucination(vect(633, 741, -970), 5, false);
 			}
 			else
 			{
-				CreateHallucination(vect(873, 1298, -966), 5, false);
 			}
 		break;
 	}

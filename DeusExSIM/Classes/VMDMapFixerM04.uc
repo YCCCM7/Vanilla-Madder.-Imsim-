@@ -395,6 +395,34 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				}
 			}
 		break;
+		//04_NYC_SMUG: Remove extra lasers placed by Revision, to re-open a naked solution on lower difficulties.
+		case "04_NYC_SMUG":
+			//MADDERS, 11/11/25: Fix double triggering door cheesing robot.
+			A = FindActorBySeed(class'DeusExMover', 158);
+			if (A != None)
+			{
+				DeusExMover(A).InitialState = 'TriggerOpenTimed';
+				DeusExMover(A).GoToState('TriggerOpenTimed');
+				DeusExMover(A).StayOpenTime = 9999;
+			}
+			
+			if (bRevisionMapSet)
+			{
+				A = FindActorBySeed(class'BeamTrigger', 3);
+				if (A != None)
+				{
+					BeamTrigger(A).UnTrigger(Self, None);
+					A.bHidden = True;
+				}
+				
+				A = FindActorBySeed(class'BeamTrigger', 4);
+				if (A != None)
+				{
+					BeamTrigger(A).UnTrigger(Self, None);
+					A.bHidden = True;
+				}
+			}
+		break;
 	}
 }
 
