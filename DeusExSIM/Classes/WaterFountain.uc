@@ -76,7 +76,7 @@ function Frob(Actor Frobber, Inventory frobWith)
 			}
 			VMDBufferPlayer(Frobber).VMDAddToAddiction("Water", 20);
 			//MADDERS: Wash off just a bit here.
-			VMDBufferPlayer(Frobber).AddBloodLevel(-10);
+			VMDBufferPlayer(Frobber).AddBloodLevel(-25);
 		}
 	}
 
