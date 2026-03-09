@@ -678,7 +678,6 @@ defaultproperties
      bImportant=True
      CloseCombatMult=0.500000
      BaseAssHeight=-23.000000
-     BurnPeriod=0.000000
      bHasCloak=False
      CloakThreshold=200 //Use cloak aggressively.
      walkAnimMult=1.400000
