@@ -102,7 +102,7 @@ defaultproperties
      ChemicalThresholds(0)=50
      ChemicalThresholds(1)=100
      ChemicalThresholds(2)=150
-     maxCopies=1000
+     maxCopies=1500
      bCanHaveMultipleCopies=True
      ItemName="Chemicals"
      PlayerViewOffset=(X=30.000000,Z=-12.000000)

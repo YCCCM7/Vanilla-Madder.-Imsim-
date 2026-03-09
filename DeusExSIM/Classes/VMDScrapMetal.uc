@@ -88,7 +88,7 @@ defaultproperties
      ScrapThresholds(0)=50
      ScrapThresholds(1)=100
      ScrapThresholds(2)=150
-     maxCopies=1000
+     maxCopies=1500
      bCanHaveMultipleCopies=True
      ItemName="Scrap Metal"
      PlayerViewOffset=(X=30.000000,Z=-12.000000)
