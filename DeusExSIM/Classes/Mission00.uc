@@ -11,8 +11,10 @@ class Mission00 extends MissionScript;
 
 function FirstFrame()
 {
-	local UNATCOTroop troop;
 	local LAM lam;
+	local UNATCOTroop troop;
+	local VMDBufferPlayer VMP;
+	local VMDSpeechBubble TBubble;
 
 	Super.FirstFrame();
 
@@ -22,6 +24,36 @@ function FirstFrame()
 
 	if (localURL == "00_TRAINING")
 	{
+		TBubble = Spawn(class'VMDSpeechBubble',,, Vect(370, 1081, -127), Rot(0, 16384, 0));
+		if (TBubble != None)
+		{
+			TBubble.TipIndex = 0;
+			TBubble.UpdateWrittenData();
+		}
+		
+		VMP = VMDBufferPlayer(Player);
+		
+		if (VMP != None)
+		{
+			if (!VMP.bPromptedFemaleTutorial)
+			{
+				VMP.bPromptedFemaleTutorial = True;
+				VMP.SaveConfig();
+				Player.InvokeUIScreen(class'VMDGenderMessageBoxWindow');
+			}
+			else
+			{
+				if (VMP.bPreferFemaleTutorial)
+				{
+					class'VMDGenderMessageBoxWindow'.Static.MakePlayerFemale(VMP);
+				}
+				else
+				{
+					class'VMDGenderMessageBoxWindow'.Static.MakePlayerMale(VMP);
+				}
+			}
+		}
+		
 		// knock this guy out
 		foreach AllActors(class'UNATCOTroop', troop, 'Test_Subject')
 		{
