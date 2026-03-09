@@ -407,7 +407,7 @@ defaultproperties
      EnhanceButtonSize=(X=61,Y=15)
      
      ROFPos=(X=290,Y=105)
-     ROFSize=(X=117,Y=88)
+     ROFSize=(X=128,Y=88)
      StockpilePos=(X=324,Y=67)
      StockpileSize=(X=101,Y=24)
      AmmoLeftPos=(X=324,Y=91)
