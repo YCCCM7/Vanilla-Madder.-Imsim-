@@ -61,7 +61,7 @@ function DrawHotKey(GC gc)
 		if (Smell.bSmellActive)
 		{
 			gc.SetAlignments(HALIGN_Right, VALIGN_Top);
-			gc.SetFont(Font'FontTiny');
+			gc.SetFont(Font'DXRFontTiny');
 			
 			// Draw Dropshadow
 			gc.SetTextColor(colBlack);
