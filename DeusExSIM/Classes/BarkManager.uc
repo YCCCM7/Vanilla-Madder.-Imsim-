@@ -134,7 +134,10 @@ function bool StartBark(DeusExRootWindow newRoot, ScriptedPawn newBarkPawn, EBar
 		// Show the speech if Subtitles are on
 		if ((DeusExPlayer(owner) != None) && (DeusExPlayer(owner).bSubtitles) && (conSpeech != None) && (conSpeech.speech != ""))
 		{
-			rootWindow.hud.barkDisplay.AddBark(conSpeech.speech, barkDuration, newBarkPawn);
+			if (VMDBufferPlayer(Owner) == None || VMDBufferPlayer(Owner).bHUDVisible)
+			{
+				rootWindow.hud.barkDisplay.AddBark(conSpeech.speech, barkDuration, newBarkPawn);
+			}
 		}
 
 		// Keep track fo the bark
