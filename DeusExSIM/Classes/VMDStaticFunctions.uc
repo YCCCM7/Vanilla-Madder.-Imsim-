@@ -16,6 +16,9 @@ var int TreePosX[32], TreePosY[32];
 var localized String TreeLabels[32], TreeGapLabels[16];
 var class<Skill> TreeSkills[32];
 
+var string Phase2TutorialFlagNames[10];
+var int Phase2TutorialFlagDefaults[10];
+
 //MADDERS, 4/29/25: For shutting functions the fuck up.
 function NullFunction()
 {
@@ -364,6 +367,21 @@ static function string VMDGetMapName(Actor A)
  	return CAPS(S);
 }
 
+static function bool VMDIsSaveExceptionMap(Actor A)
+{
+	local string MapName;
+	
+	MapName = class'VMDStaticFunctions'.Static.VMDGetMapName(A);
+	switch(MapName)
+	{
+		case "00_VMDTRAINING":
+			return true;
+		break;
+	}
+	
+	return false;
+}
+
 //MADDERS: Reverse R&D from map fixer. Yoink this shit.
 static function int VMDStringDigits(String S)
 {
@@ -386,6 +404,135 @@ static function int VMDStringDigits(String S)
 //222222222222222222222222222222
 //OTHER STUFF
 //222222222222222222222222222222
+
+static function SetPhase2Flag(Actor A, string FlagName)
+{
+	local int FetchIndex, i;
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(A.GetPlayerPawn());
+	if (VMP != None)
+	{
+		for(i=0; i<ArrayCount(Default.Phase2TutorialFlagNames); i++)
+		{
+			if (Default.Phase2TutorialFlagNames[i] ~= FlagName)
+			{
+				FetchIndex = i;
+				break;
+			}
+		}
+		
+		if (FetchIndex == 4 || FetchIndex == 5)
+		{
+			if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[6]) > 0)
+			{
+				return;
+			}
+		}
+		if (FetchIndex == 6)
+		{
+			if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[4]) > 0)
+			{
+				VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags - Default.Phase2TutorialFlagDefaults[4];
+			}
+			if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[5]) > 0)
+			{
+				VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags - Default.Phase2TutorialFlagDefaults[5];
+			}
+		}
+		
+		//Performance saver, I guess.
+		if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[FetchIndex]) == 0)
+		{
+			VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags + Default.Phase2TutorialFlagDefaults[FetchIndex];
+		}
+		
+		VMP.SaveConfig();
+	}
+}
+
+static function bool GetPhase2Flag(Actor A, string FlagName)
+{
+	local int FetchIndex, i;
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(A.GetPlayerPawn());
+	if (VMP != None)
+	{
+		for(i=0; i<ArrayCount(Default.Phase2TutorialFlagNames); i++)
+		{
+			if (Default.Phase2TutorialFlagNames[i] ~= FlagName)
+			{
+				FetchIndex = i;
+				break;
+			}
+		}
+		
+		//Performance saver, I guess.
+		if (VMP.Phase2TrainingFlags == Default.Phase2TutorialFlagDefaults[FetchIndex] || (VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[FetchIndex]) == Default.Phase2TutorialFlagDefaults[FetchIndex])
+		{
+			return true;
+		}
+	}
+	
+	return false;
+}
+
+static function bool VMDObjectToConvoSkips(VMDBufferPlayer VMP)
+{
+	if (VMP == None) return false;
+	
+	if (VMDGetMapName(VMP) == "00_VMDTRAINING")
+	{
+		if ((VMP.FlagBase != None) && (!VMP.FlagBase.GetBool('VMDTutorialFlag1')))
+		{
+			return true;
+		}
+	}
+}
+
+static function bool IsPlayerDamaged( DeusExPlayer Player )
+{
+	local float HealthDiffs[6];
+	local int HealthTotal, i;
+	local VMDBufferPlayer VMP;
+	local float ModMult;
+	
+	if (Player == None) return false;
+	VMP = VMDBufferPlayer(Player);
+	
+	ModMult = 1.0;
+	if (VMP != None)
+	{
+		if (VMP.KSHealthMult > 0)
+		{
+			ModMult *= VMP.KSHealthMult;
+		}
+		if (VMP.ModHealthMultiplier > 0.0)
+		{
+			ModMult *= VMP.ModHealthMultiplier;
+		}
+	}
+	
+	HealthTotal = Player.HealthHead + Player.HealthTorso + Player.HealthArmLeft + Player.HealthArmRight + Player.HealthLegLeft + Player.HealthLegRight;
+	
+	HealthDiffs[0] = Abs(float(Player.HealthHead) - (float(Player.Default.HealthHead) * ModMult));
+	HealthDiffs[1] = Abs(float(Player.HealthTorso) - (float(Player.Default.HealthTorso) * ModMult));
+	HealthDiffs[2] = Abs(float(Player.HealthLegLeft) - (float(Player.Default.HealthLegLeft) * ModMult));
+	HealthDiffs[3] = Abs(float(Player.HealthLegRight) - (float(Player.Default.HealthLegRight) * ModMult));
+	HealthDiffs[4] = Abs(float(Player.HealthArmLeft) - (float(Player.Default.HealthArmLeft) * ModMult));
+	HealthDiffs[5] = Abs(float(Player.HealthArmRight) - (float(Player.Default.HealthArmRight) * ModMult));
+	
+	for (i=0; i<ArrayCount(HealthDiffs); i++)
+	{
+		if (HealthDiffs[i] >= 1.0)
+		{
+			return true;
+		}
+	}
+	
+	return false;
+}
 
 //Funny enough, I was exploring using this for some tech a while back, but Sarge beat me to it for use with gunshots.
 //I only really have interest in alarms to pull enemies from outside standard encounter range. Gunshots will pull from within standard encounter range.
@@ -699,6 +846,38 @@ static function bool DamageTypeIsNonLethal(name DType)
 			return true;
 		break;
 	}
+	return false;
+}
+
+static function bool UsingDXRando(Actor Other)
+{
+	if (Other == None || Other.Level == None || Other.Level.Game == None) return false;
+	
+	return (Other.Level.Game.Class.Name == 'DXRandoGameInfo');
+}
+
+static function bool UsingKentiesLauncher(Actor Other)
+{
+	local VMDKentiesLauncherDetectedFlag TFlag;
+	local PlayerPawn TPlayer;
+	
+	if (Other == None)
+	{
+		return false;
+	}
+	
+	TPlayer = Other.GetPlayerPawn();
+	
+	if (TPlayer == None || TPlayer.GetEntryLevel() == None)
+	{
+		return false;
+	}
+	
+	foreach TPlayer.GetEntryLevel().AllActors(class'VMDKentiesLauncherDetectedFlag', TFlag)
+	{
+		return true;
+	}
+	
 	return false;
 }
 
@@ -1081,7 +1260,7 @@ static function string MutateDestinationByStyle(Actor A, string StartURL)
 	{
 		if (VMP.RecordedMaps[i] ~= Trim)
 		{
-			VMP.Log("PRERECORDED MAP FOUND! RETURNING"@StartURL);
+			//VMP.Log("PRERECORDED MAP FOUND! RETURNING"@StartURL);
 			return StartURL;
 		}
 	}
@@ -1158,7 +1337,7 @@ static function string MutateDestinationByStyle(Actor A, string StartURL)
 			{
 				Ret = MissionClone$"\\VMDRevision\\"$Trim$".dx"$Fat;
 			}
-			Log("MODIFYING URL! RETURNING "$Ret);
+			//Log("MODIFYING URL! RETURNING "$Ret);
 		break;
 		case 2:
 			Ret = StartURL;
@@ -1185,7 +1364,7 @@ static function int GetIntendedMapStyle(Actor A, optional bool bDirectRip)
 		forEach A.AllActors(class'DeusExLevelInfo', TInfo)
 		{
 			TName = TInfo.MapName;
-			Log("LADDER POINT ADDER[!] FAST MAP NAME YOINK! RESULT?"@TName);
+			//Log("LADDER POINT ADDER[!] FAST MAP NAME YOINK! RESULT?"@TName);
 			break;
 		}
 	}
@@ -1423,4 +1602,25 @@ defaultproperties
     SeedGlossary(4)="Hacking 1"
     SeedGlossary(5)="Hacking 2"
     SeedGlossary(6)="Ammo Looting"
+    
+    Phase2TutorialFlagNames(0)="Did Training"
+    Phase2TutorialFlagNames(1)="Asked Own Nature"
+    Phase2TutorialFlagNames(2)="Did New Game"
+    Phase2TutorialFlagNames(3)="25 Infamy"
+    Phase2TutorialFlagNames(4)="Beat Nightmare+"
+    Phase2TutorialFlagNames(5)="Killed Revenant"
+    Phase2TutorialFlagNames(6)="Beat Condemned (No Cheats)"
+    Phase2TutorialFlagNames(7)="Shepherd Left"
+    Phase2TutorialFlagNames(8)="Cheater"
+    Phase2TutorialFlagNames(9)="???"
+    Phase2TutorialFlagDefaults(0)=1
+    Phase2TutorialFlagDefaults(1)=2
+    Phase2TutorialFlagDefaults(2)=4
+    Phase2TutorialFlagDefaults(3)=8
+    Phase2TutorialFlagDefaults(4)=16
+    Phase2TutorialFlagDefaults(5)=32
+    Phase2TutorialFlagDefaults(6)=256
+    Phase2TutorialFlagDefaults(7)=512
+    Phase2TutorialFlagDefaults(8)=1024
+    Phase2TutorialFlagDefaults(9)=-1295
 }
