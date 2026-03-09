@@ -229,24 +229,31 @@ function ProgressBarWindow CreateProgressBar(int posX, int posY)
 // CreateBodyPart()
 // ----------------------------------------------------------------------
 
-function CreateBodyPart(out BodyPart part, texture tx, float newX, float newY,
+function CreateBodyPart(out BodyPart OutPart, texture tx, float newX, float newY,
                         float newWidth, float newHeight)
 {
 	local window newWin;
 	
-	newWin = NewChild(Class'Window');
+	if (OutPart.PartWindow != None)
+	{
+		NewWin = OutPart.PartWindow;
+	}
+	else
+	{
+		newWin = NewChild(Class'Window');
+	}
 	newWin.SetBackground(tx);
 	newWin.SetBackgroundStyle(DSTY_Translucent);
 	newWin.SetConfiguration(newX, newY, newWidth, newHeight);
 	newWin.SetTileColorRGB(0, 0, 0);
 	
-	part.partWindow      = newWin;
-	part.displayedHealth = 0;
-	part.lastHealth      = 0;
-	part.healHealth      = 0;
-	part.damageCounter   = 0;
-	part.healCounter     = 0;
-   	part.refreshCounter  = 0;
+	OutPart.PartWindow      = newWin;
+	OutPart.displayedHealth = 0;
+	OutPart.lastHealth      = 0;
+	OutPart.healHealth      = 0;
+	OutPart.damageCounter   = 0;
+	OutPart.healCounter     = 0;
+   	OutPart.refreshCounter  = 0;
 }
 
 // ----------------------------------------------------------------------
@@ -318,7 +325,9 @@ function SetHitColor(out BodyPart part, float deltaSeconds, bool bHide, int hitV
 	}
 	else if (HitValue >= 96 * THealthMult)
 	{
-		Col.B = 255;
+		Col.B = 192;
+		Col.R = 0;
+		Col.G = 255;
 	}
 	
 	if (part.damageCounter > 0)
@@ -361,7 +370,7 @@ event DrawWindow(GC gc)
 	if (IsA('TNMHUDHitDisplay')) bBlockExtra = true;
 	
 	// Draw energy bar
-	gc.SetFont(Font'FontTiny');
+	gc.SetFont(Font'DXRFontTiny');
 	
 	//Energy.
 	if ((!bKS || Player.Energy > 0 || bBlockExtra) && (VMP == None || !VMP.bEnergyArmor) && (Player.EnergyMax > 0))
@@ -370,7 +379,7 @@ event DrawWindow(GC gc)
 	 	gc.DrawText(BarColX[0]-2, 74, 10, 8, EnergyText);
 	}
         //Stress.
-	if ((VMP != None) && (VMP.bStressEnabled) && (!bBlockExtra))
+	if ((VMP != None) && (VMP.bStressEnabled > 0) && (!bBlockExtra))
 	{
 	 	TColor.R = 244;
 	 	TColor.G = 41;
@@ -389,7 +398,7 @@ event DrawWindow(GC gc)
 		colBar = winBreath.GetBarColor();
 		
 		// draw the O2 text and blink it if really low
-		gc.SetFont(Font'FontTiny');
+		gc.SetFont(Font'DXRFontTiny');
 		if (breathPercent < 10)
 		{
 			if ((player.swimTimer % 0.5) > 0.25)
@@ -410,7 +419,7 @@ event DrawWindow(GC gc)
 		colBar = winKillswitch.GetBarColor();
 		
 		// draw the Per text and blink it if really low
-		gc.SetFont(Font'FontTiny');
+		gc.SetFont(Font'DXRFontTiny');
 		if (KillswitchPercent > 0)
 		{
 			//This is the REALLY bad part.
@@ -452,7 +461,7 @@ event DrawWindow(GC gc)
 		colBar = winHunger.GetBarColor();
 		
 		// draw the Per text and blink it if really low
-		gc.SetFont(Font'FontTiny');
+		gc.SetFont(Font'DXRFontTiny');
 		if (HungerPercent > 0)
 		{
 			if (HungerPercent > 70)
@@ -593,7 +602,7 @@ event Tick(float deltaSeconds)
 		 		KillswitchPercent = 0;
 		 	}
 		 	StressPercent = 100.0 * (VMP.ActiveStress / 100.0);
-			if (!VMP.bStressEnabled) StressPercent = 0;
+			if (VMP.bStressEnabled < 1) StressPercent = 0;
 		 	
 			//MADDERS: Stress coloration.
 			if (StressPercent > 30)
