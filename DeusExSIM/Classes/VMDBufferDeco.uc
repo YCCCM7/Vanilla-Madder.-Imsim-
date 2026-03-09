@@ -6,9 +6,9 @@ class VMDBufferDeco extends DeusExDecoration
 
 //++++++++++++++++++++++++
 //MADDERS ADDITIONS!
-var bool bDidSetup, bEverNotFrobbed, bDidItemDrop, bSwappedCollision;
+var bool bDidSetup, bEverNotFrobbed, bDidItemDrop, bSwappedCollision, bRecordedScaleGlow;
 var bool bAlwaysFlammable; //MADDERS: This allows us to light on fire, even if invincible. Mod support, bb.
-var float FloatTimer;
+var float FloatTimer, ScaleGlowMult;
 
 //MADDERS: Used for sticking to movers better.
 var Mover AttachedMover; //Hack!
@@ -29,13 +29,24 @@ var vector pendingLocation;
 var bool bUpdateLoc, LastSeenState;
 var() bool bMemorable;
 
-var() bool bSuperOwned, bDisablePassiveConvos; //MADDERS, 12/23/23: Alert people nearby we're basically stealing.
+var() bool bSuperOwned, bDisablePassiveConvos, bAlwaysDisplayName; //MADDERS, 12/23/23: Alert people nearby we're basically stealing.
 var() travel int StoredSeed;
+
+var VMDBufferPlayer LastVMP;
 
 //MADDERS, 7/19/25: Revision Compat stuff.
 var bool bInWorld;
 var bool bWorldCollideActors, bWorldBlockActors, bWorldBlockPlayers;
 var Vector WorldPosition;
+
+function VMDBufferPlayer GetLastVMP()
+{
+	if (LastVMP == None)
+	{
+		LastVMP = VMDBufferPlayer(GetPlayerPawn());
+	}
+	return LastVMP;
+}
 
 function bool Facelift(bool bOn)
 {
@@ -131,7 +142,7 @@ function bool VMDMuteFemaleVoice()
 {
 	local VMDBufferPlayer VMP;
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	if ((VMP != None) && (BindName ~= "JCDenton"))
 	{
 		if ((VMP.bAssignedFemale) && (!VMP.bAllowFemaleVoice || VMP.bDisableFemaleVoice))
@@ -344,7 +355,9 @@ function Landed(vector HitNormal)
 	}
 	
 	if ((bExplosive) && (origLocation == Default.origLocation))
+	{
 		origLocation = Location;
+	}
 }
 
 function Tick(float deltaTime)
@@ -567,9 +580,11 @@ function ScriptedPawn VMDGetSeekingFrobber()
 {
 	local ScriptedPawn SP;
 	
+	if (Instigator == None) return None;
+	
 	forEach RadiusActors(Class'ScriptedPawn', SP, 400)
 	{
-		if ((SP != None) && (IsPawnInRange(SP)))
+		if ((SP != None) && (IsPawnInRange(SP)) && (SP.GetPawnAllianceType(Instigator) == ALLIANCE_Hostile))
 		{
 			return SP;
 		}
