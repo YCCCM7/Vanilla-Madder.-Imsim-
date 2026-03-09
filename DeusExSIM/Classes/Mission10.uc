@@ -198,22 +198,25 @@ function Timer()
 	}
 	else if (localURL == "10_PARIS_CLUB")
 	{
-		BackroomKeypad = GetBackroomKeypad();
-		if (Flags.GetBool('GaveCassandraMoney') || Flags.GetBool('ClubVaultEntered') || Flags.GetBool('VMDFoundClubDatacube'))
+		if (!class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 		{
-			if ((BackroomKeypad != None) && (!BackroomKeypad.bIsSecretGoal))
+			BackroomKeypad = GetBackroomKeypad();
+			if (Flags.GetBool('GaveCassandraMoney') || Flags.GetBool('ClubVaultEntered') || Flags.GetBool('VMDFoundClubDatacube'))
 			{
-				BackroomKeypad.bIsSecretGoal = true;
-				//MADDERS, 5/12/25: LDDP Confix exists. Yay.
-				//Player.AddNote(StorageRoomHackStr);
-				BackroomKeypad.ValidCode = "1966";
+				if ((BackroomKeypad != None) && (!BackroomKeypad.bIsSecretGoal))
+				{
+					BackroomKeypad.bIsSecretGoal = true;
+					//MADDERS, 5/12/25: LDDP Confix exists. Yay.
+					//Player.AddNote(StorageRoomHackStr);
+					BackroomKeypad.ValidCode = "1966";
+				}
 			}
-		}
-		else
-		{
-			if (BackroomKeypad != None)
+			else
 			{
-				BackroomKeypad.ValidCode = "sup?";
+				if (BackroomKeypad != None)
+				{
+					BackroomKeypad.ValidCode = "sup?";
+				}
 			}
 		}
 	}
