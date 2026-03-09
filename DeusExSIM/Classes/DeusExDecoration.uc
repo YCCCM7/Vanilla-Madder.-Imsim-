@@ -256,6 +256,12 @@ singular function SupportActor(Actor standingActor)
 	local float angle, zVelocity, baseMass, standingMass;
 	local vector newVelocity;
 	
+	//MADDERS, 2/27/26: For some stupid reason, decos call this on themselves when you have too many buttons together.
+	if ((Decoration(StandingActor) != None) && (StandingActor.Physics == PHYS_None) && (StandingActor.Default.Physics == PHYS_None) && (!Decoration(StandingActor).Default.bPushable))
+	{
+		return;
+	}
+	
 	zVelocity = standingActor.Velocity.Z;
 	// We've been stomped!
 	if (zVelocity < -500)
@@ -297,8 +303,32 @@ singular function SupportActor(Actor standingActor)
 
 function ResetScaleGlow()
 {
+	local float OldScaleGlow;
+	local DeusExLevelInfo DXLI;
+	local VMDBufferDeco VDeco;
+	
 	if ((!bInvincible) && (!IsA('Van')))
+	{
+		OldScaleGlow = ScaleGlow;
 		ScaleGlow = float(HitPoints) / float(Default.HitPoints) * 0.9 + 0.1;
+		
+		VDeco = VMDBufferDeco(Self);
+		if (VDeco != None)
+		{
+			forEach AllActors(class'DeusExLevelInfo', DXLI) break;
+			
+			if ((DXLI != None) && (DXLI.MapName ~= "00_VMDTraining"))
+			{
+				if (!VDeco.bRecordedScaleGlow)
+				{
+					VDeco.bRecordedScaleGlow = true;
+					VDeco.ScaleGlowMult = OldScaleGlow;
+				}
+				
+				ScaleGlow *= VDeco.ScaleGlowMult;
+			}
+		}
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -327,10 +357,13 @@ singular function BaseChange()
 
 	// make sure if a decoration is accidentally dropped,
 	// we reset it's parameters correctly
-	SetCollision(Default.bCollideActors, Default.bBlockActors, Default.bBlockPlayers);
-	Style = Default.Style;
-	bUnlit = Default.bUnlit;
-	ResetScaleGlow();
+	if (bPushable)
+	{
+		SetCollision(Default.bCollideActors, Default.bBlockActors, Default.bBlockPlayers);
+		Style = Default.Style;
+		bUnlit = Default.bUnlit;
+		ResetScaleGlow();
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -428,18 +461,81 @@ simulated function Tick(float deltaTime)
 
 function ZoneChange(ZoneInfo NewZone)
 {
-	Super.ZoneChange(NewZone);
+	local float splashsize;
+	local actor splash;
+	local Vector TLoc;
+	local VMDWaterLevelActor TAct;
 	
-	if (bFloating && !NewZone.bWaterZone)
+	if ((WaterZone(NewZone) != None) && (WaterZone(NewZone).OwningTrigger != None))
+	{
+		TAct = WaterZone(NewZone).OwningTrigger.WaterLevelActor;
+	}
+	
+	//MADDERS, 12/28/25: New code for fixing water level actor stuff.
+	if (NewZone.bWaterZone)
+	{
+		if ((bSplash) && (!Region.Zone.bWaterZone) && (Mass <= Buoyancy )
+			&& (Abs(Velocity.Z) < 100 || Mass == 0) && (FRand() < 0.05) && (!PlayerCanSeeMe()))
+		{
+			bSplash = false;
+			SetPhysics(PHYS_None);
+		}
+		else if (!Region.Zone.bWaterZone && (Velocity.Z < -200))
+		{
+			// Else play a splash.
+			splashSize = FClamp(0.0001 * Mass * (250 - 0.5 * FMax(-600,Velocity.Z)), 1.0, 3.0 );
+			if (NewZone.EntrySound != None)
+			{
+				PlaySound(NewZone.EntrySound, SLOT_Interact, splashSize);
+			}
+			
+			if (NewZone.EntryActor != None)
+			{
+				TLoc = Location;
+				if (TAct != None)
+				{
+					TLoc.Z = TAct.Location.Z;
+				}
+				
+				splash = Spawn(NewZone.EntryActor,,, TLoc); 
+				if (splash != None)
+				{
+					splash.DrawScale = splashSize;
+					if (TAct != None)
+					{
+						Splash.SetBase(TAct);
+					}
+				}
+			}
+		}
+		bSplash = true;
+	}
+	else if ((Region.Zone.bWaterZone) && (Buoyancy > Mass))
+	{
+//		bBobbing = true;      // removed (looked stupid) - DEUS_EX CNN
+		if (Buoyancy > 1.1 * Mass)
+			Buoyancy = 0.95 * Buoyancy; // waterlog
+		else if (Buoyancy > 1.03 * Mass)
+			Buoyancy = 0.99 * Buoyancy;
+	}
+	
+	if ((NewZone.bPainZone) && (NewZone.DamagePerSec > 0))
+		TakeDamage(100, None, location, vect(0,0,0), NewZone.DamageType);
+	
+	//Super.ZoneChange(NewZone);
+	
+	if ((bFloating) && (!NewZone.bWaterZone))
 	{
 		bFloating = False;
 		SetRotation(origRot);
 		return;
 	}
-
+	
 	if (NewZone.bWaterZone)
+	{
 		ExtinguishFire();
-
+	}
+	
 	if ((NewZone.bWaterZone) && (!bFloating) && (Buoyancy > Mass))
 	{
 		bFloating = True;
