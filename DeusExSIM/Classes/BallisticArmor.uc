@@ -4,6 +4,8 @@
 class BallisticArmor extends ChargedPickup;
 
 var localized string ReductionStr, ReductionStr2;
+var name LastDamageTypeTaken;
+var float LastPlayerHitTime;
 
 simulated function bool UpdateInfo(Object winObject)
 {
@@ -212,6 +214,9 @@ function VMDSignalDamageTaken(int Damage, name DamageType, vector HitLocation, b
 		break;
 	}
 	
+	LastDamageTypeTaken = DamageType;
+	LastPlayerHitTime = Level.TimeSeconds;
+	
 	//MADDERS: Simulate a player-esque usage, for visual feedback. The effect is handled in pawns.
 	if (PlayerPawn(Owner) == None)
 	{
@@ -262,6 +267,17 @@ function bool VMDHasActivationObjection()
 		}
 	}
 	return false;
+}
+
+function VMDUsedUpHook()
+{
+	if (VMDHasSkillAugment('EnviroCopyStacks'))
+	{
+		if (NumCopies > 0 && !bDeleteMe && (LastDamageTypeTaken != 'EMP' || Abs(LastPlayerHitTime - Level.TimeSeconds) >= 0.1))
+		{
+			Activate();
+		}
+	}
 }
 
 defaultproperties
