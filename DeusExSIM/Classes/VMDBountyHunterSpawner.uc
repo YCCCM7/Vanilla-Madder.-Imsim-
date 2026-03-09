@@ -92,6 +92,7 @@ function bool SpawnHunters()
 	local bool bDebug;
 	local int TMission, SpawnStrength, HideListSize, TIndex, SpawnAttempts, StartingID, i, j, SpawnedHunters;
 	local float TOdds;
+	local string TMap;
 	local Vector BaseLoc, TLoc;
 	local Rotator TRot;
 	local HidePoint THide, HideList[32];
@@ -126,6 +127,8 @@ function bool SpawnHunters()
 	}
 	
 	InitRandData(VMP);
+	TMap = VMDGetMapName();
+	PopulateMissingHidePoints(TMap);
 	
 	TMission = VMDGetMissionNumber();
 	HunterClass = class'NSFMechBountyHunter';
@@ -160,7 +163,7 @@ function bool SpawnHunters()
 		if ((!TPawn.bDeleteMe) && (VMBP != None) && (VMBP.bInWorld))
 		{
 			//Condition 1 for bad map: We have hunters.
-			if (VMDBountyHunter(VMBP) != None)
+			if ((VMDBountyHunter(VMBP) != None) && (VMDBountyHunter(VMBP).bEmplacedAmbush))
 			{
 				return true;
 			}
@@ -224,7 +227,7 @@ function bool SpawnHunters()
 		{
 			if ((VSize(THide.Location - VMP.Location) > 800) && (!FastTrace(VMP.Location, THide.Location)))
 			{
-				if (IsValidHidePoint(THide, VMDGetMapName()))
+				if (IsValidHidePoint(THide, TMap))
 				{
 					HideList[HideListSize] = THide;
 					HideListSize++;
@@ -232,6 +235,10 @@ function bool SpawnHunters()
 					{
 						break;
 					}
+				}
+				else
+				{
+					if (bDebug) BroadcastMessage("INVALID HIDE POINT!"@THide);
 				}
 			}
 		}
@@ -265,6 +272,7 @@ function bool SpawnHunters()
 					if (THunters[i] != None)
 					{
 						SpawnedHunters += 1;
+						THunters[i].bEmplacedAmbush = True;
 						THunters[i].AssignedID = (StartingID + i) % 3;
 						THunters[i].InitializeBountyHunter(i, VMP, TMission);
 					}
@@ -317,6 +325,58 @@ function bool SpawnHunters()
 	}
 }
 
+function PopulateMissingHidePoints(string MapName)
+{
+	if (bRevisionMapSet)
+	{
+		switch(MapName)
+		{
+			case "03_NYC_BrooklynBridgeStation":
+				Spawn(class'HidePointMobile',,, Vect(973,-3254,79), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-469,-1106,79), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-855,960,79), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(1193,-201,79), Rot(0, 0, 0));
+			break;
+			case "06_HongKong_WanChai_Canal":
+				Spawn(class'HidePointMobile',,, Vect(-1024, 2685, -433), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-1521, 3278, -433), Rot(0, 0, 0));
+			break;
+			case "06_HongKong_WanChai_Garage":
+				Spawn(class'HidePointMobile',,, Vect(-32,-160,-193), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(758,421,-209), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(2717,-719,-209), Rot(0, 0, 0));
+			break;
+			case "08_NYC_Street":
+				Spawn(class'HidePointMobile',,, Vect(-2444,2441,-497), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(948,386,-481), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(953,129,-481), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(3057,-1678,-377), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(4283,739,-497), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(1860,-2104,-625), Rot(0, 16384, 0));
+				Spawn(class'HidePointMobile',,, Vect(3257,-1749,-625), Rot(0, 16384, 0));
+			break;
+			case "12_Vandenberg_Gas":
+				Spawn(class'HidePointMobile',,, Vect(1432,-4683,-1049), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-1180,-4148,-1045), Rot(0, 0, 0));
+			break;
+			case "15_Area51_Bunker":
+				Spawn(class'HidePointMobile',,, Vect(1079,3165,-313), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-16,-1419,-505), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-30,-2494,-505), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(590,-1837,-513), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(1432,-2573,-321), Rot(0, 0, 0));
+			break;
+			case "15_Area51_Final":
+				Spawn(class'HidePointMobile',,, Vect(-5532,-4136,-1354), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-4432,-2824,-1742), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-4807,-1300,-876), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-5408,-1307,-1964), Rot(0, 0, 0));
+				Spawn(class'HidePointMobile',,, Vect(-5165,-1049,-1996), Rot(0, 0, 0));
+			break;
+		}
+	}
+}
+
 function bool IsValidHidePoint(HidePoint TPoint, string MapName)
 {
 	local int TSeed;
@@ -328,7 +388,23 @@ function bool IsValidHidePoint(HidePoint TPoint, string MapName)
 	TSeed = class'VMDStaticFunctions'.Static.StripBaseActorSeed(TPoint);
 	switch(MapName)
 	{
-		case "03_NYC_BrookylnBridgeStation":
+		case "02_NYC_Warehouse":
+			if (bRevisionMapSet)
+			{
+				if (TSeed == 10 || TSeed == 9)
+				{
+					return false;
+				}
+			}
+			else
+			{
+				if (TSeed == 10 || TSeed == 9)
+				{
+					return false;
+				}
+			}
+		break;
+		case "03_NYC_BrooklynBridgeStation":
 			if (bRevisionMapSet)
 			{
 				if (TSeed == 1 || TSeed == 0)
@@ -346,6 +422,12 @@ function bool IsValidHidePoint(HidePoint TPoint, string MapName)
 		break;
 		case "06_HongKong_Storage":
 			return false;
+		break;
+		case "06_HongKong_WanChai_Canal":
+			if (TSeed == 2)
+			{
+				return false;
+			}
 		break;
 		case "09_NYC_ShipBelow":
 			if (bRevisionMapSet)
