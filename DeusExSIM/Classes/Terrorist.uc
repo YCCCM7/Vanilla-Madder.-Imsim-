@@ -72,7 +72,7 @@ defaultproperties
      HealthArmLeft=75
      HealthArmRight=75
      Texture=Texture'DeusExItems.Skins.PinkMaskTex'
-     Mesh=LodMesh'TranscendedModels.TransGM_Jumpsuit'
+     Mesh=LodMesh'VMDTransGM_Jumpsuit'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.TerroristTex0'
      MultiSkins(1)=Texture'TerroristTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.TerroristTex1'
