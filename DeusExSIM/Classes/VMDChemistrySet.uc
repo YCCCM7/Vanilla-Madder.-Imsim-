@@ -8,8 +8,17 @@ class VMDChemistrySet extends DeusExPickup;
 //Open our window 'n shit.
 function OpenCraftingWindow(VMDBufferPlayer VMP)
 {
+	local int QuanMult;
+	local Inventory TItem;
+	
 	if (VMP != None)
 	{
+		if (VMP.HasImprovCraftingTarget(True, TItem, QuanMult))
+		{
+			VMP.MarkItemDiscovered(TItem);
+			VMP.DoImprovCrafting(TItem, True, QuanMult);
+			return;
+		}
 		VMP.VMDInvokeChemistrySetWindow();
 	}
 }
@@ -44,11 +53,18 @@ Begin:
 
 function bool VMDHasActivationObjection()
 {
+	local int QuanMult;
+	local Inventory TItem;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Owner);
 	if (VMP != None)
 	{
+		if (VMP.HasImprovCraftingTarget(True, TItem, QuanMult))
+		{
+			return false;
+		}
+		
 		if (!VMP.CanCraftMedical(true))
 		{
 			return true;

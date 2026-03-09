@@ -6,8 +6,17 @@ class VMDToolbox extends DeusExPickup;
 //Open our window 'n shit.
 function OpenCraftingWindow(VMDBufferPlayer VMP)
 {
+	local int QuanMult;
+	local Inventory TItem;
+	
 	if (VMP != None)
 	{
+		if (VMP.HasImprovCraftingTarget(False, TItem, QuanMult))
+		{
+			VMP.MarkItemDiscovered(TItem);
+			VMP.DoImprovCrafting(TItem, False, QuanMult);
+			return;
+		}
 		VMP.VMDInvokeToolboxWindow();
 	}
 }
@@ -42,11 +51,18 @@ Begin:
 
 function bool VMDHasActivationObjection()
 {
+	local int QuanMult;
+	local Inventory TItem;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Owner);
 	if (VMP != None)
 	{
+		if (VMP.HasImprovCraftingTarget(False, TItem, QuanMult))
+		{
+			return false;
+		}
+		
 		if (!VMP.CanCraftMechanical(True))
 		{
 			return true;
