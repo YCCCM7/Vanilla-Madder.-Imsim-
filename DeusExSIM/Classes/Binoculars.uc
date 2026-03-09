@@ -3,7 +3,7 @@
 //=============================================================================
 class Binoculars extends DeusExPickup;
 
-var float ZoomedInTime;
+var float ZoomedInTime, PulseTime;
 
 // ----------------------------------------------------------------------
 // state Activated
@@ -21,7 +21,7 @@ state Activated
 		if (player != None)
 			player.DesiredFOV = player.Default.DesiredFOV;
 	}
-
+	
 	function BeginState()
 	{
 		local DeusExPlayer player;
@@ -82,6 +82,16 @@ function Tick(float DT)
 				//Player.DesiredFOV = 20;
 			}
 		}
+		PulseTime += DT;
+		if (PulseTime >= 0.1)
+		{
+			PulseTime = 0.0;
+			GiveReconPulse();
+		}
+	}
+	else
+	{
+		PulseTime = 0.0;
 	}
 }
 
@@ -100,6 +110,105 @@ function RefreshScopeDisplay(DeusExPlayer player, optional bool bInstant)
 
 // ----------------------------------------------------------------------
 // ----------------------------------------------------------------------
+
+
+function GiveReconPulse()
+{
+	local int HitFlags, i;
+	local float TraceDist, HitDist, SkillTime;
+	local Vector TraceEnd, TraceStart, HitNormal, HitLocation;
+	local Actor HitActor;
+	local ScriptedPawn SP;
+	local VMDBufferPlayer RenderPlayer;
+	local VMDFakeRadarMarkerBinocs RadarMark, LastMark;
+	
+	RenderPlayer = VMDBufferPlayer(Owner);
+	if (RenderPlayer == None || RenderPlayer.SkillSystem == None) return;
+	
+	if (!RenderPlayer.HasSkillAugment('LockpickPoisonIdentity'))
+	{
+		return;
+	}
+	SkillTime = 15.0 + (RenderPlayer.SkillSystem.GetSkillLevel(class'SkillLockpicking') * 15.0);
+	
+	TraceDist = FClamp(((ZoomedInTime-0.1) / 1.5) * 8192.0, 0.0, 8192.0);
+	TraceStart = RenderPlayer.Location + (Vect(0,0,1) * RenderPlayer.BaseEyeHeight);
+	TraceEnd = TraceStart + Vector(RenderPlayer.ViewRotation) * TraceDist;
+	
+	//Allow for penetration of up to 7 additional objects. Should be plenty.
+	for(i=0; i<8; i++)
+	{
+		HitActor = TraceFirstPawn(RenderPlayer, TraceEnd, TraceStart, HitNormal, HitLocation, HitDist, HitFlags);
+		if ((HitActor != Level && Brush(HitActor) == None) || (HitFlags & 33) <= 0) break;
+		if (HitDist >= TraceDist) break;
+		
+		TraceDist -= (HitDist + 16);
+		CreateBacktrace(RenderPlayer, TraceEnd, TraceStart, HitNormal, HitLocation, TraceDist);
+	}
+	
+	SP = ScriptedPawn(HitActor);
+	if ((SP != None) && (!SP.bDeleteMe) && (!SP.IsInState('Dying')) && (!SP.bCloakOn) && (SP.GetPawnAllianceType(RenderPlayer) == ALLIANCE_Hostile))
+	{
+		forEach AllActors(class'VMDFakeRadarMarkerBinocs', LastMark)
+		{
+			if ((LastMark != None) && (LastMark.ReconTarget == SP))
+			{
+				RadarMark = LastMark;
+				break;	
+			}
+		}
+		
+		if (RadarMark == None)
+		{
+			RadarMark = Spawn(class'VMDFakeRadarMarkerBinocs',,, SP.Location);
+		}
+		
+		if (RadarMark != None)
+		{
+			RadarMark.OwedTime = SkillTime;
+			RadarMark.TimeLeft = SkillTime;
+			RadarMark.Lifespan = SkillTime += 0.5;
+			RadarMark.bPlayerAlly = (SP.GetPawnAllianceType(RenderPlayer) != ALLIANCE_Hostile);
+			RadarMark.RenderPlayer = RenderPlayer;
+			RadarMark.ReconTarget = SP;
+		}
+	}
+}
+
+function Actor TraceFirstPawn(VMDBufferPlayer RenderPlayer, Vector TraceEnd, Vector TraceStart, out Vector HitNormal, out Vector HitLocation,  out float HitDist, out int HitFlags)
+{
+	local name TextureName, TextureGroup;
+	local Vector FillerHitLocation, FillerHitNormal;
+	local Actor HitActor, FillerHitActor;
+	
+	HitActor = RenderPlayer.Trace(HitLocation, HitNormal, TraceEnd, TraceStart, true);
+	HitDist = VSize(HitLocation - TraceStart);
+	
+	foreach TraceTexture(class'Actor', FillerHitActor, TextureName, TextureGroup, HitFlags, FillerHitLocation, FillerHitNormal, TraceEnd, TraceStart)
+	{
+		if (FillerHitActor == Level || FillerHitActor.IsA('Mover'))
+		{
+			break;
+		}
+	}
+	
+	return HitActor;
+}
+
+function CreateBacktrace(VMDBufferPlayer RenderPlayer, out Vector NewTraceEnd, out Vector NewTraceStart, Vector OldHitNormal, Vector OldHitLocation, float TraceDist)
+{
+	local float TestPenetration;
+	local Vector HitLocation, HitNormal;
+	local Actor BackHitActor;
+	
+	TestPenetration = 24;
+	BackHitActor = Trace(HitLocation, HitNormal, OldHitLocation, OldHitLocation + OldHitNormal + TestPenetration * Vector(RenderPlayer.ViewRotation), False);
+	if (Mover(BackHitActor) != None || BackHitActor == Level)
+	{
+		NewTraceStart = HitLocation;
+		NewTraceEnd = NewTraceStart + Vector(RenderPlayer.ViewRotation) * TraceDist;
+	}
+}
 
 defaultproperties
 {
