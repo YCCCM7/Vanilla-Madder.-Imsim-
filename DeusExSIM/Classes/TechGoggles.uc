@@ -108,7 +108,7 @@ function bool VMDHasActivationObjection()
 defaultproperties
 {
      //MADDERS additions
-     GoggleThermalRange=800.000000
+     GoggleThermalRange=960.000000
      MsgCopiesAdded="You found %d %ss"
      Charge=500
      MaxLootCharge=500
