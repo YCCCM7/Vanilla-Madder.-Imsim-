@@ -436,6 +436,7 @@ function LinkCurrentItem()
 			}
 			
 			WindowPlayer.Credits -= PriceNeeded;
+			class'VMDStaticHousingFunctions'.Static.UpdateLastHousingCredits(WindowPlayer, WindowPlayer.Credits);
 			TargetWarp.ApplySummonCode(TarItem, TarProp, TarValue, TarSkin, True);
 			
 			Root.PopWindow();
