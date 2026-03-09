@@ -15,6 +15,18 @@ function ExtinguishFlare()
 	}
 }
 
+function bool VMDHasPickupObjection(Actor Frobber)
+{
+	if (Gen != None)
+	{
+		if (Pawn(Frobber) != None)
+		{
+			Pawn(Frobber).ClientMessage(ExpireMessage);
+		}
+		return true;
+	}
+}
+
 auto state Pickup
 {
 	function ZoneChange(ZoneInfo NewZone)
