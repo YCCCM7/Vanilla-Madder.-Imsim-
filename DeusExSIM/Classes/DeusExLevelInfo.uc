@@ -77,7 +77,7 @@ function SpawnScript()
 function PostBeginPlay()
 {
 	Super.PostBeginPlay();
-
+	
 	SpawnScript();
 }
 
