@@ -21,7 +21,7 @@ event InitWindow()
 {
 	Super.InitWindow();
 
-	SetFont(Font'FontLocation');
+	SetFont(Font'DXRFontLocation');
 	EnableTranslucentText(True);
 
 	fadeSpeed = FRand() / 20;
