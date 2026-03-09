@@ -36,6 +36,8 @@ event InitWindow()
 	CreateControls();
 
 	StyleChanged();
+	
+	AddTimer(0.016, true,, 'ShitPantsVisibility');
 }
 
 // ----------------------------------------------------------------------
@@ -295,10 +297,22 @@ event StyleChanged()
 // ----------------------------------------------------------------------
 // ----------------------------------------------------------------------
 
+//MADDERS, 2/27/26: Tick is being disabled, and then it's being shown anyways. No more mister nice guy.
+function ShitPantsVisibility()
+{
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Player);
+	if (VMP != None && (!VMP.bLogVisible || !VMP.bHUDVisible))
+	{
+		Show(False);
+	}
+}
+
 defaultproperties
 {
      displayTime=3.000000
-     fontLog=Font'DeusExUI.FontMenuSmall_DS'
+     fontLog=Font'DXRFontMenuSmall_DS'
      logMargin=10.000000
      MinLogLines=4
      maxLogLines=10
