@@ -17,6 +17,8 @@ var Color colIconNormal;
 //MADDERS, 8/16/23: New colors for better visual information.
 var Color ColIconReplace, ColIconUpgrade;
 
+//MADDERS, 2/18/26: Overdue feedback for which augs are passive.
+var Color ColIconPassive;
 // ----------------------------------------------------------------------
 // DrawWindow()
 // ----------------------------------------------------------------------
@@ -24,8 +26,10 @@ var Color ColIconReplace, ColIconUpgrade;
 event DrawWindow(GC gc)
 {
 	local Augmentation anAug;
+	local VMDBufferAugmentation VAug;
 
 	anAug = GetAugmentation();
+	VAug = VMDBufferAugmentation(AnAug);
 	//Only renders the icon disabled if the slot is full, not if you already have it
 	
 	//if ((bSlotFull) || (bHasIt))	
@@ -46,7 +50,14 @@ event DrawWindow(GC gc)
 	{
 		if (!bHasIt)
 		{
-			colIcon = colIconNormal;
+			if ((VAug != None) && (VAug.bPassive))
+			{
+				ColIcon = ColIconPassive;
+			}
+			else
+			{
+				colIcon = colIconNormal;
+			}
 		}
 		else
 		{
@@ -118,10 +129,20 @@ function Augmentation GetAugmentation()
 
 function String GetAugDesc()
 {
-	if (GetClientObject() != None)
-		return Augmentation(GetClientObject()).augmentationName;
+	local Augmentation TAug;
+	local VMDBufferAugmentation VAug;
+	
+	TAug = Augmentation(GetClientObject());
+	VAug = VMDBufferAugmentation(TAug);
+	
+	if (TAug != None)
+	{
+		return TAug.AugmentationName;
+	}
 	else
+	{
 		return "";
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -144,6 +165,7 @@ event StyleChanged()
 
 defaultproperties
 {
+     ColIconPassive=(R=192,G=255,B=96)
      ColIconReplace=(R=182,G=56,B=182)
      ColIconUpgrade=(R=30,G=208,B=44)
      
