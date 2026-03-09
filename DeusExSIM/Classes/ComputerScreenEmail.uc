@@ -124,16 +124,16 @@ function CreateEmailHeaders()
 
 	// First create the headers
 	newLabel = CreateMenuLabel(12, 104, EmailFromHeader, winClient);
-	newLabel.SetFont(Font'FontMenuTitle');
+	newLabel.SetFont(Font'DXRFontMenuTitle');
 
 	newLabel = CreateMenuLabel(212, 104, EmailToHeader, winClient);
-	newLabel.SetFont(Font'FontMenuTitle');
+	newLabel.SetFont(Font'DXRFontMenuTitle');
 
 	newLabel = CreateMenuLabel(12, 118, EmailSubjectHeader, winClient);
-	newLabel.SetFont(Font'FontMenuTitle');
+	newLabel.SetFont(Font'DXRFontMenuTitle');
 
 	winEmailCCHeader = CreateMenuLabel(212, 118, EmailCarbonCopyHeader, winClient);
-	winEmailCCHeader.SetFont(Font'FontMenuTitle');
+	winEmailCCHeader.SetFont(Font'DXRFontMenuTitle');
 	winEmailCCHeader.Hide();
 
 	// Now create the text fields

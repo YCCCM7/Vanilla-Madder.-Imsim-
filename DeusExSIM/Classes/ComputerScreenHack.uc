@@ -145,7 +145,7 @@ function CreateTextDigits()
 	winDigits = PersonaNormalTextWindow(NewChild(Class'PersonaNormalTextWindow'));
 	winDigits.SetPos(22, 19);
 	winDigits.SetSize(168, 47);
-	winDigits.SetFont(Font'FontFixedWidthSmall');
+	winDigits.SetFont(Font'DXRFontFixedWidthSmall');
 	winDigits.SetTextColor(colDigits);
 	winDigits.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winDigits.SetTextMargins(0, 0);
@@ -226,7 +226,7 @@ function PostDrawWindow(GC gc)
 	//EDIT: This is no longer calling from DXW.Static... See below.
     	str = FormatFloatString( detectionTime + hackTime, 0.1 );
 	
-    	gc.SetFont(Font'FontMenuTitle');
+    	gc.SetFont(Font'DXRFontMenuTitle');
     	gc.SetTextColor(ColBudget);
     	gc.GetTextExtent(0, w, h, str);
     	gc.DrawText(23, 72, w, h, str);
