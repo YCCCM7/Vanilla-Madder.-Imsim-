@@ -81,7 +81,7 @@ defaultproperties
      M_Activated="You light up the %s"
      MsgCopiesAdded="You found %d %s"
      
-     maxCopies=8 //Ironically, nerfed from 20 ~MADDERS
+     maxCopies=10 //Ironically, nerfed from 20 ~MADDERS
      bCanHaveMultipleCopies=True
      bActivatable=True
      ItemName="Cigarettes"
