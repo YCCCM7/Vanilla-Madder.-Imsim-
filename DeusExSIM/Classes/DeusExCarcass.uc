@@ -783,6 +783,10 @@ function PostBeginPlay()
 	VMDUpdateMassBuoyancy();
 	
 	BloodSmell = Spawn(class'VMDSmellManager', Self,, Location);
+	if (BloodSmell != None)
+	{
+		BloodSmell.bIgnoreAfterSmell = true;
+	}
 	
 	Super.PostBeginPlay();
 }
@@ -1468,6 +1472,7 @@ function int LootPickups(DeusExPlayer Player)
 			
 			if (TCharge != None)
 			{
+				TCharge.NumCopies = 1;
 				TCharge.VMDSignalCorpseLooting();
 				LastCharge = (float(TCharge.Charge) / float(TCharge.Default.Charge));
 				LastCharge = (LastCharge * 100.0) + 0.5;
@@ -1488,9 +1493,10 @@ function int LootPickups(DeusExPlayer Player)
 						bCanHaveMoreCopies = CurCopies < 2;
 					break;
 					case 3:
+					case 4:
 						bCanHaveMoreCopies = CurCopies < 1;
 					break;
-					case 4:
+					case 5:
 						bCanHaveMoreCopies = False;
 					break;
 					default:
@@ -1668,9 +1674,10 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 						bCanHaveMoreCopies = CurCopies < 2;
 					break;
 					case 3:
+					case 4:
 						bCanHaveMoreCopies = CurCopies < 1;
 					break;
-					case 4:
+					case 5:
 						bCanHaveMoreCopies = False;
 					break;
 					default:
@@ -1678,8 +1685,18 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 					break;
 				}
 			}
+			else
+			{
+				RefusalSetting = VMP.GetItemRefusalSetting(DXW);
+				bCanHaveMoreCopies = (FindWeapon == None);
+				if ((bCanHaveMoreCopies) && (RefusalSetting >= 5))
+				{
+					bCanHaveMoreCopies = False;
+				}
+			}
 			
-			if ((FindWeapon != None && !bCanHaveMoreCopies) || (FindWeapon == None && !FindAdvancedInventorySlot(Player, DXW, true)))
+			//FindWeapon != None && 
+			if (!bCanHaveMoreCopies || (bCanHaveMoreCopies && !FindAdvancedInventorySlot(Player, DXW, true)))
 			{
 				if (DXW.PickupAmmoCount > 0 || DXW.VMDIsMeleeWeapon())
 				{
@@ -1698,11 +1715,7 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 						//MADDERS, 1/19/21: Don't show the same icon twice for grenades and such.
 						if (DXW.PickupAmmoCount > 0)
 						{
-							//if ((FindWeapon != None) && (FindWeapon != LastAddedWeapon || FindWeapon.Icon != FindAmmo.Icon))
-							//if (DXW.Icon != FindAmmo.Icon)
-							//{
-								AddReceivedItem(Player, FindAmmo, DXW.PickupAmmoCount);
-							//}
+							AddReceivedItem(Player, FindAmmo, DXW.PickupAmmoCount);
 			    			}
 						
 						// Update the ammo display on the object belt
@@ -1729,7 +1742,7 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 						
 						DXW.PickupAmmoCount = 0;
 						
-						if ((FindWeapon != None) && (DXW.VMDIsMeleeWeapon()))
+						if ((!bCanHaveMoreCopies) && (DXW.VMDIsMeleeWeapon()))
 						{
 							if (FindWeapon != None)
 							{
@@ -1760,17 +1773,64 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 						}
 						else if (DXW.InvSlotsX <= 90)
 						{
-							bWeaponWasDropped = true;
-							VMDRemoveInventory(DXW, true);
-							
-							TName = DXW.ItemName;
-							if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
-							Player.ClientMessage(SprintF(MsgCannotPickup, TName));
+							// Transcended - Drop the item on the ground
+							if ((VMP != None) && (VMP.GetItemRefusalSetting(DXW) >= 2) && (!bCanHaveMoreCopies))
+							{
+								TName = DXW.ItemName;
+								if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
+								
+								bWeaponWasDropped = true;
+								VMP.ClientMessage(Sprintf(VMP.ItemRefusedString, TName));
+								VMDRemoveInventory(DXW, Level.Netmode == NM_Standalone);
+							}
+							else
+							{
+								bWeaponWasDropped = true;
+								VMDRemoveInventory(DXW, true);
+								
+								TName = DXW.ItemName;
+								if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
+								Player.ClientMessage(SprintF(MsgCannotPickup, TName));
+							}
 						}
 					}
 				}
 				
-				if ((FindWeapon == None) && (!FindAdvancedInventorySlot(Player, DXW, true)))
+				//FindWeapon == None
+				if ((bCanHaveMoreCopies) && (!FindAdvancedInventorySlot(Player, DXW, true)))
+				{
+					//MADDERS: Hack for commando gun message.
+					if ((VMP != None) && (VMP.VMDConfigureInvSlotsX(DXW) > 90))
+					{
+						TName = DXW.ItemName;
+						if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
+						
+						VMP.ClientMessage(Sprintf(VMP.InventoryFullNull, TName));
+					}
+					else
+					{
+						if (VMP != None)
+						{
+							TName = DXW.ItemName;
+							//if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
+							
+							VMP.ClientMessage(SprintF(VMP.InventoryFullFeedback, TName, VMP.VMDConfigureInvSlotsX(DXW), VMP.VMDConfigureInvSlotsY(DXW)));
+						}
+						else if (DXW != None)
+						{
+							TName = DXW.ItemName;
+							//if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
+							
+							VMP.ClientMessage(SprintF(Player.InventoryFull, TName));
+						}
+						
+						VMDRemoveInventory(DXW, true);
+					}
+				}
+				
+				// Only destroy the weapon if the player already has it.
+				//FindWeapon == None
+				if ((!bCanHaveMoreCopies) && (!bWeaponWasDropped) && (DXW.InvSlotsX <= 90))
 				{
 					// Transcended - Drop the item on the ground
 					if ((VMP != None) && (VMP.GetItemRefusalSetting(DXW) >= 2) && (!bCanHaveMoreCopies))
@@ -1781,42 +1841,7 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 						VMP.ClientMessage(Sprintf(VMP.ItemRefusedString, TName));
 						VMDRemoveInventory(DXW, Level.Netmode == NM_Standalone);
 					}
-					else
-					{
-						//MADDERS: Hack for commando gun message.
-						if ((VMP != None) && (VMP.VMDConfigureInvSlotsX(DXW) > 90))
-						{
-							TName = DXW.ItemName;
-							if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
-							
-							VMP.ClientMessage(Sprintf(VMP.InventoryFullNull, TName));
-						}
-						else
-						{
-							if (VMP != None)
-							{
-								TName = DXW.ItemName;
-								if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
-								
-								VMP.ClientMessage(SprintF(VMP.InventoryFullFeedback, TName, VMP.VMDConfigureInvSlotsX(DXW), VMP.VMDConfigureInvSlotsY(DXW)));
-							}
-							else if (DXW != None)
-							{
-								TName = DXW.ItemName;
-								if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
-								
-								VMP.ClientMessage(SprintF(Player.InventoryFull, TName));
-							}
-							
-							VMDRemoveInventory(DXW, true);
-						}
-					}
-				}
-				
-				// Only destroy the weapon if the player already has it.
-				if ((FindWeapon != None) && (!bWeaponWasDropped) && (DXW.InvSlotsX <= 90))
-				{
-					if (DXW != None && (DXW.VMDIsMeleeWeapon() || DXW.VMDIsWeaponName("LAW")))
+					else if (DXW != None && (DXW.VMDIsMeleeWeapon() || DXW.VMDIsWeaponName("LAW")))
 					{
 						TName = DXW.ItemName;
 						if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
