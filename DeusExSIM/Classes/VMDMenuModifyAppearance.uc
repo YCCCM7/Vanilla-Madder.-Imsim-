@@ -7,20 +7,12 @@ class VMDMenuModifyAppearance expands VMDMenuSelectAppearanceParent;
 
 function AdjustWindowPositionHack()
 {
-	local int ResoWidth, ResoHeight, XPos;
-	local float UISpaceX, UISpaceY, HackMult, RelX, RelY;
-	local string GetReso;
+	local int ResoWidth;
+	local float RelX, RelY;
 	
-	if (Player == None) return;
+	ResoWidth = Root.WinClipRect.ClipWidth;
 	
-	UISpaceX = Width + X*2;
-	
-	GetReso = Player.ConsoleCommand("GetCurrentRes");
-	XPos = InStr(GetReso,"x");
-	ResoWidth = int(Left(GetReso, XPos));
-	
-	HackMult = UISpaceX / float(ResoWidth);
-	RelX = (1000.0 / 1600.0) * ResoWidth * HackMult;
+	RelX = (1000.0 / 1600.0) * ResoWidth;
 	RelY = Y;
 	
 	SetPos(RelX, RelY);
