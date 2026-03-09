@@ -88,6 +88,6 @@ function ClearText()
 
 defaultproperties
 {
-     fontText=Font'DeusExUI.FontMenuSmall'
+     fontText=Font'DXRFontMenuSmall'
      logDuration=5.000000
 }
