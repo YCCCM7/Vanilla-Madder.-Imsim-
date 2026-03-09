@@ -10,9 +10,12 @@ var(MADDERS) int AttackStateLaps, ConsecutiveShittyPaths;
 var(MADDERS) Actor LastShittyPathTarget;
 var float OldAgitation;
 
+var float FootstepDetectionResetTimer; //MADDERS, 11/27/25: Add a limited time window for hearing consecutive footsteps.
+var int FootstepsDetectedTally; //MADDERS, 11/26/25: When we count to 3, deploy on the player aggressively.
+
 var bool bSetupBuffedHealth, bAppliedSpecial, bAppliedSpecial2, bBuffedVision, bBuffedSenses, bBuffedAccuracy; //Already better health scaling than &%)*. God save us all
 var int MedkitHealthLevel; //MADDERS, 12/27/23: In some special cases, we may have a special threshold.
-var float HealthScaleTimer, MedkitUseTimer, FireExtinguisherUseTimer, WeaponSwapTimer;
+var float HealthScaleTimer, MedkitUseTimer, FireExtinguisherUseTimer, WeaponSwapTimer, TearGassedTimer;
 var(MADDERS) float OverrideHeight; //For locking collision height on reskinned chars.
 var bool bExplosive, bAerosolImmune, bEverNotFrobbed; //Watch me check for this super EZ.
 var float LastHitSeconds; //Set and reset as needed.
@@ -24,6 +27,7 @@ var float TimeSinceEngaged, TimeSincePickpocket; //If < 0.15
 var bool bDoScream, bScreamStart, bStatusAlert, bDamageGateInTact, bDamageGateBullshitFrame, bStunnedThisFrame; //Fast kills are now silent.
 var float ScreamTimer, StatusAlertTime, TurretFleeTimer;
 var float ArmorStrength; //How much damage reduction for armor hits?
+var name KilledDamageType;
 
 //Do some stuff with tech goggles here.
 var bool bTechGogglesActive;
@@ -147,9 +151,10 @@ var() float FootstepProjectMaxRadius;
 var transient int HousingScriptedTexcount;
 
 //MADDERS, 12/27/23: Aug system. Neato.
-var(VMDAugs) bool bHasAugmentations, bMechAugs, bKillswitchEngaged, bAugsGuardDown; //Ayooo
+var(VMDAugs) bool bHasAugmentations, bMechAugs, bKillswitchEngaged, bAugsGuardDown, bAugNoiseThisFrame; //Ayooo
 var(VMDAugs) int LastAugActivateSoundID, LastAugDeactivateSoundID;
 var(VMDAugs) float Energy, EnergyMax,
+			BiocellUseTime,
 			BiocellUseTimer, SpeedAfterimageTimer,
 			LastSpeedAugValue, LastLungAugValue;
 var(VMDAugs) string ActiveAugStr;
@@ -190,6 +195,62 @@ var DeusExPlayer localPlayer;
 
 function bool Facelift(bool bOn)
 {
+}
+
+function bool VMDShouldRegisterStunAsDeath()
+{
+	local int TMission;
+	local DeusExLevelInfo DXLI;
+	
+	forEach AllActors(class'DeusExLevelInfo', DXLI) break;
+	
+	if (DXLI != None)
+	{
+		TMission = DXLI.MissionNumber;
+	}
+	
+	if ((JuanLebedev(Self) != None) && (TMission == 3))
+	{
+		return false;
+	}
+	else if ((Businessman3(Self) != None) && (BindName ~= "Supervisor01") && (TMission == 6))
+	{
+		return false;
+	}
+	
+	return true;
+}
+
+//MADDERS, 10/20/25; Let us light on fire for reduced damage, but don't always panic.
+function bool VMDShouldPanicOverFire()
+{
+	local float AugLevel;
+	
+	AugLevel = 1.0;
+	if (AugmentationSystem != None)
+	{
+		AugLevel = AugmentationSystem.VMDConfigureDamageMult('Burned', 1, Location);
+	}
+	
+	if (AugLevel < 1.0)
+	{
+		return false;
+	}
+	
+	return true;
+}
+
+function bool VMDDiedToOvertDamageType()
+{
+	switch(KilledDamageType)
+	{
+		case 'Poison':
+		case 'PoisonEffect':
+			return false;
+		break;
+	}
+	
+	return true;
 }
 
 function bool VMDShouldUseAdvancedMelee()
@@ -1599,6 +1660,12 @@ Follow:
 			Goto('Follow');
 		}
 	}
+	//MADDERS, 12/14/25: If we can't make our way to our weapon, or don't have one, cancel seeking weapons.
+	else if (MoveTarget != LastSoughtWeapon)
+	{
+		LastSoughtWeapon = None;
+		GoTo('Done');
+	}
 
 Pause:
 	Acceleration = vect(0, 0, 0);
@@ -1615,6 +1682,7 @@ Done:
 		FinishAnim();
 		
 		VMDGrabWeapon(LastSoughtWeapon);
+		LastSoughtWeapon = None;
 		SwitchToBestWeapon();
 	}
 	
@@ -1709,7 +1777,7 @@ function VMDGrabWeapon(DeusExWeapon DXW)
 function DeusExWeapon VMDFindClosestFreeWeapon(optional bool bDiscludeMelee)
 {
 	local bool FlagOwnerValid, FlagMeleePassed, FlagDistancePassed;
-	local int i;
+	local int i, NumLoops;
 	local float BestDistance;
 	local Vector EyePos;
 	local DeusExWeapon DXW, Best;
@@ -1731,6 +1799,12 @@ function DeusExWeapon VMDFindClosestFreeWeapon(optional bool bDiscludeMelee)
 	
 	forEach RadiusActors(class'DeusExWeapon', DXW, 640, Location)
 	{
+		NumLoops += 1;
+		if (NumLoops > 100)
+		{
+			break;
+		}
+		
 		if ((VSize(DXW.Velocity) < 20) && (DXW.Physics != PHYS_Falling) && (FastTrace(EyePos, DXW.Location)))
 		{
 			//MADDERS, 3/15/25: Skip over this shit because it's bad to be grabbing.
@@ -3006,7 +3080,7 @@ function bool VMDHitArmor(int Damage, vector HitLocation, name DamageType)
 	local float	HelmetFront, HelmetBack, HelmetX;
 	local bool bHitHelmet, bHitArmor;
 	
-	if (BypassesHelmet(damageType))
+	if (Static.BypassesHelmet(damageType))
 	{
 		return false;
 	}
@@ -3257,6 +3331,29 @@ function class<Inventory> ObtainRandomGoodie()
  	}
  	
  	return class'CandyBar';
+}
+
+function bool RemoveInitialInventory(class<Inventory> RemoveClass)
+{
+	local Inventory TInv, Last, Next;
+	
+	for(TInv = Inventory; TInv != None; TInv = Next)
+	{
+		Next = TInv.Inventory;
+		if (TInv.Class == RemoveClass)
+		{
+			if (TInv == Inventory)
+			{
+				Inventory = Next;
+			}
+			else
+			{
+				Last.Inventory = Next;
+			}
+			TInv.Destroy();
+		}
+		Last = TInv;
+	}
 }
 
 function bool AddToInitialInventory(class<Inventory> NewClass, int NewCount, optional bool bAllowDuplicates)
@@ -3607,6 +3704,10 @@ function HandleSmell(Name event, EAIEventState state, Actor SmellOwner)
 		return;
 	}
 	if ((TManager != None) && (VMDShouldIgnoreSmell(TManager, TManager.SmellType)))
+	{
+		return;
+	}
+	if (ShouldFlee() || bClimbingLadder || TargetedLadderPoint != None)
 	{
 		return;
 	}
@@ -4033,6 +4134,10 @@ function DoSinglePickpocketDump(Actor Frobber, Actor HitActor)
 		}
 		if (DXP != None)
 		{
+			if (ChargedPickup(DXP) != None)
+			{
+				DXP.NumCopies = 1;
+			}
 			MatchCount = DXP.NumCopies;
 			MatchDXP = DeusExPickup(VMP.FindInventoryType(DXP.Class));
 		}
@@ -4414,6 +4519,27 @@ function VMDInitializeSubsystems()
 	}
 }
 
+function VMDAddAug(class<VMDBufferAugmentation> NewAug)
+{
+	local int i;
+	
+	if (AugmentationSystem != None)
+	{
+		AugmentationSystem.GiveVMBPAugmentation(NewAug);
+	}
+	else
+	{
+		for(i=0; i<ArrayCount(DefaultAugs); i++)
+		{
+			if (DefaultAugs[i] == None)
+			{
+				DefaultAugs[i] = NewAug;
+				break;
+			}
+		}
+	}
+}
+
 //MADDERS, 4/29/25: Scrub this stuff sometimes, like when giving child classes different augs.
 function VMDWipeAllAugs()
 {
@@ -4471,7 +4597,7 @@ function VMDMaintainEnergy(float DeltaTime)
       		{
 			if (bKillswitchEngaged)
 			{
-				TEnergy = FMax((Energy / 15)*DeltaTime, 3.0*DeltaTime);
+				TEnergy = FMax((Energy / 45)*DeltaTime, 3.0*DeltaTime);
 			}
 			
          		// Decrement energy used for augmentations
@@ -4492,7 +4618,7 @@ function VMDMaintainEnergy(float DeltaTime)
 				
 				if ((TCell != None) && (!TCell.bDeleteMe) && (TCell.NumCopies > 0))
 				{
-					BiocellUseTimer = 1.5;
+					BiocellUseTimer = BiocellUseTime;
 				}
 			}
 			
@@ -4571,7 +4697,8 @@ function VMDUpdateSpeedAugEffects(float DT)
 					TarIndex[1] = 4;
 				break;
 				case 'GM_Jumpsuit':
-				case 'Trans_GM_Jumpsuit':
+				case 'TransGM_Jumpsuit':
+				case 'VMDTransGM_Jumpsuit':
 				case 'MP_Jumpsuit':
 				case 'VMDMP_Jumpsuit':
 					TarIndex[0] = 5;
@@ -4681,6 +4808,8 @@ function VMDPawnTickHook(float DeltaTime)
 	//+++++++++++++++++++++++++++++
 	if ((AugmentationSystem != None) && (!IsInState('Dying')))
 	{
+		bAugNoiseThisFrame = False;
+		
 		VMDMaintainEnergy(DeltaTime);
 		
 		if (Energy > 0)
@@ -5045,6 +5174,20 @@ function VMDPawnTickHook(float DeltaTime)
 		WeaponSwapTimer -= DeltaTime;
 	}
 	
+	if (FootstepDetectionResetTimer > 0.0)
+	{
+		FootstepDetectionResetTimer -= DeltaTime;
+		if (FootstepDetectionResetTimer <= 0)
+		{
+			FootstepsDetectedTally = 0;
+		}
+	}
+	
+	if (TearGassedTimer > 0.0)
+	{
+		TearGassedTimer -= DeltaTime;
+	}
+	
 	if (TargetedLadderPoint != None || bClimbingLadder)
 	{
 		LadderCheckInTimer -= DeltaTime;
@@ -5358,7 +5501,7 @@ function string VMDGetMapName()
  	return class'VMDStaticFunctions'.Static.VMDGetMapName(Self);
 }
 
-function TransferArmorHit( DeusExPlayer P)
+function TransferArmorHit( DeusExPlayer P )
 {
  	local DeusExRootWindow DXRW;
  	
@@ -5657,7 +5800,7 @@ function bool VMDBlockDumpOfItem( Inventory I )
  	if ((DeusExWeapon(I) != None) && (DeusExWeapon(I).VMDConfigureInvSlotsX(None) > 90)) return true;
  	if (I.Default.Mesh == LODMesh'TestBox') return true;
 	if (ChargedPickup(I) != None) return true;
-		
+	
 	//MADDERS: Destroy our inventory at random. Not a perfect retrieval rate, except for nanokeys.
 	if (Nanokey(I) == None)
 	{
@@ -6267,6 +6410,7 @@ function GiveBallisticArmorTexture()
 	{
 		case 'GM_Jumpsuit':
 		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 			TarIndex = 2;
@@ -6344,6 +6488,7 @@ function RestoreBallisticArmorTexture()
 	{
 		case 'GM_Jumpsuit':
 		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 			TarIndex = 2;
@@ -6375,6 +6520,7 @@ function GiveGogglesTexture()
 	{
 		case 'GM_Jumpsuit':
 		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 			TarIndex = 6;
@@ -6419,6 +6565,7 @@ function RestoreGogglesTexture()
 	{
 		case 'GM_Jumpsuit':
 		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 			TarIndex = 6;
@@ -6447,7 +6594,8 @@ function VMDResetSkinHook()
 			TarIndex[1] = 4;
 		break;
 		case 'GM_Jumpsuit':
-		case 'Trans_GM_Jumpsuit':
+		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 			TarIndex[0] = 5;
@@ -6510,7 +6658,8 @@ function VMDEnableCloakHook(bool bEnable)
 			TarIndex[1] = 4;
 		break;
 		case 'GM_Jumpsuit':
-		case 'Trans_GM_Jumpsuit':
+		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 			TarIndex[0] = 5;
@@ -6616,7 +6765,7 @@ function CheckForHelmets()
   		bHasBodyArmor = True;
  	}
  	
- 	if ((Mesh != LODMesh'GM_Jumpsuit') && (Mesh != LODMesh'TransGM_Jumpsuit') && (Mesh != LODMesh'MP_Jumpsuit') && (Mesh != LODMesh'VMDMP_Jumpsuit')) return;
+ 	if ((Mesh != LODMesh'GM_Jumpsuit') && (Mesh != LODMesh'TransGM_Jumpsuit') && (Mesh != LODMesh'VMDTransGM_Jumpsuit') && (Mesh != LODMesh'MP_Jumpsuit') && (Mesh != LODMesh'VMDMP_Jumpsuit')) return;
  	
  	//Goggles is the only real exception here, tbh.
  	switch(Multiskins[6])
@@ -6634,7 +6783,7 @@ function CheckForHelmets()
  	}
 }
 
-function bool BypassesHelmet( name DT )
+static function bool BypassesHelmet( name DT )
 {
  	switch(DT)
  	{
@@ -6667,7 +6816,14 @@ function DeflectHelmetProjectile(int D, vector HL, vector Off, name DT, optional
 	
  	if (ArmorNoiseIndex[int(bHelmet)] > 0)
  	{
-  		VMDPlayRicochetSound();
+		if (DT == 'Stunned')
+		{
+			PlaySound(Sound'BatonHitSoft', SLOT_Misc, 48,, 512, GSpeed);
+		}
+		else
+		{
+	  		VMDPlayRicochetSound();
+		}
  	}
  	
  	//Step 1: Derive original hit normal.
@@ -6743,6 +6899,7 @@ function Vector SitPosition(Seat seatActor, int slot);
 
 defaultproperties
 {
+     BiocellUseTime=3.000000
      bCanGrabWeapons=True
      bCanClimbLadders=True
      LadderJumpZMult=1.000000
