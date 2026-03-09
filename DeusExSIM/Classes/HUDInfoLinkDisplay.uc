@@ -303,8 +303,8 @@ event StyleChanged()
 
 defaultproperties
 {
-     FontName=Font'DeusExUI.FontMenuHeaders_DS'
-     fontText=Font'DeusExUI.FontFixedWidthSmall_DS'
+     FontName=Font'DXRFontMenuHeaders_DS'
+     fontText=Font'DXRFontFixedWidthSmall_DS'
      fontTextX=7
      fontTextY=10
      texBackgrounds(0)=Texture'DeusExUI.UserInterface.HUDInfolinkBackground_1'

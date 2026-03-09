@@ -72,7 +72,7 @@ event DrawWindow(GC gc)
 
 	// If the button is currently being depressed, then draw the 
 	// graphic down and to the right one.
-	gc.SetFont(Font'FontMenuExtraLarge');
+	gc.SetFont(Font'DXRFontMenuExtraLarge');
 	gc.SetAlignments(HALIGN_Center, VALIGN_Center);
 	gc.EnableTranslucentText(True);
 

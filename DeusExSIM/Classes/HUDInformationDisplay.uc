@@ -131,5 +131,5 @@ function ClearTextWindows()
 defaultproperties
 {
      colInfoText=(R=250,G=250,B=250)
-     fontInfo=Font'DeusExUI.FontMenuSmall_DS'
+     fontInfo=Font'DXRFontMenuSmall_DS'
 }
