@@ -444,6 +444,7 @@ class VMDSimTextureImports extends VMDSimImportsParent abstract;
 #exec TEXTURE IMPORT NAME="StatusIconRollCooldown" FILE="Textures\StatusIconRollCooldown.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="StatusIconSmokeSmell" FILE="Textures\StatusIconSmokeSmell.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="StatusIconSodaBuff" FILE="Textures\StatusIconSodaBuff.pcx" GROUP=UI FLAGS=2
+#exec TEXTURE IMPORT NAME="StatusIconVialAmbrosia" FILE="Textures\StatusIconVialAmbrosia.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="StatusIconZymeBuff" FILE="Textures\StatusIconZymeBuff.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="StatusIconZymeSmell" FILE="Textures\StatusIconZymeSmell.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="StatusIconStress00" FILE="Textures\StatusIconStress00.pcx" GROUP=UI FLAGS=2
@@ -632,6 +633,11 @@ class VMDSimTextureImports extends VMDSimImportsParent abstract;
 #exec TEXTURE IMPORT NAME="WeaponModWinning" FILE="Textures\WeaponModWinning.pcx" GROUP=Skins FLAGS=2
 
 //=============================
+//Pickups
+//=============================
+#exec TEXTURE IMPORT NAME="SoyFoodTex1Fixed" FILE="Textures\SoyFoodTex1Fixed.bmp" GROUP=Skins
+
+//=============================
 //Shell Casings
 //=============================
 #exec TEXTURE IMPORT NAME="ShellCasingTex3" FILE="Textures\ShellCasingTex3.pcx" GROUP=Skins
@@ -650,12 +656,18 @@ class VMDSimTextureImports extends VMDSimImportsParent abstract;
 #exec TEXTURE IMPORT NAME="ChargedIconVialCrack" FILE="Textures\ChargedIconVialCrack.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconCombatStim" FILE="Textures\ChargedIconCombatStim.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconMedigel" FILE="Textures\ChargedIconMedigel.pcx" GROUP=UI FLAGS=2
+#exec TEXTURE IMPORT NAME="ChargedIconVialAmbrosia" FILE="Textures\ChargedIconVialAmbrosia.pcx" GROUP=UI FLAGS=2
 
 #exec TEXTURE IMPORT NAME="ChargedIconDeathNegate" FILE="Textures\ChargedIconDeathNegate.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconFire" FILE="Textures\ChargedIconFire.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconPoisonEffect" FILE="Textures\ChargedIconPoisonEffect.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconRollCooldown" FILE="Textures\ChargedIconRollCooldown.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconDodgeRollCooldown" FILE="Textures\ChargedIconDodgeRollCooldown.pcx" GROUP=UI FLAGS=2
+
+//=============================
+//Rainbow Zyme
+//=============================
+#exec TEXTURE IMPORT NAME="RainbowZymeTex1" FILE="Textures\RainbowZymeTex1.pcx" GROUP=Skins
 
 //=============================
 //3006 rounds
@@ -1005,6 +1017,15 @@ class VMDSimTextureImports extends VMDSimImportsParent abstract;
 //New Soda Stuff
 //=============================
 #exec TEXTURE IMPORT NAME="VMDVendingMachineTex1" FILE="Textures\VMDVendingMachineTex1.pcx" GROUP=Skins
+
+//=============================
+//Triggers
+//=============================
+#exec TEXTURE IMPORT NAME="VMDConsoleCommandTrigger" FILE="Textures\ConsoleCommandTrigger.pcx" GROUP=Sprites FLAGS=2
+#exec TEXTURE IMPORT NAME="VMDHealPlayerTrigger" FILE="Textures\HealPlayerTrigger.pcx" GROUP=Sprites FLAGS=2
+#exec TEXTURE IMPORT NAME="VMDSetPropertyTextTrigger" FILE="Textures\SetPropertyTextTrigger.pcx" GROUP=Sprites FLAGS=2
+#exec TEXTURE IMPORT NAME="VMDSetStateTrigger" FILE="Textures\SetStateTrigger.pcx" GROUP=Sprites FLAGS=2
+#exec TEXTURE IMPORT NAME="VMDSpawnActorTrigger" FILE="Textures\SpawnActorTrigger.pcx" GROUP=Sprites FLAGS=2
 
 defaultproperties
 {

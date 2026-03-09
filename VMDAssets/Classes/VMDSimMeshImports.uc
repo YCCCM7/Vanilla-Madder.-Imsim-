@@ -4,6 +4,24 @@
 class VMDSimMeshImports extends VMDSimImportsParent abstract;
 
 //=============================
+//WCCCModel
+//=============================
+#exec TEXTURE IMPORT NAME="WCCCModelTex1" FILE="Textures\WCCCModelTex1.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="WCCCModelTex2" FILE="Textures\WCCCModelTex2.pcx" GROUP=Skins
+
+#exec MESH IMPORT MESH=WCCCModel ANIVFILE=MODELS\WCCCModelCelShadedLowPoly_a.3d DATAFILE=MODELS\WCCCModelCelShadedLowPoly_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=WCCCModel X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=0
+
+#exec MESH SEQUENCE MESH=WCCCModel SEQ=All              STARTFRAME=0 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=WCCCModel SEQ=WCCCModel STARTFRAME=0 NUMFRAMES=1
+
+#exec MESHMAP NEW   MESHMAP=WCCCModel MESH=WCCCModel
+#exec MESHMAP SCALE MESHMAP=WCCCModel X=0.0902372625 Y=0.0902372625 Z=0.0902372625
+
+#exec MESHMAP SETTEXTURE MESHMAP=WCCCModel NUM=0 TEXTURE=WCCCModelTex1
+#exec MESHMAP SETTEXTURE MESHMAP=WCCCModel NUM=1 TEXTURE=WCCCModelTex2
+
+//=============================
 //VMDSpeechBubble
 //=============================
 #exec TEXTURE IMPORT NAME="VMDSpeechBubbleTex0" FILE="Textures\VMDSpeechBubbleTex0.pcx" GROUP=Skins
@@ -20,6 +38,20 @@ class VMDSimMeshImports extends VMDSimImportsParent abstract;
 
 #exec MESHMAP SETTEXTURE MESHMAP=VMDSpeechBubble NUM=0 TEXTURE=VMDSpeechBubbleTex0
 #exec MESHMAP SETTEXTURE MESHMAP=VMDSpeechBubble NUM=1 TEXTURE=VMDSpeechBubbleTex1
+
+//=============================
+//FloatingSkillIcon
+//=============================
+#exec MESH IMPORT MESH=FloatingSkillIcon ANIVFILE=MODELS\FloatingSkillIcon_a.3d DATAFILE=MODELS\FloatingSkillIcon_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=FloatingSkillIcon X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=0
+
+#exec MESH SEQUENCE MESH=FloatingSkillIcon SEQ=All              STARTFRAME=0 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=FloatingSkillIcon SEQ=FloatingSkillIcon STARTFRAME=0 NUMFRAMES=1
+
+#exec MESHMAP NEW   MESHMAP=FloatingSkillIcon MESH=FloatingSkillIcon
+#exec MESHMAP SCALE MESHMAP=FloatingSkillIcon X=0.04511863125 Y=0.04511863125 Z=0.04511863125
+
+#exec MESHMAP SETTEXTURE MESHMAP=FloatingSkillIcon NUM=0 TEXTURE=SkillIconSwimming
 
 //=============================
 //VMDHallucination
