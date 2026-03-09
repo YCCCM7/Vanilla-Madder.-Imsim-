@@ -44,11 +44,23 @@ static function int GetFoodVarieties(name CheckName)
 	return Ret;
 }
 
+static function UpdateLastHousingCredits(Actor A, int NewCredits)
+{
+	local MissionHousing MH;
+	
+	if (A == None) return;
+	
+	forEach A.AllActors(class'MissionHousing', MH)
+	{
+		MH.VMDUpdateLastCredits(NewCredits);
+	}
+}
+
 defaultproperties
 {
      FoodNames(0)=SodaCan
      FoodPrices(0)=100
-     FoodVarieties(0)=4
+     FoodVarieties(0)=5
      FoodNames(1)=SoyFood
      FoodPrices(1)=400
      FoodVarieties(1)=1
