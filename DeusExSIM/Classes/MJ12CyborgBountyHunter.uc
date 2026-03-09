@@ -258,6 +258,12 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	
 	VMDInitializeSubsystems();
 	
+	//MADDERS, 2/24/26: Recasting temporarily due to a lack of meeting standards.
+	if (AssignedID == 1)
+	{
+		AssignedID = 3;
+	}
+	
 	//Bark bind name work.
 	HunterBarkBindName = "MJ12CyborgBountyHunter"$string(AssignedID+1);
 	
