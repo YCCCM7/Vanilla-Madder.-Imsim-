@@ -57,6 +57,7 @@ var localized string	msgNoNanoKey;			// message when the player doesn't have the
 //MADDERS additions!
 var bool bMaddersSetup, bMadderPatched; //MADDERS: Patching doors with map fixer. Don't do it more than once.
 var bool bDamageRevealed, bLockRevealed;
+var bool bBulletImmune; //MADDERS, 11/10/25: If true, negate everything but exploded.
 var int RevealedDamageThreshold; //Show our threshold in chunks.
 var int TimesPicked;
 var localized string RushMessage;
@@ -513,6 +514,12 @@ function TakeDamage(int Damage, Pawn instigatedBy, Vector hitlocation, Vector mo
 	
 	if ((DamageType == 'EMP') || (DamageType == 'NanoVirus') || (DamageType == 'Shocked'))
 		return;
+	
+	//MADDERS, 11/10/25: Implemented like so.
+	if ((bBulletImmune) && (DamageType != 'Exploded'))
+	{
+		return;
+	}
 	
 	VMP = VMDBufferPlayer(InstigatedBy);
 	DXP = DeusExPlayer(Instigatedby);
