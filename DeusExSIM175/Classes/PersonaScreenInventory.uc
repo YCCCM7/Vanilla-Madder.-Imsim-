@@ -1079,7 +1079,7 @@ function DropSelectedItem()
 				invBelt.UpdateBeltText(anItem);
 				
 				//MADDERS: Update this in real time.
-				if ((anItem != None) && (NumCopies >= 0))
+				if ((anItem != None) && (NumCopies > 0) && (DeusExPickup(AnItem) != None) && (DeusExPickup(AnItem).bCanHaveMultipleCopies))
 				{
 					anItem.UpdateInfo(WinInfo);
 				}

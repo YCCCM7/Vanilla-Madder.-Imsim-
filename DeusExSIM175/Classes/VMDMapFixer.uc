@@ -2681,6 +2681,12 @@ function CommitMapFixing()
 								DumbAllReactions(SP);
 							}
 						}
+						
+						A = FindActorBySeed(class'Teleporter', 5);
+						if (A != None)
+						{
+							A.SetCollisionSize(70.0, A.CollisionHeight);
+						}
 					}
 				break;
 				//09_NYC_SHIPBELOW: Bad door pivot.
@@ -2899,7 +2905,7 @@ function CommitMapFixing()
 									case 16:
 										//MADDERS, 6/9/22: This is door is way too fucky.
 										//Don't make us crush shit, and don't get diddled by nicolette. Jesus.
-										DXM.SetPropertyText("MoverEncroachType", ""ME_IgnoreWhenEncroach"");
+										DXM.SetPropertyText("MoverEncroachType", "ME_IgnoreWhenEncroach");
 										DXM.bIsDoor = false;
 									break;
 								}
@@ -2932,6 +2938,12 @@ function CommitMapFixing()
 								SP.bReactLoudNoise = false;
 								SP.EnemyTimeout = 3600;
 							}
+						}
+						
+						A = FindActorBySeed(class'Teleporter', 0);
+						if (A != None)
+						{
+							A.SetCollisionSize(A.CollisionRadius, 90);
 						}
 					}
 				break;
@@ -5352,7 +5364,7 @@ function Actor FindActorBySeed(class<Actor> TarClass, int TarSeed)
 	
 	forEach AllActors(TarClass, TAct)
 	{
-		if ((TAct != None) && (class'VMDStaticFunctions'.Static.StripBaseActorSeed(TAct) == TarSeed))
+		if ((TAct != None) && (TarClass == TAct.Class) && (class'VMDStaticFunctions'.Static.StripBaseActorSeed(TAct) == TarSeed))
 		{
 			return TAct;
 		}

@@ -70,7 +70,12 @@ function bool ButtonActivated( Window buttonPressed )
 function bool ButtonActivatedRight( Window buttonPressed )
 {
 	Super.ButtonActivated(buttonPressed);
+	
 	securityWindow.ToggleCameraState();
+	
+    	// Vanilla Matters: Make each camera toggle cost an amount of time.
+   	HandleTimeCost();
+	
 	return True;
 }
 

@@ -417,7 +417,7 @@ auto state Pickup
 	// changed from Touch to Frob - DEUS_EX CNN
 	function Frob(Actor Other, Inventory frobWith)
 	{
-		if (bDeleteMe) return;
+		if (bDeleteMe || Other == Owner) return;
 		
 		// If touched by a player pawn, let him pick this up.
 		if(ValidTouch(Other))
@@ -6818,17 +6818,24 @@ function GetWeaponRanges(out float wMinRange,
 //
 simulated function Vector ComputeProjectileStart(Vector X, Vector Y, Vector Z)
 {
-	local Vector Start;
+	local Vector Start, TOffset, DOffset;
 	
 	if (Owner == None) return vect(0,0,0);
 	
+	TOffset = FireOffset;
+	
 	// if we are instant-hit, non-projectile, then don't offset our starting point by PlayerViewOffset
 	if (bInstantHit)
-		Start = Owner.Location + Pawn(Owner).BaseEyeHeight * vect(0,0,1);// - Vector(Pawn(Owner).ViewRotation)*(0.9*Pawn(Owner).CollisionRadius);
+	{
+		Start = Pawn(Owner).BaseEyeHeight * vect(0,0,1);// - Vector(Pawn(Owner).ViewRotation)*(0.9*Pawn(Owner).CollisionRadius);
+	}
 	else
-		Start = Owner.Location + CalcDrawOffset() + FireOffset.X * X + FireOffset.Y * Y + FireOffset.Z * Z;
+	{
+		DOffset = CalcDrawOffset();
+		Start = DOffset + TOffset.X * X + TOffset.Y * Y + TOffset.Z * Z;
+	}
 	
-	return Start;
+	return Owner.Location + Start;
 }
 
 //

@@ -55,7 +55,7 @@ auto state Pickup
 //Also: Use this for glow effect.
 simulated event RenderOverlays( Canvas Can )
 {
-	if (Region.Zone.bWaterZone)
+	if (Region.Zone.bWaterZone || ClipCount >= ReloadCount || IsInState('Reloading'))
 	{
 		LightType = LT_None;
 		Multiskins[1] = Texture'BlackMaskTex';

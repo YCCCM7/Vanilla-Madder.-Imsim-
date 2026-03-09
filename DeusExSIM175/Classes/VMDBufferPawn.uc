@@ -7,6 +7,7 @@ class VMDBufferPawn extends ScriptedPawn
 //++++++++++++++++++++++++
 //MADDERS ADDITIONS!
 var(MADDERS) int AttackStateLaps;
+var float OldAgitation;
 
 var bool bSetupBuffedHealth, bAppliedSpecial, bAppliedSpecial2, bBuffedVision; //Already better health scaling than &%)*. God save us all
 var float HealthScaleTimer, MedkitUseTimer;

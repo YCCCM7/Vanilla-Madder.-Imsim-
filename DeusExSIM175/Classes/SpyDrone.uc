@@ -22,15 +22,37 @@ function Tick(float deltaTime)
 
 function TakeDamage(int Damage, Pawn instigatedBy, Vector HitLocation, Vector Momentum, name damageType)
 {
+	//MADDERS, 1/30/26: Stop destroying spy drone with sissy damage types.
+	switch(DamageType)
+	{
+		case 'Drowned':
+		case 'DrugDamage':
+		case 'Flamed':
+		case 'Hunger':
+		case 'Killswitch':
+		case 'KnockedOut':
+		case 'Overdose':
+		case 'Poison':
+		case 'PoisonEffect':
+		case 'PoisonGas':
+		case 'Radiation':
+		case 'HalonGas':
+		case 'TearGas':
+			return;
+		break;
+	}
+	
 	// fall to the ground if EMP'ed
 	if ((DamageType == 'EMP') && (!bDisabled))
 	{
-		AmbientSound = None;
-		SetPhysics(PHYS_Falling);
-		bBounce = True;
-		LifeSpan = 10.0;
+		//MADDERS, 1/30/26: Just do this as standard behavior, such as for shocked.
 	}
-
+	
+	AmbientSound = None;
+	SetPhysics(PHYS_Falling);
+	bBounce = True;
+	LifeSpan = 10.0;
+	
 	//Transcended - Removed
 	//if ( Level.NetMode != NM_Standalone )
 	//{

@@ -89,7 +89,7 @@ function CreateInfoWindows()
 	{
 		DescBoxes[i] = PersonaInfoWindow(winClient.NewChild(Class'PersonaInfoWindow'));
 		DescBoxes[i].SetPos(DescBoxPos[i].X, DescBoxPos[i].Y);
-		DescBoxes[i].SetSize(256, 64);
+		DescBoxes[i].SetSize(256, 80);
 		DescBoxes[i].SetText("---");
 	}
 }

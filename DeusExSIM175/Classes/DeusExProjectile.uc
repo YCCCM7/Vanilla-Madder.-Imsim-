@@ -458,6 +458,7 @@ simulated function Tick(float deltaTime)
    	{
       		// make the rotation match the velocity direction
 		SetRotation(Rotator(Velocity));
+		VMDProjectileRotationHook();
    	}
 	
 	dist = Abs(VSize(initLoc - Location));
@@ -983,6 +984,15 @@ function CheckIfHitFakeBackDrop()
 
 //MADDERS, 12/22/22: Recommendations from Han on missing functions. These might resolve crashes.
 function DamageRing();
+
+//MADDERS, 2/2/26: Necessary for nihilum grenades. Ugh.
+function VMDProjectileRotationHook()
+{
+	if (IsA('EMPCannister20mm'))
+	{
+		SetRotation(Rotation + Rot(-16384, 0, 0));
+	}
+}
 
 defaultproperties
 {

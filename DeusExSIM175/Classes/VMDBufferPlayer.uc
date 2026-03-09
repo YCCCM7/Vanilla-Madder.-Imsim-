@@ -1184,6 +1184,7 @@ function bool VMDUnpackDrones()
 	local DeusExLevelInfo DXLI;
 	local DeusExAmmo DXA;
 	local DeusExWeapon DXW;
+	local PathNode TNode;
 	local VMDMedigel TGel;
 	local VMDMeghPickup TMegh2;
 	local VMDMegh TMegh;
@@ -1272,6 +1273,22 @@ function bool VMDUnpackDrones()
 			if (TMegh == None) TMegh = Spawn(class'VMDMegh',,, Location + ((vect(1.75, 0, 0) * CollisionRadius) >> Rotation));
 			if (TMegh == None) TMegh = Spawn(class'VMDMegh',,, Location - ((vect(0, 1.75, 0) * CollisionRadius) >> Rotation));
 			if (TMegh == None) TMegh = Spawn(class'VMDMegh',,, Location + ((vect(0, 1.75, 0) * CollisionRadius) >> Rotation));
+			if (TMegh == None)
+			{
+				forEach AllActors(class'PathNode', TNode)
+				{
+					TMegh = Spawn(class'VMDMegh',,, TNode.Location);
+					if (TMegh != None)
+					{
+						break;
+					}
+				}
+				
+				if (TMegh == None)
+				{
+					Log("WARNING! FAILED TO SPAWN MEGH IN MAP "@class'VMDStaticFunctions'.Static.VMDGetMapName(Self));
+				}
+			}
 			
 			if (TMegh != None)
 			{

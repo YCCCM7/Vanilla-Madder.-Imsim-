@@ -3,6 +3,15 @@
 //=============================================================================
 class Chad extends HumanThug;
 
+//MADDERS, 1/22/26: Patch for Chad objective being unwinnable in some DX rando seeds.
+function ApplySpecialStats()
+{
+	if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
+	{
+		bInvincible = False;
+	}
+}
+
 defaultproperties
 {
      CarcassType=Class'DeusEx.ChadCarcass'

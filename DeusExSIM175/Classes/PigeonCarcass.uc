@@ -12,4 +12,5 @@ defaultproperties
      Mesh=LodMesh'DeusExCharacters.PigeonCarcass'
      CollisionRadius=13.000000
      CollisionHeight=2.600000
+     Mass=2.000000
 }

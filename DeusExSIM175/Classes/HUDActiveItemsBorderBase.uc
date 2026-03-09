@@ -89,7 +89,7 @@ function AddIcon(Texture newIcon, Object saveObject)
 	// Hide if there are no icons visible
 	if (++iconCount == 1)
 		Show();
-	WinIcons.SetHeight((Class'HUDActiveItemBase'.Default.IconHeight*IconCount) + ((IconCount-1)*2));
+	WinIcons.SetHeight((Class'HUDActiveItemBase'.Default.IconHeight*IconCount) + ((IconCount-1)*3));
 
 	if (saveObject.IsA('Augmentation'))
 		activeItem = HUDActiveItemBase(winIcons.NewChild(Class'HUDActiveAug'));
@@ -131,7 +131,7 @@ function RemoveObject(Object removeObject)
 			}
 			else
 			{
-				WinIcons.SetHeight(Class'HUDActiveItemBase'.Default.IconHeight*IconCount);
+				WinIcons.SetHeight(Class'HUDActiveItemBase'.Default.IconHeight*IconCount + ((IconCount-1)*3));
 			}
 			
 			break;

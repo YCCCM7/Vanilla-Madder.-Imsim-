@@ -219,7 +219,6 @@ defaultproperties
      SmellTypes(4)=""
      bRecognizeMovedObjects=True
 
-     InitialAlliances(0)=(AllianceName=Player,AllianceLevel=-1.000000,bPermanent=True)
      DamageRadius=256.000000
      damageInterval=1.000000
      DamageAmount=10.000000

@@ -970,7 +970,6 @@ log("  event.transferCount = " $ event.transferCount);
 	{
 		// If the item was spawned, then it will already have a copy count of 1, so we
 		// only want to add to that if it was specified to transfer > 1 items.
-
 		if (bSpawned)
 		{
 			itemsTransferred = event.transferCount;
@@ -984,12 +983,20 @@ log("  event.transferCount = " $ event.transferCount);
 					itemsTransferred = DeusExPickup(invItemTo).VMDConfigureMaxCopies();
 					DeusExPickup(invItemTo).NumCopies = DeusExPickup(invItemTo).VMDConfigureMaxCopies();
 				}
+				
+				if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemTo) != None))
+				{
+					DeusExPickup(InvItemTo).VMDSignalCopiesAdded(DeusExPickup(InvItemTo), DeusExPickup(InvItemFrom));
+				}
+				if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemFrom).NumCopies > 0))
+				{
+					DeusExPickup(InvItemFrom).VMDSignalCopiesRemoved();
+				}
 			}
 		}
 
 		// Wasn't spawned, so add the appropriate amount (if transferCount
 		// isn't specified, just add one).
-
 		else
 		{
 			if (event.transferCount > 0)
@@ -1001,11 +1008,19 @@ log("  event.transferCount = " $ event.transferCount);
 				itemsTransferred = DeusExPickup(invItemTo).VMDConfigureMaxCopies() - DeusExPickup(invItemTo).NumCopies;
 			
 			DeusExPickup(invItemTo).NumCopies += itemsTransferred;
+			if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemTo) != None))
+			{
+				DeusExPickup(InvItemTo).VMDSignalCopiesAdded(DeusExPickup(InvItemTo), DeusExPickup(InvItemFrom));
+			}
 			DeusExPickup(InvItemTo).UpdateBeltText();
 			
 			if ((DeusExPickup(invItemFrom) != None) && (invItemFrom != InvItemTo))
 			{
 				DeusExPickup(invItemFrom).NumCopies -= itemsTransferred;
+				if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemFrom).NumCopies > 0))
+				{
+					DeusExPickup(InvItemFrom).VMDSignalCopiesRemoved();
+				}
 				DeusExPickup(InvItemFrom).UpdateBeltText();
 			}
 		}

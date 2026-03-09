@@ -745,6 +745,11 @@ simulated function Timer()
 
 function AlarmHeard(Name event, EAIEventState state, XAIParams params)
 {
+	if (bDisabled || bTrackPawnsOnly)
+	{
+		return;
+	}
+	
 	if (state == EAISTATE_Begin)
 	{
 		if (!bActive)

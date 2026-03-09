@@ -6822,13 +6822,19 @@ function IncreaseFear(Actor actorInstigator, float addedFearLevel,
 
 function IncreaseAgitation(Actor actorInstigator, optional float AgitationLevel)
 {
-	local Pawn  instigator;
-	local float minLevel;
+	local bool bStatusQuo;
 	local int TProvo;
+	local float minLevel;
+	local Pawn  instigator;
 	
 	if ((IsInState('Attacking')) && (DeusExPlayer(ActorInstigator) != None) && (ActorInstigator != Enemy))
 	{
 		return;
+	}
+	//MADDERS, 10/2/25: Stop civvies and important people getting pissed off at law enforcement deciding to apply lethal force, thanks.
+	if ((HumanCivilian(Self) != None || bInvincible || Default.bImportant) && (HumanMilitary(ActorInstigator) != None))
+	{
+		bStatusQuo = true;
 	}
 	
 	instigator = InstigatorToPawn(actorInstigator);
@@ -6849,7 +6855,18 @@ function IncreaseAgitation(Actor actorInstigator, optional float AgitationLevel)
 				if (TProvo < 0)
 					TProvo = 0;
 				
-				AgitationLevel = 1.0/(TProvo+1);
+				if (!bStatusQuo || VMDBufferPawn(Self) == None || DeusExPlayer(ActorInstigator) != None)
+				{
+					AgitationLevel = 1.0/(TProvo+1);
+				}
+				else
+				{
+					VMDBufferPawn(Self).OldAgitation += 1.0 / (TProvo+1);
+					if (VMDBufferPawn(Self).OldAgitation > 1.0)
+					{
+						AgitationLevel = 1.0 / (TProvo+1);
+					}
+				}
 			}
 			if (AgitationLevel > 0)
 			{

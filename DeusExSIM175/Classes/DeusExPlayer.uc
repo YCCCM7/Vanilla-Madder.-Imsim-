@@ -4191,7 +4191,7 @@ state PlayerWalking
 	// lets us affect the player's movement
 	function ProcessMove ( float DeltaTime, vector newAccel, eDodgeDir DodgeMove, rotator DeltaRot)
 	{
-		local int newSpeed, defSpeed;
+		local int newSpeed, defSpeed, BurnTime;
 		local name mat;
 		local vector HitLocation, HitNormal, checkpoint, downcheck;
 		local Actor HitActor, HitActorDown;
@@ -4266,8 +4266,17 @@ state PlayerWalking
 				//MADDERS, 5/25/20: Rolling extinguishes fire somewhat, should we know how.
 				if ((bOnFire) && (VMP.HasSkillAugment("HeavyDropAndRoll")))
 				{
-					burnTimer -= DeltaTime*4;
-					if (BurnTimer <= 0) ExtinguishFire();
+					if (Level.NetMode != NM_Standalone)
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.mpBurnTime;
+					}
+					else
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.BurnTime;
+					}
+					
+					burnTimer += DeltaTime*4;
+					if (BurnTimer >= BurnTime) ExtinguishFire();
 				}
 				
 				if ((!VMP.bWasFallRoll) && (Location.Z > VMP.StoredRollZ))
@@ -4296,8 +4305,17 @@ state PlayerWalking
 			{
 				if (Abs(Rotator(NewAccel).Yaw - VMDBufferPlayer(Self).LastFireRollDir) > 24000)
 				{
-					burnTimer -= 1.5;
-					if (BurnTimer <= 0) ExtinguishFire();
+					if (Level.NetMode != NM_Standalone)
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.mpBurnTime;
+					}
+					else
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.BurnTime;
+					}
+					
+					burnTimer += 1.5;
+					if (BurnTimer >= BurnTime) ExtinguishFire();
 				}
 				VMDBufferPlayer(Self).LastFireRollDir = Rotator(NewAccel).Yaw;
 			}
@@ -5890,6 +5908,15 @@ function bool HandleItemPickup(Actor TFrobTarget, optional bool bSearchOnly)
 	DXP = DeusExPickup(TFrobTarget);
 	DXW = DeusExWeapon(TFrobTarget);
 	TInv = Inventory(TFrobTarget);
+	
+	if (DXP != None && ((DXP.bCanHaveMultipleCopies && DXP.NumCopies < 1) || DXP.bDeleteMe))
+	{
+		return false;
+	}
+	if ((DXW != None) && (DXW.bDeleteMe))
+	{
+		return false;
+	}
 	
 	if ((VMDBufferPlayer(Self) != None) && (TInv != None))
 	{

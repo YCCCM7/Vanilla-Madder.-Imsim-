@@ -53,6 +53,12 @@ simulated function Destroyed()
 	Super.Destroyed();
 }
 
+//MADDERS, 2/2/26: Necessary for nihilum grenades. Ugh.
+function VMDProjectileRotationHook()
+{
+	SetRotation(Rotation + Rot(-16384, 0, 0));
+}
+
 defaultproperties
 {
      bExplodes=True

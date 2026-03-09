@@ -130,7 +130,7 @@ function CreateInfoWindow()
 	local DataVaultImage image;
 	local bool bImageAdded;
 	
-	local name UseTextTag;
+	local name UseTextTag, FullTextID;
 	local bool bWon;
 	
 	rootWindow = DeusExRootWindow(aReader.rootWindow);
@@ -141,6 +141,12 @@ function CreateInfoWindow()
 		UseTextTag = FemaleTextTag;
 	}
 	if (!bool(UseTextTag)) UseTextTag = TextTag;
+	
+	FullTextID = UseTextTag;
+	if (RootWindow != None)
+	{
+		FullTextID = RootWindow.StringToName(TextPackage$UseTextTag);
+	}
 	
 	// First check to see if we have a name
 	if ( textTag != '' )
@@ -177,7 +183,7 @@ function CreateInfoWindow()
 				// DataVault
 				if (bAddToVault)
 				{
-					note = aReader.GetNote(UseTextTag);
+					note = aReader.GetNote(FullTextID);
 					
 					if (note == None)
 					{
@@ -187,7 +193,7 @@ function CreateInfoWindow()
 								note = aReader.AddNote(vaultString,, True, "Datacubes");
 							else
 								note = aReader.AddNote(vaultString,, True, "Literature");
-							note.SetTextTag(UseTextTag);
+							note.SetTextTag(FullTextID);
 						}
 					}
 					vaultString = "";

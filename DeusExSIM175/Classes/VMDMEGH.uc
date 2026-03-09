@@ -49,6 +49,8 @@ function bool VMDCanBeMEGHEnemy(Actor Other)
 {
 	if (Other == None || PlayerPawn(Other) != None) return false;
 	
+	if ((Robot(Other) != None) && (Robot(Other).IsInState('Disabled'))) return false;
+	
 	switch(Other.Class.Name)
 	{
 		case 'JaimeReyes':
@@ -759,19 +761,73 @@ function DropAmmo(DeusExAmmo DXA, Vector DropVect)
 	}
 }
 
-function bool VMDMeghDropWeapon()
+function int VMDMeghCanDropWeapon()
+{
+	local int i;
+	local Vector StartTrace, EndTrace, HitLoc, HitNorm, Extent, TargetOffsets[3];
+	local Actor HitAct;
+	local DeusExWeapon TWep;
+	
+	TWep = FirstWeapon();
+	if (TWep == None)
+	{
+		return -2;
+	}
+	
+	TargetOffsets[0] = Vect(0, 0, -15);
+	TargetOffsets[1] = Vect(0, 0, 15);
+	TargetOffsets[2] = Vect(0, 0, -0.1);
+	
+	StartTrace = Location;
+	
+	for(i=0; i<ArrayCount(TargetOffsets); i++)
+	{
+		EndTrace = StartTrace + TargetOffsets[i];
+		Extent = Vect(0.5, 0.5, 0) * TWep.Default.CollisionRadius;
+		Extent.Z = TWep.Default.CollisionHeight;
+		
+		HitAct = Trace(HitLoc, HitNorm, EndTrace, StartTrace, true, Extent);
+		if (HitAct == Level || Mover(HitAct) != None)
+		{
+			continue;
+		}
+		
+		if (TWep.AmmoType != None)
+		{
+			EndTrace = StartTrace + TargetOffsets[i];
+			Extent = Vect(0.5, 0.5, 0) * TWep.AmmoType.Default.CollisionRadius;
+			Extent.Z = TWep.AmmoType.Default.CollisionHeight;
+			
+			HitAct = Trace(HitLoc, HitNorm, EndTrace, StartTrace, true, Extent);
+			if (HitAct == Level || Mover(HitAct) != None)
+			{
+				continue;
+			}
+		}
+		
+		return i;
+	}
+	
+	return -2;
+}
+
+function bool VMDMeghDropWeapon(int DropSlot)
 {
 	local bool bWon;
-	local Vector DropVect, DropVect2;
+	local Vector DropVect, DropVect2, TargetOffsets[3];
 	
 	local DeusExWeapon DXW;
 	local DeusExAmmo DXA;
 	
+	TargetOffsets[0] = Vect(0, 0, -15);
+	TargetOffsets[1] = Vect(0, 0, 15);
+	TargetOffsets[2] = Vect(0, 0, -0.1);
+	
 	DXW = FirstWeapon();
 	if (DXW != None)
 	{
-		DropVect = Location-vect(0,0,15);
-		DropVect2 = Location-vect(0,0,10);
+		DropVect = Location + TargetOffsets[DropSlot];
+		DropVect2 = DropVect+vect(0,0,5);
 		
 		DXA = DeusExAmmo(DXW.AmmoType);
 		if ((DXA != None) && (!DXA.bDeleteMe) && (DXA.AmmoAmount > 0))
@@ -785,7 +841,7 @@ function bool VMDMeghDropWeapon()
 			{
 				if (DXW.bInstantHit)
 				{
-					bWon = VMDDropItemFrom(DXw, DropVect);
+					bWon = VMDDropItemFrom(DXW, DropVect);
 					DXW.PickupAmmoCount = 1; //DXA.AmmoAmount
 				}
 				else
@@ -945,7 +1001,7 @@ function ReturnToItem()
 	
 	if (!FastTrace(Location-vect(0,0,12), Location)) return;
 	
-	VMDMeghDropWeapon();
+	VMDMeghDropWeapon(Abs(VMDMeghCanDropWeapon()));
 	VMDMeghDropSyringe();
 	
 	VMDCleanFakeDroneActors();
@@ -1493,7 +1549,9 @@ function bool AISafeToShoot(out Actor hitActor, vector traceEnd, vector traceSta
 			if (tracePawn != self)
 			{
 				if (GetPawnAllianceType(tracePawn) != ALLIANCE_Hostile)
+				{
 					bSafe = false;
+				}
 				break;
 			}
 		}
@@ -1583,7 +1641,7 @@ function bool AISafeToShoot(out Actor hitActor, vector traceEnd, vector traceSta
 			break;
 		}
 	}
-
+	
 	return (bSafe);
 }
 
@@ -1791,7 +1849,9 @@ function bool AICanShoot(pawn target, bool bLeadTarget, bool bCheckReadiness, op
     	{
         	bSafe = FastTrace(target.Location, projStart);
         	if (!bSafe)
+		{
             		bSafe = AISafeToShoot(hitActor, target.Location, projStart);
+		}
         	if ((!bSafe) && (target.bIsPlayer))  // players only... hack
         	{
             		projEnd += vect(0,0,1)*target.BaseEyeHeight;
@@ -1799,7 +1859,9 @@ function bool AICanShoot(pawn target, bool bLeadTarget, bool bCheckReadiness, op
             		bSafe = AISafeToShoot(hitActor, target.Location + vect(0,0,1)*target.BaseEyeHeight, projStart);
         	}
         	if (!bSafe)
+		{
             		return false;
+		}
     	}
 	/*if (!bIsThrown)
 	{
@@ -1812,17 +1874,21 @@ function bool AICanShoot(pawn target, bool bLeadTarget, bool bCheckReadiness, op
 		if (!bSafe)
 			return false;
 	}*/
-
+	
 	if (dxWeapon.bInstantHit)
+	{
 		return (AISafeToShoot(hitActor, projEnd, projStart, , true));
+	}
 	else
 	{
+		//MADDERS, 1/28/26: Do some fudging on proj size for peppergun to become more reliable.
 		if (dxWeapon.ProjectileClass != None)
 		{
-			extent.X = dxWeapon.ProjectileClass.default.CollisionRadius;
-			extent.Y = dxWeapon.ProjectileClass.default.CollisionRadius;
-			extent.Z = dxWeapon.ProjectileClass.default.CollisionHeight;
+			extent.X = dxWeapon.ProjectileClass.default.CollisionRadius * 0.4;
+			extent.Y = dxWeapon.ProjectileClass.default.CollisionRadius * 0.4;
+			extent.Z = dxWeapon.ProjectileClass.default.CollisionHeight * 0.4;
 		}
+		
 		if ((bIsThrown) && (throwAccuracy > 0))
 		{
 			return (AISafeToThrow(projEnd, projStart, throwAccuracy, extent));
@@ -2344,10 +2410,13 @@ State Attacking
 		if (!IsValidEnemy(enemy))
 		{
 			if ((IsValidEnemy(enemy, false)) && (Robot(Enemy) == None || !Robot(Enemy).IsInState('Disabled')))
+			{
 				bAllianceSwitch = true;
+			}
+			
 			SetEnemy(None, 0, true);
 		}
-
+		
 		if (enemy == None)
 		{
 			if (Orders == 'Attacking' || Orders == 'Oppressing')
@@ -2386,7 +2455,7 @@ State Attacking
 			}
 			return;
 		}
-
+		
 		SwitchToBestWeapon();
 		if ((bCrouching) && (CrouchTimer <= 0) && (!ShouldCrouch()))
 		{
@@ -3924,6 +3993,13 @@ function bool SpawnBehindPlayer()
 		PathingFailures2 = 0;
 	}
 	
+	if (Ret)
+	{
+		bDoorGhosting = false;
+		DoorGhostLoc = vect(0,0,0);
+		SetCollision(True, True, False);
+	}
+	
 	return Ret;
 }
 
@@ -4011,10 +4087,10 @@ function Tick(float DT)
 					SetCollision(False, False, False);
 				}
 			}
-			else if (!bBlockPlayers)
+			else if (!bBlockActors)
 			{
 				ResetReactions();
-				SetCollision(True, True, True);
+				SetCollision(True, True, False);
 			}
 		}
 		
@@ -4145,7 +4221,7 @@ function Tick(float DT)
 		{
 			if (!bCollideWorld)
 			{
-				SetCollision(true, true, true);
+				SetCollision(true, true, false);
 				if (!FastTrace(Location+vect(1,0,0), Location))
 				{
 					if (!SpawnBehindPlayer())
@@ -4410,7 +4486,7 @@ function Tick(float DT)
 				bDoorGhosting = false;
 				DoorGhostLoc = vect(0,0,0);
 				
-				SetCollision(true, true, true);
+				SetCollision(true, true, false);
 				if (!FastTrace(Location+vect(1,0,0), Location))
 				{
 					if (!SpawnBehindPlayer())
@@ -4434,6 +4510,18 @@ function Tick(float DT)
 	}
 	
 	Super.Tick(DT);
+}
+
+//MADDERS, 7/15/24: Stop destroying us. Try to shove us back where we belong.
+event FellOutOfWorld()
+{
+	if (!SpawnBehindPlayer())
+	{
+		SetLocation(FirstLocation);
+		bDoorGhosting = false;
+		DoorGhostLoc = vect(0,0,0);
+		SetCollision(True, True, False);
+	}
 }
 
 function bool PlayerCanSee(DeusExPlayer DXP, Pawn TPawn)
@@ -4527,7 +4615,8 @@ function Carcass SpawnCarcass()
 	{
 		PlayMEGHDeathSound();
 	}
-	VMDMeghDropWeapon();
+	
+	VMDMeghDropWeapon(Abs(VMDMeghCanDropWeapon()));
 	
 	return Super.SpawnCarcass();
 }
@@ -4640,6 +4729,46 @@ function MatchAlliances(ScriptedPawn SP)
 	}
 }
 
+function float ComputeActorVisibility(actor seeActor)
+{
+	local float visibility;
+	local VMDBufferPawn VMBP;
+	
+	VMBP = VMDBufferPawn(SeeActor);
+	if (DeusExPlayer(SeeActor) != None)
+	{
+		visibility = DeusExPlayer(seeActor).CalculatePlayerVisibility(self);	
+	}
+	else if (VMBP != None)
+	{
+		Visibility = 1.0;
+		if (VMBP.bCloakOn)
+		{
+			Visibility = 0.0;
+		}
+	}
+	else
+	{
+		visibility = 1.0;
+	}
+	
+	return (visibility);
+}
+
+//MADDERS, 2/22/25: Stop blocking doorways in recon mode. Thanks.
+function Bump(Actor Other)
+{
+	local Vector VelAdd;
+	
+	Super.Bump(Other);
+	
+	//Simple equation, right? Light things barely move us, heavy things kick us hard.
+	if (ScriptedPawn(Other) != None)
+	{
+		Velocity += ScriptedPawn(Other).Velocity * (Other.Mass / Mass);
+	}
+}
+
 defaultproperties
 {
      MaxRange=240.000000
@@ -4661,6 +4790,7 @@ defaultproperties
      
      Orders=MeghFollowing
      Physics=PHYS_Flying
+     bBlockPlayers=False
      bCanFly=True
      HitboxArchetype="Roller"
      bKeepWeaponDrawn=False //Used to be true, but now recon mode handles this.

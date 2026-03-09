@@ -79,7 +79,7 @@ function float VMDConfigureDecoThrowMult()
 	return (CurrentLevel+2.0);
 }
 
-function float VMDConfigureLiftMult()
+function float VMDConfigureDecoLiftMult()
 {
 	return LevelValues[CurrentLevel];
 }

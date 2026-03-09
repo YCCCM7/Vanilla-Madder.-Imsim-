@@ -283,25 +283,32 @@ function UpdateInfo()
 
 function EquipCurrentItem()
 {
-	local DeusExWeapon OldDXW, DXW;
+	local int DropSLot;
 	local DeusExAmmo OldDXA, DXA;
+	local DeusExWeapon OldDXW, DXW, DroppedWeapon;
 	local VMDMenuMEGHWeaponTile TarTile;
 	
 	TarTile = SelectedTile;
 	
 	if ((VMP != None) && (Megh != None) && (TarTile != None) && (TarTile.CurItem != None))
 	{
-		if (Megh.FirstWeapon() != None)
+		DroppedWeapon = Megh.FirstWeapon();
+		DropSlot = Megh.VMDMeghCanDropWeapon();
+		if (DropSlot > -1)
 		{
-			if (Megh.VMDMeghDropWeapon())
+			if (Megh.VMDMeghDropWeapon(DropSlot))
 			{
-				//MADDERS, 8/7/23: Don't do anything here... Yet?
+				//MADDERS, 8/7/23: Redundant, no sound in 1.75
 			}
 			else
 			{
-				//But also don't take this lying down anymore.
+				//HOWEVER, we should make sure this actually works first.
 				return;
 			}
+		}
+		else if (Megh.FirstWeapon() != None)
+		{
+			return;
 		}
 		
 		switch(TarTile.CurItem.Class.Name)
@@ -448,9 +455,30 @@ function EquipCurrentItem()
 
 function UnequipCurrentItem()
 {
+	local int DropSlot;
+	
 	if (Megh != None)
 	{
-		Megh.VMDMeghDropWeapon();
+		DropSlot = Megh.VMDMeghCanDropWeapon();
+		if (DropSlot > -1)
+		{
+			if (Megh.VMDMeghDropWeapon(DropSlot))
+			{
+				//No sound in 1.75.
+			}
+			else
+			{
+				return;
+			}
+		}
+		else
+		{
+			return;
+		}
+	}
+	else
+	{
+		return;
 	}
 	
 	AddTimer(0.1, True,, 'DoPop');

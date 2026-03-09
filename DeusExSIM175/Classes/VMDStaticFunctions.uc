@@ -299,6 +299,13 @@ static function int VMDStringDigits(String S)
 //OTHER STUFF
 //222222222222222222222222222222
 
+static function bool UsingDXRando(Actor Other)
+{
+	if (Other == None || Other.Level == None || Other.Level.Game == None) return false;
+	
+	return (Other.Level.Game.Class.Name == 'DXRandoGameInfo');
+}
+
 //MADDERs, 12/26/20: From BeyondUnreal's Unreal Wiki.
 static final function string VMDLower(coerce string Text)
 {

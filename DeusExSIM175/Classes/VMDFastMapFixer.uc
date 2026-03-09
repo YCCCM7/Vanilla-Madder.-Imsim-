@@ -281,7 +281,7 @@ function Actor FindActorBySeed(class<Actor> TarClass, int TarSeed)
 	
 	forEach AllActors(TarClass, TAct)
 	{
-		if ((TAct != None) && (class'VMDStaticFunctions'.Static.StripBaseActorSeed(TAct) == TarSeed))
+		if ((TAct != None) && (TarClass == TAct.Class) && (class'VMDStaticFunctions'.Static.StripBaseActorSeed(TAct) == TarSeed))
 		{
 			return TAct;
 		}

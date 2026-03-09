@@ -256,7 +256,6 @@ defaultproperties
      bCanBleed=True
      ShadowScale=1.000000
      InitialAlliances(0)=(AllianceName=Karkian,AllianceLevel=1.000000,bPermanent=True)
-     InitialAlliances(1)=(AllianceName=Player,AllianceLevel=-1.000000,bPermanent=True)
      InitialInventory(0)=(Inventory=Class'DeusEx.WeaponGreaselSpit')
      InitialInventory(1)=(Inventory=Class'DeusEx.AmmoGreaselSpit',Count=9999)
      WalkSound=Sound'DeusExSounds.Animal.GreaselFootstep'
