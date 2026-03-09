@@ -4,15 +4,24 @@
 class VMDCraftingAura extends VMDFakeBuffAura;
 
 //Medical vs mechanical, breakdown vs craft, and tools vs freehand.
-var travel bool bMedicalCrafting, bBreakdown, bToolsRequired;
+var travel bool bMedicalCrafting, bBreakdown, bToolsRequired, bImprovCrafting;
 var travel int ComponentCost, CraftQuan, MatQuanA, MatQuanB, MatQuanC, MaxCharge;
 var travel float CraftTimeMult;
 
+var Inventory ImprovCraftingTarget;
 var class<Inventory> CraftClass, CraftMatA, CraftMatB, CraftMatC;
 var travel string TravelCraftClass, TravelCraftMatA, TravelCraftMatB, TravelCraftMatC;
 
 var localized string StrCraftingSuccess, StrBreakdownSuccess, StrStartCrafting, StrStartBreakdown, StrCraftingCanceled,
 			StrCraftingFailedSupplies, StrCraftingFailedWater, StrCraftingFailedInterrupted;
+
+function VMDPreTravel()
+{
+	if ((bImprovCrafting) && (ImprovCraftingTarget != None))
+	{
+		ImprovCraftingTarget.bHidden = False;
+	}
+}
 
 function TravelPostAccept()
 {
@@ -34,6 +43,11 @@ function TravelPostAccept()
 	if (TravelCraftMatC != "")
 	{
 		CraftMatC = class<Inventory>(DynamicLoadObject(TravelCraftMatC, class'Class', false));
+	}
+	
+	if (bImprovCrafting)
+	{
+		VMDCancelCrafting();
 	}
 }
 
@@ -157,7 +171,14 @@ function UsedUp()
 	EndNoise();
 	
 	MyVMP = VMDBufferPlayer(Owner);
-	if ((Charge <= 0) && (MyVMP != None) && (CraftClass != None || ((CraftMatA != None) && (bBreakdown)) ))
+	if ((MyVMP != None) && (bImprovCrafting) && (ImprovCraftingTarget != None) && (Charge > 0))
+	{
+		ImprovCraftingTarget.bHidden = False;
+		ImprovCraftingTarget.SetLocation(MyVMP.Location);
+		ImprovCraftingTarget.SetPhysics(PHYS_Falling);
+	}
+	
+	if ((Charge <= 0) && (MyVMP != None) && (CraftClass != None || (CraftMatA != None && bBreakdown) || (ImprovCraftingTarget != None && bImprovCrafting)))
 	{
 		FlagWon = True;
 		
@@ -180,7 +201,14 @@ function UsedUp()
 		}
 		else
 		{
-			if (!ExpendResource(CraftMatA, MatQuanA, true))
+			if (bImprovCrafting)
+			{
+				if (ImprovCraftingTarget == None)
+				{
+					FlagWon = False;
+				}
+			}
+			else if (!ExpendResource(CraftMatA, MatQuanA, true))
 			{
 				FlagWon = False;
 			}
@@ -239,12 +267,27 @@ function UsedUp()
 					}
 					if (MyVMP.CraftingManager != None)
 					{
-						MyVMP.CraftingManager.UpdateFatigue(CraftMatA, MatQuanA, bMedicalCrafting);
+						if (bImprovCrafting)
+						{
+							MyVMP.CraftingManager.UpdateFatigue(ImprovCraftingTarget.Class, MatQuanA, bMedicalCrafting);
+						}
+						else
+						{
+							MyVMP.CraftingManager.UpdateFatigue(CraftMatA, MatQuanA, bMedicalCrafting);
+						}
 					}
 				}
-				ExpendResource(CraftMatA, MatQuanA, false);
-				ExpendResource(CraftMatB, MatQuanB, false);
-				ExpendResource(CraftMatC, MatQuanC, false);
+				
+				if (bImprovCrafting)
+				{
+					ImprovCraftingTarget.Destroy();
+				}
+				else
+				{
+					ExpendResource(CraftMatA, MatQuanA, false);
+					ExpendResource(CraftMatB, MatQuanB, false);
+					ExpendResource(CraftMatC, MatQuanC, false);
+				}
 				
 				if (!bBreakdown)
 				{
@@ -365,7 +408,7 @@ function bool ExpendResource(class<Inventory> TarResource, int UseQuan, bool bFa
 				TAmmo = DeusExAmmo(DXW.AmmoType);
 				if (DXW.AmmoName == class'AmmoNone' || !DXW.bHandToHand)
 				{
-					if (CountNumWeapons(DXW.Class, MyVMP.Inventory) >= UseQuan)
+					if (MyVMP.CountNumWeapons(DXW.Class, MyVMP.Inventory) >= UseQuan)
 					{
 						if (!bFakeTest)
 						{
@@ -440,7 +483,7 @@ function bool ExpendResource(class<Inventory> TarResource, int UseQuan, bool bFa
 		}
 		else
 		{
-			if (CountNumPickups(DXP.Class, MyVMP.Inventory) >= UseQuan)
+			if (MyVMP.CountNumPickups(DXP.Class, MyVMP.Inventory) >= UseQuan)
 			{
 				if (!bFakeTest)
 				{
@@ -486,36 +529,6 @@ function EndNoise()
 		SoundVolume = 0;
 		//AIEndEvent('LoudNoise', EAITYPE_Audio);
 	}
-}
-
-function int CountNumPickups(class<DeusExPickup> CheckClass, Inventory StartInv)
-{
-	local int Ret;
-	local Inventory CurInv;
-	
-	for(CurInv = StartInv; CurInv != None; CurInv = CurInv.Inventory)
-	{
-		if (CurInv.Class == CheckClass)
-		{
-			Ret++;
-		}
-	}
-	return Ret;
-}
-
-function int CountNumWeapons(class<DeusExWeapon> CheckClass, Inventory StartInv)
-{
-	local int Ret;
-	local Inventory CurInv;
-	
-	for(CurInv = StartInv; CurInv != None; CurInv = CurInv.Inventory)
-	{
-		if (CurInv.Class == CheckClass)
-		{
-			Ret++;
-		}
-	}
-	return Ret;
 }
 
 //MADDERS, 2/6/21: These buffs do not clear reliably.
