@@ -42,8 +42,10 @@ var travel string StoredItemName, StoredFragType;
 
 //444444444444444444444444444444444444
 //VMDBufferDeco Variables
-var travel bool StoredbMemorable, StoredbSuperOwned;
+var travel bool StoredbMemorable, StoredbSuperOwned, StoredbRecordedScaleGlow;
 var travel int StoredStoredSeed;
+var travel float StoredScaleGlowMult;
+var travel vector StoredOrigLocation;
 
 //555555555555555555555555555555555555
 //Containers Variables
@@ -125,6 +127,7 @@ function VMDTransferPOVPropertiesTo(DeusExDecoration Deco, VMDPOVDeco POV)
 	
 	if ((Deco != None) && (POV != None))
 	{
+		//444444444444444444444444444444444444
 		//MADDERS, 8/27/23: Derp. Stored the seed, and cram setup in ASAP.
 		//Our seed technically gets shifted when recreated via drop methology.
 		//Thankfully we have one frame to get this in, so prioritization should be more than enough.
@@ -135,7 +138,10 @@ function VMDTransferPOVPropertiesTo(DeusExDecoration Deco, VMDPOVDeco POV)
 			VDeco.bMemorable = POV.StoredbMemorable;
 			VDeco.bEverNotFrobbed = false; //Reveal us.
 			VDeco.StoredSeed = POV.StoredStoredSeed;
+			VDeco.OrigLocation = POV.StoredOrigLocation;
 			VDeco.bSuperOwned = POV.StoredbSuperOwned; //MADDERS, 12/23/23: We might be owned by somebody!
+			VDeco.bRecordedScaleGlow = StoredbRecordedScaleGlow;
+			VDEco.ScaleGlowMult = StoredScaleGlowMult;
 		}
 		
 		//111111111111111111111111111111111111
@@ -386,6 +392,9 @@ function VMDTransferPOVPropertiesFrom(DeusExDecoration Deco, VMDPOVDeco POV)
 			POV.StoredbMemorable = VDeco.bMemorable;
 			POV.StoredStoredSeed = VDeco.StoredSeed;
 			POV.StoredbSuperOwned = VDeco.bSuperOwned; //MADDERS, 12/23/23: We might be owned by somebody!
+			POV.StoredOrigLocation = VDeco.OrigLocation;
+			POV.StoredbRecordedScaleGlow = VDeco.bRecordedScaleGlow;
+			POV.StoredScaleGlowMult = VDeco.ScaleGlowMult;
 		}
 		
 		//555555555555555555555555555555555555
