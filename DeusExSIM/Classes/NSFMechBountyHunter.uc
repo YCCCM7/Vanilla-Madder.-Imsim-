@@ -488,8 +488,12 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	
 	VMDInitializeSubsystems();
 	
-	//BARF! TESTING!
-	AssignedID = 2;
+	//MADDERS, 2/24/26: Recasting temporarily due to a lack of meeting standards.
+	if (AssignedID == 3)
+	{
+		AssignedID = 1;
+	}
+	
 	//Bark bind name work.
 	HunterBarkBindName = "NSFBountyHunter"$string(AssignedID+1);
 	
@@ -904,7 +908,7 @@ defaultproperties
      HealthArmLeft=250
      HealthArmRight=250
      Texture=Texture'DeusExItems.Skins.PinkMaskTex'
-     Mesh=LodMesh'TranscendedModels.TransGM_Jumpsuit'
+     Mesh=LodMesh'VMDTransGM_Jumpsuit'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.TerroristTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.TerroristTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.TerroristTex1'
