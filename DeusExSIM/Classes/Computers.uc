@@ -174,7 +174,7 @@ function BeginAlarm()
 	SoundRadius = 64;
 	SoundPitch = 64;
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	if ((VMP != None) && (VMP.HasSkillAugment('ComputerSpecialOptions')))
 	{
 		LastAlarmTime = AlarmTimeout * 0.5;
