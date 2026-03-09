@@ -12,7 +12,9 @@ enum ESkinColor
 };
 
 var() ESkinColor SkinColor;
-var localized string MsgNoRoom;
+
+var() bool bOwnedClothes;
+var localized string MsgNoRoom, MsgNotOwned;
 
 function BeginPlay()
 {
@@ -30,6 +32,17 @@ function BeginPlay()
 function Frob(Actor Frobber, Inventory FrobWith)
 {
 	local Vector TNorm, TVect, SafeVect, FloorVect;
+	
+	if (!bHighlight)
+	{
+		return;
+	}
+	
+	if (!bOwnedClothes)
+	{
+		Pawn(Frobber).ClientMessage(MsgNotOwned);
+		return;
+	}
 	
 	if (VMDBufferPlayer(Frobber) != None)
 	{
@@ -59,7 +72,8 @@ function Frob(Actor Frobber, Inventory FrobWith)
 
 defaultproperties
 {
-     MsgNoRoom="There's not enough room to use that."
+     MsgNotOWned="Those aren't your clothes"
+     MsgNoRoom="There's not enough room to use that"
      bHighlight=True
      bFlammable=True
      FragType=Class'DeusEx.PaperFragment'
