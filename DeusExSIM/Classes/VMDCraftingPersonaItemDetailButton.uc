@@ -42,7 +42,7 @@ event DrawWindow(GC gc)
 		//str = Sprintf(CountLabel, itemCount);
 		str = CountLabel@CR()$string(ItemCount)$"/"$string(ItemMax);
 		
-		gc.SetFont(Font'FontMenuSmall_DS');
+		gc.SetFont(Font'DXRFontMenuSmall_DS');
 		gc.SetAlignments(HALIGN_Center, VALIGN_Top);
 		gc.SetTextColor(colHeaderText);
 		gc.GetTextExtent(0, strWidth, strHeight, str);
