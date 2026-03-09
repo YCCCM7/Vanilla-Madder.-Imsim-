@@ -506,7 +506,7 @@ simulated function Destroyed()
 {
 	local int i;
 	local DeusExPlayer player;
-
+	
 	// Pass a message to conPlay, if it exists in the player, that 
 	// this pawn has been destroyed.  This is used to prevent 
 	// bad things from happening in conversations.
@@ -2751,7 +2751,7 @@ function bool IsProjectileDangerous(DeusExProjectile projectile)
 			bNegated = true;
 		}*/
 		//MADDERS, 6/16/24: If we're immune to gas for other reasons, dont' give a shit about it.
-		else if ((Projectile.DamageType == 'TearGas' || Projectile.DamageType == 'HalonGas' || Projectile.DamageType == 'OwnedHalonGas') && (Texture == Texture'VisorTex1') && (Mesh == LODMesh'GM_Jumpsuit' || Mesh == LODMesh'TransGM_Jumpsuit'))
+		else if ((Projectile.DamageType == 'TearGas' || Projectile.DamageType == 'HalonGas' || Projectile.DamageType == 'OwnedHalonGas') && (Texture == Texture'VisorTex1') && (Mesh == LODMesh'GM_Jumpsuit' || Mesh == LODMesh'TransGM_Jumpsuit' || Mesh == LODMesh'VMDTransGM_Jumpsuit'))
 		{
 			bNegated = true;
 		}
@@ -3573,7 +3573,7 @@ function Carcass SpawnCarcass()
 
 function bool FilterDamageType(Pawn instigatedBy, Vector hitLocation, Vector offset, Name DamageType)
 {
-	local float AugLevel;
+	local float AugLevel, HackMult;
 	local VMDBufferPawn VMBP;
 	
 	VMBP = VMDBufferPawn(Self);
@@ -3618,13 +3618,21 @@ function bool FilterDamageType(Pawn instigatedBy, Vector hitLocation, Vector off
 		}
 		
 		AugLevel = 1.0;
+		HackMult = 1.0;
 		if (VMBP.AugmentationSystem != None)
 		{
 			AugLevel = (VMBP.AugmentationSystem.VMDConfigureDamageMult(damageType, 1, HitLocation));
+			HackMult = (VMBP.AugmentationSystem.VMDConfigureDamageMult('Poison', 1, HitLocation));
 		}
 		
-		if (AugLevel <= 0 && (DamageType == 'HalonGas' || DamageType == 'OwnedHalonGas' || DamageType == 'TearGas' || DamageType =='Stunned' || DamageType == 'Flamed'))
+		// || DamageType =='Stunned' || DamageType == 'Flamed'
+		if (AugLevel <= 0 && (DamageType == 'HalonGas' || DamageType == 'OwnedHalonGas' || DamageType == 'TearGas'))
 		{
+			if (VMBP.TearGassedTimer <= 0)
+			{
+				VMBP.PlayTearGasSound();
+			}
+			VMBP.TearGassedTimer = 15.0 * HackMult;
 			VMBP.DrawAugShield(DamageType, AugLevel);
 			return false;
 		}
@@ -3887,7 +3895,7 @@ function EHitLocation HandleDamage(int actualDamage, Vector hitLocation, Vector 
 					bHitHelmet = true;
 				}
 			 	
-			 	if ((VMBP.bHasHelmet || VMBP.bHasHeadArmor) && (DamageType != 'Test') && (bHitHelmet) && (!VMBP.BypassesHelmet(damageType)) && (ActualDamage < VMBP.HelmetDamageThreshold))
+			 	if ((VMBP.bHasHelmet || VMBP.bHasHeadArmor) && (DamageType != 'Test') && (bHitHelmet) && (!VMBP.Static.BypassesHelmet(damageType)) && (ActualDamage < VMBP.HelmetDamageThreshold))
 			 	{
 					VMDBufferPawn(Self).bLastArmorHit = true;
 			  		VMDBufferPawn(Self).DeflectHelmetProjectile(ActualDamage, HitLocation, Offset, DamageType, true);
@@ -4047,7 +4055,7 @@ function EHitLocation HandleDamage(int actualDamage, Vector hitLocation, Vector 
 					bHitArmor = true;
 					
 			 		//MADDERS: Rear armor reduces armor by 2/3.
-			 		if ((VMBP.bHasBodyArmor) && (bHitArmor) && (DamageType != 'Test') && (!VMBP.BypassesHelmet(damageType)) && (ActualDamage < VMBP.ArmorDamageThreshold))
+			 		if ((VMBP.bHasBodyArmor) && (bHitArmor) && (DamageType != 'Test') && (!VMBP.Static.BypassesHelmet(damageType)) && (ActualDamage < VMBP.ArmorDamageThreshold))
 			 		{
 						VMBP.bLastArmorHit = true;
 			  			VMBP.DeflectHelmetProjectile(int(FDamage * 0.67), HitLocation, Offset, DamageType);
@@ -4309,6 +4317,19 @@ function TakeDamageBase(int Damage, Pawn instigatedBy, Vector hitlocation, Vecto
 				VMBP.AugmentationSystem.VMDSignalDamageTaken(FDamage * ShieldMult, DamageType, HitLocation, false);
 			}
 			
+			//MADDERS, 10/20/2025: Reduce stun duration like on the player using said code. This makes tasers not 1 billion percent useless against augs.
+			if ((DamageType == 'Stunned') && (Damage > 0))
+			{
+				if (VMBP.StunLengthModifier > 0)
+				{
+					VMBP.StunLengthModifier -= ((7.5 + VMBP.StunLengthModifier) * (1.0 - AugLevel));
+				}
+				else
+				{
+					VMBP.StunLengthModifier = -7.5 * (1.0 - AugLevel);
+				}
+			}
+			
 			if (AugLevel >= 0.0)
 			{
 				ShieldMult *= AugLevel;
@@ -4488,7 +4509,7 @@ function TakeDamageBase(int Damage, Pawn instigatedBy, Vector hitlocation, Vecto
 	// play a hit sound
 	if ((DamageType != 'Stunned') && (DamageType != 'Burned'))
 		PlayTakeHitSound(actualDamage, damageType, 1);
-
+	
 	if ((DamageType == 'Flamed') && (!bOnFire) && (ActualDamage > 0))
 	{
 		if ((VMBP != None) && (instigatedBy != None))
@@ -4902,14 +4923,27 @@ function bool FrobDoor(actor Target)
 
 function GotoDisabledState(name damageType, EHitLocation hitPos)
 {
+	local float HackMult;
+	local VMDBufferPawn VMBP;
+	
 	if ((!bCollideActors) && (!bBlockActors) && (!bBlockPlayers))
 		return;
 	
-	if ((damageType == 'TearGas' || damageType == 'HalonGas' || DamageType == 'OwnedHalonGas') && (Texture == Texture'VisorTex1') && (Mesh == LODMesh'GM_Jumpsuit' || Mesh == LODMesh'TransGM_Jumpsuit' || Mesh == LODMesh'MP_Jumpsuit'))
+	if ((damageType == 'TearGas' || damageType == 'HalonGas' || DamageType == 'OwnedHalonGas') && (Texture == Texture'VisorTex1') && (Mesh == LODMesh'GM_Jumpsuit' || Mesh == LODMesh'TransGM_Jumpsuit' || Mesh == LODMesh'MP_Jumpsuit' || Mesh == LODMesh'VMDTransGM_Jumpsuit'))
 		return;
 	
 	else if (damageType == 'TearGas' || damageType == 'HalonGas' || DamageType == 'OwnedHalonGas')
 	{
+		VMBP = VMDBufferPawn(Self);
+		if (VMBP != None)
+		{
+			HackMult = 1.0;
+			if (VMBP.AugmentationSystem != None)
+			{
+				HackMult = (VMBP.AugmentationSystem.VMDConfigureDamageMult('Poison', 1, Location));
+			}
+			VMBP.TearGassedTimer = 15.0 * HackMult;
+		}
 		GotoState('RubbingEyes');
 	}
 	else if (damageType == 'Stunned')
@@ -5074,6 +5108,7 @@ function SetSkinStyle(ERenderStyle newStyle, optional texture newTex, optional f
 				break;
 				case 'GM_Jumpsuit':
 				case 'TransGM_Jumpsuit':
+				case 'VMDTransGM_Jumpsuit':
 					if (i == 4 || i == 5)
 					{
 						Multiskins[i] = Texture'BlackMaskTex';
@@ -7537,9 +7572,9 @@ function HandleShot(Name event, EAIEventState state, XAIParams params)
 function HandleLoudNoise(Name event, EAIEventState state, XAIParams params)
 {
 	// React
-
 	local Actor bestActor;
-	local Pawn  instigator;
+	local Pawn instigator;
+	local VMDBufferPawn VMBP;
 	
 	//MADDERS, 6/23/25: Rare issue of misfiring our booleans somehow during fleeing.
 	//I can't explain this for the fucking life of me, having ran through all reaction code 3 times.
@@ -9773,38 +9808,38 @@ function Tick(float deltaTime)
 	local vector loc;
 	local DeusExPlayer player;
 	
-	local VMDBufferPawn VMP;
+	local VMDBufferPawn VMBP;
 	
-	VMP = VMDBufferPawn(Self);
-	if (VMP != None)
+	VMBP = VMDBufferPawn(Self);
+	if (VMBP != None)
 	{
-		if ((VMP.HealthScaleTimer < 1) && (VMP.HealthScaleTimer > -1))
+		if ((VMBP.HealthScaleTimer < 1) && (VMBP.HealthScaleTimer > -1))
 	 	{
-	 	 	VMP.HealthScaleTimer += deltaTime;
+	 	 	VMBP.HealthScaleTimer += deltaTime;
 	 	}
-	 	if (VMP.HealthScaleTimer > 1)
+	 	if (VMBP.HealthScaleTimer > 1)
 	 	{
-	  		VMP.HealthScaleTimer = -10;
-	 	 	VMP.CheckHealthScaling();
+	  		VMBP.HealthScaleTimer = -10;
+	 	 	VMBP.CheckHealthScaling();
 	 	}
 	 	
-	 	if (!VMP.bAppliedSpecial)
+	 	if (!VMBP.bAppliedSpecial)
 	 	{
-	  		VMP.CheckForHelmets();
-	  		VMP.ApplySpecialStats();
-	  		//VMP.PostSpecialStatCheck();
-	  		VMP.RunModInvChecks();
-	  		VMP.bAppliedSpecial = True;
+	  		VMBP.CheckForHelmets();
+	  		VMBP.ApplySpecialStats();
+	  		//VMBP.PostSpecialStatCheck();
+	  		VMBP.RunModInvChecks();
+	  		VMBP.bAppliedSpecial = True;
 	  		
 	  		//------------------
 	  		//MADDERS: Store these for drug effects!
-	  		VMP.StoredScaleGlow = ScaleGlow;
-	  		VMP.StoredFatness = Fatness;
+	  		VMBP.StoredScaleGlow = ScaleGlow;
+	  		VMBP.StoredFatness = Fatness;
 	 	}
-		else if (!VMP.bAppliedSpecial2)
+		else if (!VMBP.bAppliedSpecial2)
 		{
-	  		VMP.ApplySpecialStats2();
-			VMP.bAppliedSpecial2 = true;
+	  		VMBP.ApplySpecialStats2();
+			VMBP.bAppliedSpecial2 = true;
 		}
 	}
 	player = DeusExPlayer(GetPlayerPawn());
@@ -9990,7 +10025,7 @@ function Tick(float deltaTime)
 		UpdateStanding(deltaTime);
 
 	// this is UGLY!
-	if ((bOnFire) && (health > 0))
+	if ((bOnFire) && (health > 0) && (VMBP == None || VMBP.VMDShouldPanicOverFire()))
 	{
 		stateName = GetStateName();
 		if ((stateName != 'Burning') && (stateName != 'TakingHit') && (stateName != 'RubbingEyes'))
@@ -10750,7 +10785,7 @@ function bool SwitchToBestWeapon()
 			}
 		}
 	}
-	else if ((BestWeapon != None) && (BestWeapon.VMDIsMeleeWeapon()) && (EnemyRange >= 224) && (CurFallbackLevel < 3))
+	else if ((BestWeapon != None) && (GetStateName() != 'VMDPickingUpWeapon') && (BestWeapon.VMDIsMeleeWeapon()) && (EnemyRange >= 280) && (CurFallbackLevel < 3))
 	{
 		if ((VMBP != None) && (VMBP.VMDFindClosestFreeWeapon(true) != None))
 		{
@@ -11476,6 +11511,7 @@ function Killed(pawn Killer, pawn Other, name damageType)
 	VMBP = VMDBufferPawn(Other);
 	if ((VMBP != None) && (VMBP == Self))
 	{
+		VMBP.KilledDamageType = DamageType;
 		if (VMBP.bClimbingLadder)
 		{
 			VMBP.VMDAddLadderDeathFlag();
@@ -11554,7 +11590,7 @@ function Died(pawn Killer, name damageType, vector HitLocation)
 	{
 		if (bImportant)
 		{
-			if (JuanLebedev(Self) == None || !bStunned)
+			if (VMBP == None || VMBP.VMDShouldRegisterStunAsDeath() || !bStunned)
 			{
 				flagName = player.rootWindow.StringToName(BindName$"_Dead");
 				player.flagBase.SetBool(flagName, True);
@@ -13929,26 +13965,50 @@ State Seeking
 	
 	function HandleLoudNoise(Name event, EAIEventState state, XAIParams params)
 	{
+		local bool bInvisible;
 		local Actor bestActor;
-		local Pawn  instigator;
+		local Pawn instigator;
+		local VMDBufferPawn VMBP;
 		
+		VMBP = VMDBufferPawn(Self);
 		if (state == EAISTATE_Begin || state == EAISTATE_Pulse)
 		{
 			bestActor = params.bestActor;
-			if ((bestActor != None) && (EnemyLastSeen > 2.0))
+			if (bestActor != None)
 			{
 				instigator = Pawn(bestActor);
 				if (instigator == None)
+				{
 					instigator = bestActor.Instigator;
+				}
+				
 				if (instigator != None)
 				{
 					if (IsValidEnemy(instigator))
 					{
-						SetSeekLocation(instigator, bestActor.Location, SEEKTYPE_Sound);
-						destLoc = LastSeenPos;
-						if (bInterruptSeek)
+						//MADDERS, 11/26/25: React to footsteps like so. Quite aggressively.
+						if ((Pawn(BestActor) != None) && (VMBP != None) && (FastTrace(Location, BestActor.Location)))
 						{
-							GotoState('Seeking', 'GoToLocation');
+							bInvisible = (ComputeActorVisibility(BestActor) <= 0);
+							
+							VMBP.FootstepDetectionResetTimer = 4.0;
+							VMBP.FootstepsDetectedTally += 1;
+							if (VMBP.FootstepsDetectedTally >= 3 + (int(bInvisible) * 2))
+							{
+								Enemy = Instigator;
+								GoToState('Attacking');
+								return;
+							}
+						}
+						
+						if (EnemyLastSeen > 2.0)
+						{
+							SetSeekLocation(instigator, bestActor.Location, SEEKTYPE_Sound);
+							destLoc = LastSeenPos;
+							if (bInterruptSeek)
+							{
+								GotoState('Seeking', 'GoToLocation');
+							}
 						}
 					}
 					else if ((ScriptedPawn(Instigator) != None) && (IsValidEnemy(ScriptedPawn(instigator).Enemy)))
@@ -13977,12 +14037,12 @@ State Seeking
 			}
 		}
 	}
-
+	
 	function BeginState()
 	{
 		local float GSpeed;
 		local TechGoggles FindGoggles;
-		local VMDBufferPawn VMP;
+		local VMDBufferPawn VMBP;
 		
 		StandUp();
 		Disable('AnimEnd');
@@ -14001,25 +14061,29 @@ State Seeking
 			GSpeed = Level.Game.GameSpeed;
 		}
 		
-		VMP = VMDBufferPawn(Self);
-		if ((VMP != None) && (VMP.ActiveGoggles == None))
+		VMBP = VMDBufferPawn(Self);
+		if ((VMBP != None) && (VMBP.ActiveGoggles == None))
 		{
 			FindGoggles = TechGoggles(FindInventoryType(class'TechGoggles'));
 			if (FindGoggles != None)
 			{
-				VMP.ActiveGoggles = FindGoggles;
-				VMP.bTechGogglesActive = true;
-				VMP.TechGogglesRadius = FindGoggles.GoggleThermalRange;
+				VMBP.ActiveGoggles = FindGoggles;
+				VMBP.bTechGogglesActive = true;
+				VMBP.TechGogglesRadius = FindGoggles.GoggleThermalRange;
 				
-				VMP.PlaySound(VMP.ActiveGoggles.ActivateSound, SLOT_NONE,,, 512, GSpeed);
-				VMP.AmbientSound = FindGoggles.LoopSound;
-				VMP.SoundVolume = 128;
+				VMBP.PlaySound(VMBP.ActiveGoggles.ActivateSound, SLOT_NONE,,, 512, GSpeed);
+				VMBP.AmbientSound = FindGoggles.LoopSound;
+				VMBP.SoundVolume = 128;
 			}
 		}
 	}
 
 	function EndState()
 	{
+		local VMDBufferPawn VMBP;
+		
+		VMBP = VMDBufferPawn(Self);
+		
 		EnableCheckDestLoc(false);
 		Enable('AnimEnd');
 		ResetReactions();
@@ -14029,10 +14093,16 @@ State Seeking
 		if ((NextLabel != 'ContinueFromDoor') && (NextState != 'Seeking')) // Transcended - Don't stop while falling or opening doors
 		{
 			SeekLevel = 0;
+			
+			//MADDERS, 11/26/25: Reset footstep tally here.
+			if (VMBP != None)
+			{
+				VMBP.FootstepsDetectedTally = 0;
+			}
 		}
-		if (VMDBufferPawn(Self) != None)
+		if (VMBP != None)
 		{
-			VMDBufferPawn(Self).ConsecutiveShittyPaths = 0;
+			VMBP.ConsecutiveShittyPaths = 0;
 		}
 	}
 
@@ -14937,7 +15007,7 @@ Moving:
 	if ((HumanCivilian(Self) == None) && (Enemy != None) && (!bCower) && (!ShouldFlee()) && (VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TurretFleeTimer <= 0) && (VMDBufferPawn(Self).VMDFindClosestFreeWeapon() != None))
 	{
 		SwitchToBestWeapon();
-		if (DeusExWeapon(Weapon) == None || DeusExWeapon(Weapon).VMDIsMeleeWeapon() != VSize(Enemy.Location-Location) <= 224)
+		if (DeusExWeapon(Weapon) == None || DeusExWeapon(Weapon).VMDIsMeleeWeapon() != VSize(Enemy.Location-Location) <= 280)
 		{
 			VMDBufferPawn(Self).LastSoughtWeapon = VMDBufferPawn(Self).VMDFindClosestFreeWeapon();
 			GoToState('VMDPickingUpWeapon', 'Begin');
@@ -18266,6 +18336,13 @@ state Burning
 		EnemyLastSeen = 0;
 		SeekPawn = None;
 		EnableCheckDestLoc(false);
+		
+		//MADDERS, 11/29/25: Fire took longer than tear gas lol, but same issue. Make us make noise.
+		AISendEvent('LoudNoise', EAITYPE_Audio);
+		if (bEmitDistress && (VMDBufferPawn(Self) == None || !VMDBufferPawn(Self).bInsignificant))
+		{
+			AISendEvent('Distress', EAITYPE_Audio);
+		}
 	}
 
 	function EndState()
@@ -19033,7 +19110,7 @@ state RubbingEyes
 		EnableCheckDestLoc(false);
 		SetBasedPawnSize(CollisionRadius, CollisionHeight * 0.85);
 		
-		//MADDRES, 8/6/23: Rubbing eyes is somehow not alerting nearby guys. Huh. Call it here.
+		//MADDERS, 8/6/23: Rubbing eyes is somehow not alerting nearby guys. Huh. Call it here.
 		AISendEvent('LoudNoise', EAITYPE_Audio);
 		if (bEmitDistress && (VMDBufferPawn(Self) == None || !VMDBufferPawn(Self).bInsignificant))
 		{
@@ -19357,6 +19434,7 @@ state Dying
 		local VMDBufferPawn VMBP;
 		local VMDCorpseBlocker TBlock;
 		
+		VMBP = VMDBufferPawn(Self);
 		EnableCheckDestLoc(false);
 		StandUp();
 		
@@ -19374,13 +19452,12 @@ state Dying
 		BlockReactions(true);
 		bCanConverse = False;
 		bStasis = False;
-		if (!bStunned)
+		if (!bStunned || (VMBP != None && VMBP.VMDDiedToOvertDamageType()))
 		{
 			SetDistress(true);
 		}
 		DeathTimer = 0;
 		
-		VMBP = VMDBufferPawn(Self);
 		if (VMBP != None)
 		{
 			TBlock = Spawn(class'VMDCorpseBlocker', Self);
