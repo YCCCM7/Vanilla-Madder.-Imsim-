@@ -17,7 +17,7 @@ function TravelPostAccept()
 
 defaultproperties
 {
-     Charge=320
+     Charge=640
      PickupMessage=""
      ExpireMessage=""
      
