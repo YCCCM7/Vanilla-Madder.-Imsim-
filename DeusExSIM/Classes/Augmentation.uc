@@ -159,15 +159,19 @@ function Activate()
 		else if (TVMBP != None)
 		{
 			//MADDERS, 12/28/23: Ongoing crusade of fuckery to conceal reused sounds.
-			if (VMDMechAugmentation(Self) != None)
+			if (!TVMBP.bAugNoiseThisFrame)
 			{
-				if (TVMBP.LastAugActivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugActivateSoundID);
-				TVMBP.LastAugActivateSoundID = TVMBP.PlaySound(ActivateSound, SLOT_None,,,512, 1.3 * GSpeed);
-			}
-			else
-			{
-				if (TVMBP.LastAugActivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugActivateSoundID);
-				TVMBP.LastAugActivateSoundID = TVMBP.PlaySound(ActivateSound, SLOT_None,,,512, GSpeed);
+				TVMBP.bAugNoiseThisFrame = True;
+				if (VMDMechAugmentation(Self) != None)
+				{
+					if (TVMBP.LastAugActivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugActivateSoundID);
+					TVMBP.LastAugActivateSoundID = TVMBP.PlaySound(ActivateSound, SLOT_None,,,512, 1.3 * GSpeed);
+				}
+				else
+				{
+					if (TVMBP.LastAugActivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugActivateSoundID);
+					TVMBP.LastAugActivateSoundID = TVMBP.PlaySound(ActivateSound, SLOT_None,,,512, GSpeed);
+				}
 			}
 			
 			if ((TVMBP.AugmentationSystem != None ) && (TVMBP.AugmentationSystem.NumAugsActive() == 0))
@@ -263,15 +267,19 @@ function Deactivate()
 			}
 			
 			//MADDERS, 12/28/23: Ongoing crusade of fuckery to conceal reused sounds.
-			if (VMDMechAugmentation(Self) != None)
+			if (!TVMBP.bAugNoiseThisFrame)
 			{
-				if (TVMBP.LastAugDeactivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugDeactivateSoundID);
-				TVMBP.LastAugDeactivateSoundID = TVMBP.PlaySound(DeactivateSound, SLOT_None,,,512 , 1.3 * GSpeed);
-			}
-			else
-			{
-				if (TVMBP.LastAugDeactivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugDeactivateSoundID);
-				TVMBP.LastAugDeactivateSoundID = TVMBP.PlaySound(DeactivateSound, SLOT_None,,,512 , GSpeed);
+				TVMBP.bAugNoiseThisFrame = True;
+				if (VMDMechAugmentation(Self) != None)
+				{
+					if (TVMBP.LastAugDeactivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugDeactivateSoundID);
+					TVMBP.LastAugDeactivateSoundID = TVMBP.PlaySound(DeactivateSound, SLOT_None,,,512 , 1.3 * GSpeed);
+				}
+				else
+				{
+					if (TVMBP.LastAugDeactivateSoundID != 0) TVMBP.StopSound(TVMBP.LastAugDeactivateSoundID);
+					TVMBP.LastAugDeactivateSoundID = TVMBP.PlaySound(DeactivateSound, SLOT_None,,,512 , GSpeed);
+				}
 			}
 		}
 		
@@ -369,7 +377,14 @@ simulated function bool UpdateInfo(Object winObject)
 	VMA = VMDBufferAugmentation(Self);
 	
 	winInfo.Clear();
-	winInfo.SetTitle(AugmentationName);
+	if (VMA == None || !VMA.bPassive)
+	{
+		winInfo.SetTitle(AugmentationName);
+	}
+	else
+	{
+		winInfo.SetTitle(AugmentationName@VMA.StrPassive);
+	}
 	
 	if (VMA != None)
 	{
