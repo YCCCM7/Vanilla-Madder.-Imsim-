@@ -6,8 +6,11 @@ class BobPageAugmented extends VMDBufferDeco;
 function PostBeginPlay()
 {
 	Super.PostBeginPlay();
-
-	LoopAnim('Idle');
+	
+	if (HasAnim('Idle'))
+	{
+		LoopAnim('Idle');
+	}
 }
 
 defaultproperties
