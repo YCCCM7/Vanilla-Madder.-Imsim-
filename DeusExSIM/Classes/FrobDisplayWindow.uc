@@ -67,8 +67,6 @@ function string FormatString(float num)
 	return tempstr;
 }
 
-
-
 // ----------------------------------------------------------------------
 // MADDERS: Bypass estimation functions.
 // ----------------------------------------------------------------------
@@ -76,15 +74,17 @@ function string FormatString(float num)
 function string GetHackReading(HackableDevices HD)
 {
 	local float HackStr, HackAvg, HackSkill, FRet;
-	local Multitool Tool;
 	local string Ret;
+	local Multitool Tool;
+	local VMDBufferPlayer VMP;
 	
+	VMP = VMDBufferPlayer(Player);
 	Tool = Multitool(Player.FindInventoryType(class'Multitool'));
 	
 	HackStr = HD.HackStrength;
 	HackSkill = Player.SkillSystem.GetSkillLevelValue(class'SkillTech');
 	
-	if ((Keypad(HD) != None) && (VMDBufferPlayer(Player) != None) && (VMDBufferPlayer(Player).HasSkillAugment('ElectronicsKeypads')))
+	if ((Keypad(HD) != None) && (VMP != None) && (VMP.HasSkillAugment('ElectronicsKeypads')))
 	{
 		HackSkill *= 1.35;
 	}
@@ -124,15 +124,15 @@ function string GetLockReading(DeusExMover DM)
 function bool ActorIsLit(Actor A)
 {
 	local bool FrobCheck, VisionCheck, LightCheck;
-	local VMDBufferPlayer VMP;
 	local int LightCount;
-	local Inventory Inv;
 	local DeusExRootWindow DXRW;
+	local Inventory Inv;
+	local VMDBufferPlayer VMP;
 	
 	if (A == None) return false;
 	
 	//MADDERS: If no VMD player is seen, hand this shit out for free.
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = VMDBufferPlayer(Player);
 	if (VMP == None) return true;
 	
 	DXRW = DeusExRootWindow(VMP.RootWindow);
@@ -211,7 +211,7 @@ function DrawWindow(GC gc)
 	local int				numTools;
 	local Augmentation 		aug1, aug2;
 	
-	local bool ExpandHackable, ExpandDoor, ExpandKeyInfo, FrobCheck; //MADDERS: Draw several rows?
+	local bool ExpandHackable, ExpandDoor, ExpandKeyInfo, FrobCheck, DisplayObjectName; //MADDERS: Draw several rows?
 	local int WidthHack, WidthHack2, KeyInfoWidthHack;
 	local AugmentationCannister AugCan;
 	local ChargedPickup Charge;
@@ -219,13 +219,13 @@ function DrawWindow(GC gc)
 	local DeusExWeapon DXWeapon;
 	local DeusExPickup DXPick;
 	local NanokeyRing TRing;
-	local VMDBufferPlayer VPlayer;
+	local VMDBufferPlayer VMP;
 	
 	local bool BarfRevealed, BarfDamRevealed, BarfDamaged, BarfBreakable;
 	local int BarfThreshold;
 	local float BarfStrength, BarfOrigStrength;
 	
-	VPlayer = VMDBufferPlayer(GetPlayerPawn());
+	VMP = VMDBufferPlayer(Player);
 	
 	if (player != None)
 	{
@@ -249,7 +249,7 @@ function DrawWindow(GC gc)
 			}
 			
 			if (BarfDamaged) BarfDamRevealed = true;
-			if ((VPlayer != None) && (VPlayer.HasSkillAugment('LockpickStartStealth'))) BarfDamRevealed = true;
+			if ((VMP != None) && (VMP.HasSkillAugment('LockpickStartStealth'))) BarfDamRevealed = true;
 			if (BarfThreshold > 1) BarfDamRevealed = true;
 		}
 		
@@ -352,7 +352,7 @@ function DrawWindow(GC gc)
 			// Transcended - Because I didn't like it
 			//-----------------------------------------------
 			//MADDERS, 8/25/23: Proprietary setting, now.
-			if (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bFrobDisplayBordersVisible)
+			if (VMP == None || (VMP.bFrobDisplayBordersVisible && VMP.bHUDVisible))
 			{
 				for (i=1; i>=0; i--)
 				{
@@ -369,6 +369,20 @@ function DrawWindow(GC gc)
 					gc.DrawBox(boxBRX+i-offset, boxBRY+i-corner-offset, 1, corner, 0, 0, 1, Texture'Solid');
 
 					gc.SetTileColor(colText);
+				}
+			}
+			
+			if ((VMDBufferDeco(FrobTarget) != None) && (VMDBufferDeco(FrobTarget).bAlwaysDisplayName))
+			{
+				DisplayObjectName = True;
+			}
+			
+			if (!DisplayObjectName)
+			{
+				DisplayObjectName = (!FrobTarget.bStatic && !(FrobTarget.AIGETLIGHTLEVEL(FrobTarget.Location) < 0.005));
+				if (DisplayObjectName)
+				{
+					DisplayObjectName = (Player.bObjectNames && (VMP == None || VMP.bHUDVisible));
 				}
 			}
 			
@@ -543,9 +557,9 @@ function DrawWindow(GC gc)
 				infoX = boxTLX + 10;
 				infoY = boxTLY + 10;
 				
-				gc.SetFont(Font'FontMenuSmall_DS');
+				gc.SetFont(Font'DXRFontMenuSmall_DS');
 				gc.GetTextExtent(0, infoW, infoH, strInfo);
-				infoW += 8;
+				infoW += 12;
 				
 				//MADDERS, 12/22/20: Extend bar size.
 				WidthHack = 0; //Used to be 8, but we're being smart about things now.
@@ -668,7 +682,7 @@ function DrawWindow(GC gc)
 				{
 					if ((dxMover != None) && (DXMover.bBreakable))
 					{
-						if (DXMover.RevealedDamageThreshold > 0 || ((VPlayer != None) && (VPlayer.HasSkillAugment('LockpickStartStealth'))))
+						if (DXMover.RevealedDamageThreshold > 0 || ((VMP != None) && (VMP.HasSkillAugment('LockpickStartStealth'))))
 						{
 							if (DXMover.RevealedDamageThreshold > 0)
 							{
@@ -727,9 +741,9 @@ function DrawWindow(GC gc)
 				infoX = boxTLX + 10;
 				infoY = boxTLY + 10;
 				
-				gc.SetFont(Font'FontMenuSmall_DS');
+				gc.SetFont(Font'DXRFontMenuSmall_DS');
 				gc.GetTextExtent(0, infoW, infoH, strInfo);
-				infoW += 8;
+				infoW += 12;
 				
 				//MADDERS, 12/22/20: Extend bar size.
 				WidthHack = 0; //Used to be 8, but we're being smarter about this now.
@@ -783,7 +797,7 @@ function DrawWindow(GC gc)
 					gc.DrawText(infoX+(infoW-barLength-2), infoY+infoH/2, barLength, infoH/2-6, strInfo);
 				}
 			}
-			else if ((!frobTarget.bStatic) && (player.bObjectNames) && !(frobTarget.AIGETLIGHTLEVEL(frobTarget.Location) < 0.005))
+			else if (DisplayObjectName)
 			{
 				// TODO: Check familiar vs. unfamiliar flags
 				if (frobTarget.IsA('Pawn'))
@@ -808,7 +822,7 @@ function DrawWindow(GC gc)
 				infoX = boxTLX + 10;
 				infoY = boxTLY + 10;
 				
-				gc.SetFont(Font'FontMenuSmall_DS');
+				gc.SetFont(Font'DXRFontMenuSmall_DS');
 				gc.GetTextExtent(0, infoW, infoH, strInfo);
 				infoW += 8;
 				infoH += 8;
