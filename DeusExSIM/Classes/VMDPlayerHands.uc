@@ -459,7 +459,7 @@ function name GetAnimType(out int bFastAnim)
 						if (VMP.HealthArmRight < 20 || VMP.HealthArmLeft < 20)
 						{
 							bFastAnim = 1;
-							Ret = 'Walk';
+							Ret = 'Still'; //'Walk';
 						}
 						else if (VelDir == 1 || (VelDir == 2 && VelSize > 255))
 						{
@@ -469,13 +469,13 @@ function name GetAnimType(out int bFastAnim)
 						else
 						{
 							bFastAnim = 1;
-							Ret = 'Walk';
+							Ret = 'Still'; //'Walk';
 						}
 					}
 					else
 					{
 						bFastAnim = 1;
-						Ret = 'Walk';
+						Ret = 'Still'; //'Walk';
 					}
 				}
 			}
@@ -524,10 +524,10 @@ function bool ShouldRenderHands(VMDBufferPlayer VMP)
 	{
 		return False;
 	}
-	if (VMP.DesiredFOV != VMP.DefaultFOV)
+	/*if (VMP.DesiredFOV != VMP.DefaultFOV)
 	{
 		return False;
-	}
+	}*/
 	return True;
 }
 
@@ -1123,13 +1123,13 @@ function VMDRenderBlock(Canvas Canvas)
 	
 	if (PlayerOwner != None)
 	{
-		if (PlayerOwner.DesiredFOV != PlayerOwner.DefaultFOV)
+		/*if (PlayerOwner.DesiredFOV != PlayerOwner.DefaultFOV)
 		{
 		 	if (VMDBufferPlayer(Owner) == None || VMDBufferPlayer(Owner).DrugEffectTimer > 10 || (VMDBufferPlayer(Owner).AddictionStates[4] > 0 && VMDBufferPlayer(Owner).AddictionTimers[4] >= 300))
 			{
 				return;
 			}
-		}
+		}*/
 		bPlayerOwner = true;
 		THand = GetHandType();
 	}
