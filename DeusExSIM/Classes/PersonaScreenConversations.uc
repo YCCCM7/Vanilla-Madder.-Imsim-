@@ -73,7 +73,7 @@ function CreateHistoryListWindow()
 	lstCons.SetColumnWidth(0, 161);
 	lstCons.SetColumnWidth(1, 194);
 	lstCons.SetColumnWidth(2, 40);
-	lstCons.SetColumnFont(2, Font'FontHUDWingDings');
+	lstCons.SetColumnFont(2, Font'DXRFontHUDWingDings');
 	lstCons.SetColumnAlignment(2, HALIGN_Center);
 }
 

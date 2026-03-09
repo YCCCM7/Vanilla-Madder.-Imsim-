@@ -106,5 +106,5 @@ defaultproperties
      colFocus=(R=64,G=64,B=64)
      texHighlight=Texture'Extension.Solid'
      texFocus=Texture'Extension.Solid'
-     fontText=Font'DeusExUI.FontMenuSmall'
+     fontText=Font'DXRFontMenuSmall'
 }

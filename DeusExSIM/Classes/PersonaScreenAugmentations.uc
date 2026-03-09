@@ -271,7 +271,7 @@ function CreateBioCellBar()
 	winBioEnergyText.SetSize(140, 12);
 	winBioEnergyText.SetTextMargins(0, 0);
 	winBioEnergyText.SetTextAlignments(HALIGN_Center, VALIGN_Center);
-	winBioEnergyText.SetFont(Font'FontMenuSmall_DS');
+	winBioEnergyText.SetFont(Font'DXRFontMenuSmall_DS');
 	winBioEnergyText.SetTextColorRGB(255, 255, 255);
 
 	UpdateBioEnergyBar();

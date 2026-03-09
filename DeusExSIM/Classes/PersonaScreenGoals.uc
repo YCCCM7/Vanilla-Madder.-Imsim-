@@ -176,7 +176,7 @@ function CreateNotesButtons()
 	searchText.SetWidth(75);
 	searchText.SetSensitivity(False);
 	searchText.EnableEditing(False);
-	searchText.SetFont(Font'DeusExUI.FontMenuHeaders');*/
+	searchText.SetFont(Font'DXRFontMenuHeaders');*/
 	
 	btnSearch = PersonaActionButtonWindow(winClient.NewChild(Class'PersonaActionButtonWindow'));
 	btnSearch.SetPos(464, 206);
