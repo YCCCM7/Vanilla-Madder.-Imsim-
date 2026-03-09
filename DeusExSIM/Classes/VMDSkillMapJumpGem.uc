@@ -218,7 +218,7 @@ defaultproperties
      Center_Textures(0)=(Tex=None,Width=0)
      Center_Textures(1)=(Tex=None,Width=0)
      
-     fontButtonText=Font'DeusExUI.FontMenuTitle'
+     fontButtonText=Font'DXRFontMenuTitle'
      buttonHeight=32
      minimumButtonWidth=32
 }
