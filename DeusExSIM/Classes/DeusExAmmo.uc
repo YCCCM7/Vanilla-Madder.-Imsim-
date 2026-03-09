@@ -187,7 +187,7 @@ function inventory SpawnCopy( Pawn Other )
 		else
 		{
 			AmmoAmount -= Min(MaxAmmo, AmmoAmount);
-			if (AmmoAmount <= 0)
+			if (AmmoAmount <= 0 || DeusExPlayer(Other) == None)
 			{
 				Destroy();
 			}
@@ -222,7 +222,14 @@ function inventory SpawnCopy( Pawn Other )
 		if ((!Level.Game.ShouldRespawn(self)) && (AmmoAmount > MaxAmmo))
 		{
 			AmmoAmount -= MaxAmmo;
-			class'VMDStaticFunctions'.Static.AddReceivedItem(DeusExPlayer(Other), Self, MaxAmmo, true);
+			if (DeusExPlayer(Other) != None)
+			{
+				class'VMDStaticFunctions'.Static.AddReceivedItem(DeusExPlayer(Other), Self, MaxAmmo, true);
+			}
+			else
+			{
+				Destroy();
+			}
 		}
 	}
 	return Copy;
