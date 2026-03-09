@@ -24,6 +24,7 @@ simulated function Tick(float deltaTime)
 	}
 	else
 	{
+		DrawScale = Owner.DrawScale;
 		Fatness = Owner.Fatness;
 		PrePivot = Owner.PrePivot;
 		//Texture = Owner.Texture;
@@ -109,6 +110,7 @@ function ApplyOverlayTexture(Texture TTex)
 		case LODMesh'MP_Jumpsuit':
 		case LODMesh'VMDMP_Jumpsuit':
 		case LODMesh'TransGM_Jumpsuit':
+		case LODMesh'VMDTransGM_Jumpsuit':
 			MultiSkins[5] = Texture'BlackMaskTex';
 		break;
 		case LODMesh'GM_Suit':
