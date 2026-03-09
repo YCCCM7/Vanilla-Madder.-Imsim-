@@ -128,6 +128,8 @@ function bool VMDCanBeSIDDEnemy(Actor Other)
 {
 	if (Other == None || PlayerPawn(Other) != None) return false;
 	
+	if ((Robot(Other) != None) && (Robot(Other).IsInState('Disabled'))) return false;
+	
 	switch(Other.Class.Name)
 	{
 		case 'JaimeReyes':
