@@ -25,13 +25,13 @@ event InitWindow()
 	SetChildVAlignment(VALIGN_Top);
 
 	winName = TextWindow(NewChild(Class'TextWindow'));
-	winName.SetFont(Font'FontMenuHeaders_DS');
+	winName.SetFont(Font'DXRFontMenuHeaders_DS');
 	winName.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winName.SetTextMargins(0, 0);
 
 	winBark = TextWindow(NewChild(Class'TextWindow'));
 	winBark.SetTextAlignments(HALIGN_Left, VALIGN_Top);
-	winBark.SetFont(Font'FontMenuSmall_DS');
+	winBark.SetFont(Font'DXRFontMenuSmall_DS');
 	winBark.SetTextMargins(0, 1);
 	winBark.SetWordWrap(True);
 
