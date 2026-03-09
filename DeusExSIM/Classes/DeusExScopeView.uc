@@ -52,7 +52,7 @@ event Tick(float deltaSeconds)
 		}
 		else
 		{
-			cross.SetCrosshair(player.bCrosshairVisible);
+			cross.SetCrosshair(player.bCrosshairVisible && (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bHUDVisible));
 		}
 	}
 }
@@ -138,23 +138,22 @@ function ShowView()
 
 event DrawWindow(GC gc)
 {
-	local float			fromX, toX;
-	local float			fromY, toY;
-	local float			scopeWidth, scopeHeight;
-	local float ScopeScale;
-	local float ScaledFromX, ScaledToX;
-	local float ScaledFromY, ScaledToY;
-	local float ScaledScopeWidth, ScaledScopeHeight;
+	local bool bLightweight;
+	local float fromX, toX, fromY, toY, scopeWidth, scopeHeight, ScopeScale, TargetRange, 
+			ScaledFromX, ScaledToX, ScaledFromY, ScaledToY, ScaledScopeWidth, ScaledScopeHeight, w, h;
+	local string TargetName, PathsString, textStr;
+	local vector AimLocation;
 	local Texture TempTexture;
 	local Actor traceActor;
-	local vector AimLocation;
-	local float TargetRange;
-	local string TargetName;
-	local string PathsString;
-	local float w, h;
-	local string textStr;
+	local VMDBufferPlayer VMP;
 	
 	Super.DrawWindow(gc);
+	
+	VMP = VMDBufferPlayer(Player);
+	if ((VMP != None) && (VMP.bLightweightScopeView) && (!bBinocs))
+	{
+		bLightweight = True;
+	}
 	
 	if (GetRootWindow().parentPawn != None)
 	{
@@ -195,7 +194,7 @@ event DrawWindow(GC gc)
 	// Draw the black borders
 	gc.SetTileColorRGB(0, 0, 0);
 	gc.SetStyle(DSTY_Normal);
-	if ( Player.Level.NetMode == NM_Standalone )	// Only block out screen real estate in single player
+	if ((Player.Level.NetMode == NM_Standalone) && (!bLightweight))	// Only block out screen real estate in single player
 	{
 		//needs to be in int, otherwise we get weird lines. Also padd some of these by a pixel since casting to int truncates it.
 		gc.DrawPattern(0,           	0,          		int(Width+16*ScopeScale)+1,    	int(ScaledFromY)+1,                		0, 0, Texture'Solid'); //Top
@@ -220,7 +219,7 @@ event DrawWindow(GC gc)
 	else
 	{
 		// Crosshairs - Use new scope in multiplayer, keep the old in single player
-		if ( Player.Level.NetMode == NM_Standalone )
+		if ((Player.Level.NetMode == NM_Standalone) && (!bLightweight))
 		{
 			gc.SetStyle( DSTY_Modulated );
 			TempTexture = Texture'VMDHUDScopeView';
@@ -233,15 +232,19 @@ event DrawWindow(GC gc)
 		}
 		else
 		{
-			if ( WeaponRifle(Player.inHand) != None )
+			if ((WeaponRifle(Player.inHand) != None) && (!bLightweight))
 			{
 				gc.SetStyle(DSTY_Modulated);
-				gc.DrawTexture(fromX, fromY, scopeWidth, scopeHeight, 0, 0, Texture'HUDScopeView3');
+				TempTexture = Texture'HUDScopeView3';
+				//gc.DrawTexture(fromX, fromY, scopeWidth, scopeHeight, 0, 0, Texture'HUDScopeView3');
+				gc.DrawStretchedTexture( ScaledFromX, ScaledFromY, ScaledScopeWidth, ScaledScopeHeight, 0, 0, TempTexture.USize, TempTexture.VSize, TempTexture );
 			}
 			else
 			{
 				gc.SetStyle(DSTY_Modulated);
-				gc.DrawTexture(fromX, fromY, scopeWidth, scopeHeight, 0, 0, Texture'HUDScopeView2');
+				TempTexture = Texture'HUDScopeView2';
+				//gc.DrawTexture(fromX, fromY, scopeWidth, scopeHeight, 0, 0, Texture'HUDScopeView2');
+				gc.DrawStretchedTexture( ScaledFromX, ScaledFromY, ScaledScopeWidth, ScaledScopeHeight, 0, 0, TempTexture.USize, TempTexture.VSize, TempTexture );
 			}
 		}
 	}
@@ -253,7 +256,7 @@ event DrawWindow(GC gc)
 		{
 			TargetRange = Abs(VSize(traceActor.Location - player.Location));
 			TargetName = player.GetDisplayName(traceActor);
-			gc.SetFont(Font'DeusExUI.FontConversation');
+			gc.SetFont(Font'DXRFontConversation');
 			if (TargetName != "")
 			{
 				textStr = Caps(TargetName);
@@ -283,7 +286,7 @@ event DrawWindow(GC gc)
 		{
 			TargetRange = Abs(VSize(traceActor.Location - player.Location));
 			TargetName = player.GetDisplayName(traceActor);
-			gc.SetFont(Font'DeusExUI.FontConversation');
+			gc.SetFont(Font'DXRFontConversation');
 			if (TargetName != "")
 			{
 				textStr = Caps("");
