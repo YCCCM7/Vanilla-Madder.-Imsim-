@@ -39,7 +39,7 @@ simulated function int GetCost()
 	Ret = Super.GetCost();
 	VMP = VMDBufferPlayer(Player);
 	
-	if (VMP.bCraftingSystemEnabled)
+	if ((VMP != None) && (VMP.bCraftingSystemEnabled))
 	{
 		switch(CurrentLevel)
 		{
