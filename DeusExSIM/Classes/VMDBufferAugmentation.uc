@@ -11,7 +11,7 @@ var bool bPassive, bSenselessBind; //Is there no conceivable reason to bind this
 var bool bNPCEcoAug, bBulkAugException;
 var VMDBufferPawn VMBP;
 
-var() localized string AdvancedDescription, EnergyRateLabel2, AdvancedDescLevels[4];
+var() localized string AdvancedDescription, EnergyRateLabel2, AdvancedDescLevels[4], StrPassive;
 
 //------------------------------------------
 //MADDERS: Allow for more dynamic configuration of aug bonuses. Yeet.
@@ -169,4 +169,5 @@ simulated function bool AppendInfo(Object winObject)
 defaultproperties
 {
      EnergyRateLabel2="Energy Rate: %d Units/Tick"
+     StrPassive="(Passive)"
 }
