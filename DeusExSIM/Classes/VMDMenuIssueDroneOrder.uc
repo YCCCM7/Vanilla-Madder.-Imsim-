@@ -556,6 +556,7 @@ function AddObjectName()
 function ExecuteDroneOrder(string TarOrderType)
 {
 	local bool bWon, bUsedFake, bReconStatus;
+	local int DropSlot;
 	local Vector OrderLocation;
 	
 	local Actor OrderActor;
@@ -660,10 +661,19 @@ function ExecuteDroneOrder(string TarOrderType)
 				{
 					if (TMegh.FirstWeapon() != None)
 					{
-						TMegh.VMDMeghDropWeapon();
+						DropSlot = TMegh.VMDMeghCanDropWeapon();
+						if (DropSlot > -1)
+						{
+							TMegh.VMDMeghDropWeapon(DropSlot);
+							TMegh.MEGHIssueOrder('VMDPickingUpWeapon', OrderActor,, true);
+							bWon = true;
+						}
 					}
-					TMegh.MEGHIssueOrder('VMDPickingUpWeapon', OrderActor,, true);
-					bWon = true;
+					else
+					{
+						TMegh.MEGHIssueOrder('VMDPickingUpWeapon', OrderActor,, true);
+						bWon = true;
+					}
 				}
 			}
 		break;
