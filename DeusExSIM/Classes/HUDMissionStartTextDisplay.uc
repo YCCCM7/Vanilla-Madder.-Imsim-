@@ -180,7 +180,7 @@ function PrintNextCharacter()
 
 defaultproperties
 {
-     fontText=Font'DeusExUI.FontLocation'
+     fontText=Font'DXRFontLocation'
      shadowDist=2
      perCharDelay=0.100000
      displayTime=5.000000

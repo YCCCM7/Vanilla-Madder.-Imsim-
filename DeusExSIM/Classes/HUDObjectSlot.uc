@@ -82,7 +82,7 @@ event InitWindow()
 	SetSelectability(false);
 
 	SetSize(51, 54);
-	SetFont(Font'FontTiny');
+	SetFont(Font'DXRFontTiny');
 
 	// Get a pointer to the player
 	player = DeusExPlayer(GetRootWindow().parentPawn);
