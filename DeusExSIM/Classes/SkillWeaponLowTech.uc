@@ -39,9 +39,9 @@ defaultproperties
      SkillName="Weapons: Low-Tech"
      Description="The use of melee weapons such as batons, knives, throwing knives, swords, pepper guns, and prods.|n|nUNTRAINED: An agent can use melee weaponry.|n|nTRAINED: Accuracy increases by 10%, and damage by 20%.|n|nADVANCED: Accuracy increases by 25%, and damage by 50%.|n|nMASTER: An agent can render most opponents unconscious or dead with a single blow, with a 50% boost to accuracy and a 100% boost in damage."
      SkillIcon=Texture'DeusExUI.UserInterface.SkillIconWeaponLowTech'
-     cost(0)=1275 //Used to be 1350, then 1225.
-     cost(1)=2700
-     cost(2)=4500
+     cost(0)=1025 //Used to be 1350, then 1225, then 1275.
+     cost(1)=2100
+     cost(2)=3500
      LevelValues(1)=-0.100000
      LevelValues(2)=-0.250000
      LevelValues(3)=-0.500000
