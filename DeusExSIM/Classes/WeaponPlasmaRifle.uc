@@ -152,6 +152,12 @@ function VMDDropEmptyMagazine(int THand)
 
 defaultproperties
 {
+     MsgModBaseAccuracy="Barrel Tuning (Accuracy)"
+     MsgModAccurateRange="Nonpolar Coating (Range)"
+     MsgModRecoilStrength="Harmonic Stabilizer (Recoil)"
+     MsgModReloadTime="Lubricated Clipwell (Reload)"
+     MsgModReloadCount="Extended Clip (Capacity)"
+     
      DrawAnimFrames=8
      DrawAnimRate=8.000000
      HolsterAnimFrames=8

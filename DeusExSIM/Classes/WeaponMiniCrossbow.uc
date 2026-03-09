@@ -125,6 +125,11 @@ function bool VMDCanDualWield()
 
 defaultproperties
 {
+     MsgModBaseAccuracy="Tempered Limbs (Accuracy)"
+     MsgModAccurateRange="Hydraulic Winding (Range)"
+     MsgModReloadTime="Tapered Loader (Reload)"
+     MsgModReloadCount="Exten. Resevoir (Capacity)"
+     
      DrawAnimFrames=12
      DrawAnimRate=10.000000
      HolsterAnimFrames=6

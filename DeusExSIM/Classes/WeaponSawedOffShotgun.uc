@@ -76,6 +76,9 @@ function float VMDGetCorrectHitDamage( float In )
 
 defaultproperties
 {
+     MsgModBaseAccuracy="Barrel Tuning (Accuracy)"
+     MsgModReloadTime="Lubricated Port (Reload)"
+     
      DrawAnimFrames=12
      DrawAnimRate=12.000000
      HolsterAnimFrames=6

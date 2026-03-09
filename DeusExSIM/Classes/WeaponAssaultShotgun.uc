@@ -242,6 +242,10 @@ function VMDDropEmptyMagazine(int THand)
 
 defaultproperties
 {
+     MsgModBaseAccuracy="Barrel Tuning (Accuracy)"
+     MsgModReloadTime="Optimized Feeding (Reload)"
+     MsgModReloadCount="Extended Belt (Capacity)"
+     
      DrawAnimFrames=8
      DrawAnimRate=11.000000
      HolsterAnimFrames=6
