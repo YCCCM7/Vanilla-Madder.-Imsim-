@@ -473,7 +473,7 @@ function Bool HasTwoHandedWeapon()
 function PlayTurning()
 {
 //	ClientMessage("PlayTurning()");
-	if (bForceDuck || bCrouchOn || IsLeaning())
+	if (bForceDuck || bCrouchOn)
 		AttemptTweenAnim('CrouchWalk', 0.1);
 	else
 	{
@@ -598,7 +598,7 @@ function TweenToWaiting(float tweentime)
 		else
 			AttemptLoopAnim('Tread');
 	}
-	else if (IsLeaning() || bForceDuck)
+	else if (bForceDuck)
 		AttemptTweenAnim('CrouchWalk', tweentime);
 	else if (((AnimSequence == 'Pickup') && bAnimFinished) || ((AnimSequence != 'Pickup') && !IsFiring()))
 	{
@@ -619,7 +619,7 @@ function PlayWaiting()
 		else
 			AttemptLoopAnim('Tread');
 	}
-	else if (IsLeaning() || bForceDuck)
+	else if (bForceDuck)
 		AttemptTweenAnim('CrouchWalk', 0.1);
 	else if (!IsFiring())
 	{
@@ -706,7 +706,7 @@ function PlayFiring()
 			if (bAnimFinished || (AnimSequence != 'Attack'))
 				AttemptPlayAnim('Attack',W.VMDGetCorrectAnimRate(1.0, False),0.1);
 		}
-		else if (bIsCrouching || IsLeaning())
+		else if (bIsCrouching)
 			AttemptLoopAnim('CrouchShoot',,0.1);
 		else
 		{
@@ -721,7 +721,7 @@ function PlayFiring()
 function PlayWeaponSwitch(Weapon newWeapon)
 {
 //	ClientMessage("PlayWeaponSwitch()");
-	if ((!bIsCrouching) && (!bForceDuck) && (!bCrouchOn) && (!IsLeaning()) && (!IsInState('Dying')))
+	if ((!bIsCrouching) && (!bForceDuck) && (!bCrouchOn) && (!IsInState('Dying')))
 		AttemptPlayAnim('Reload');
 }
 
@@ -824,11 +824,28 @@ function PlayDyingSound()
 
 function PlayTakeHitSound(int Damage, name damageType, int Mult)
 {
-	local float rnd;
+	local float rnd, PitchMod, ModMult;
 
 	if ( Level.TimeSeconds - LastPainSound < FRand() + 0.5)
 		return;
-
+	
+	ModMult = 1.0;
+	//MADDERS, 8/21/23: Alright. We're doing it. Scale damage gate with how much max health killswitch is giving us.
+	if (KSHealthMult > 0)
+	{
+		ModMult *= KSHealthMult;
+	}
+	if (ModHealthMultiplier > 0)
+	{
+		ModMult *= ModHealthMultiplier;
+	}
+	
+	PitchMod = 1.0;
+	if (DamageType == 'Poison' || DamageType == 'PoisonEffect')
+	{
+		PitchMod = FMax(0.7, 0.5 + ((HealthTorso / (100.0 * ModMult)) * 0.5));
+	}
+	
 	LastPainSound = Level.TimeSeconds;
 	
 	//MADDERS, 1/17/21: Don't make pain noises for these.
@@ -849,14 +866,26 @@ function PlayTakeHitSound(int Damage, name damageType, int Mult)
 		{
 			if (FRand() < 0.8)
 			{
-				if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCDrown', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-				else PlaySound(sound'MaleDrown', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+				if (bIsFemale || bAssignedFemale)
+				{
+					PlaySound(sound'VMDFJCDrown', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
+				else
+				{
+					PlaySound(sound'MaleDrown', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
 			}
 		}
 		else
 		{
-			if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCPainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-			else PlaySound(sound'MalePainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+			if (bIsFemale || bAssignedFemale)
+			{
+				PlaySound(sound'VMDFJCPainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+			}
+			else
+			{
+				PlaySound(sound'MalePainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+			}
 		}
 	}
 	else
@@ -864,36 +893,66 @@ function PlayTakeHitSound(int Damage, name damageType, int Mult)
 		// Body hit sound for multiplayer only
 		if (((damageType=='Shot') || (damageType=='AutoShot'))  && ( Level.NetMode != NM_Standalone ))
 		{
-			PlaySound(sound'BodyHit', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+			PlaySound(sound'BodyHit', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
 		}
 		
 		if ((damageType == 'TearGas') || (damageType == 'HalonGas'))
 		{
-			if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCEyePain', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-			else PlaySound(sound'MaleEyePain', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+			if (bIsFemale || bAssignedFemale)
+			{
+				PlaySound(sound'VMDFJCEyePain', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+			}
+			else
+			{
+				PlaySound(sound'MaleEyePain', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+			}
 		}
 		else if (damageType == 'PoisonGas' || damageType == 'DrugDamage')
 		{
-			if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCCough', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-			else PlaySound(sound'MaleCough', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+			if (bIsFemale || bAssignedFemale)
+			{
+				PlaySound(sound'VMDFJCCough', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+			}
+			else
+			{
+				PlaySound(sound'MaleCough', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+			}
 		}
 		else
 		{
 			rnd = FRand();
 			if (rnd < 0.33)
 			{
-				if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCPainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-				else PlaySound(sound'MalePainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+				if (bIsFemale || bAssignedFemale)
+				{
+					PlaySound(sound'VMDFJCPainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
+				else
+				{
+					PlaySound(sound'MalePainSmall', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
 			}
 			else if (rnd < 0.66)
 			{
-				if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCPainMedium', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-				else PlaySound(sound'MalePainMedium', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+				if (bIsFemale || bAssignedFemale)
+				{
+					PlaySound(sound'VMDFJCPainMedium', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
+				else
+				{
+					PlaySound(sound'MalePainMedium', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
 			}
 			else
 			{
-				if (bIsFemale || bAssignedFemale) PlaySound(sound'VMDFJCPainLarge', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
-				else PlaySound(sound'MalePainLarge', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch());
+				if (bIsFemale || bAssignedFemale)
+				{
+					PlaySound(sound'VMDFJCPainLarge', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
+				else
+				{
+					PlaySound(sound'MalePainLarge', SLOT_Pain, FMax(Mult * TransientSoundVolume, Mult * 2.0),,, RandomPitch() * PitchMod);
+				}
 			}
 		}
 		AISendEvent('LoudNoise', EAITYPE_Audio, FMax(Mult * TransientSoundVolume, Mult * 2.0));
