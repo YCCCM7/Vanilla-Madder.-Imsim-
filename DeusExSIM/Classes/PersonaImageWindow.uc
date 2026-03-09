@@ -62,11 +62,22 @@ event DrawWindow(GC gc)
 	else
 	{
 		gc.SetStyle(DSTY_Normal);
-
-		gc.DrawTexture(  0,   0, 256, 256, 0, 0, image.imageTextures[0]);
-		gc.DrawTexture(256,   0, 144, 256, 0, 0, image.imageTextures[1]);
-		gc.DrawTexture(  0, 256, 256, 144, 0, 0, image.imageTextures[2]);
-		gc.DrawTexture(256, 256, 144, 144, 0, 0, image.imageTextures[3]);
+		
+		//MADDERS, 11/14/25: Handle Revision datavault images like so.
+		if (Image.RevisionImageTextures[0] != None)
+		{
+			gc.DrawTexture(  0,   0, 256, 256, 0, 0, image.RevisionImageTextures[0]);
+			gc.DrawTexture(256,   0, 144, 256, 0, 0, image.RevisionImageTextures[1]);
+			gc.DrawTexture(  0, 256, 256, 144, 0, 0, image.RevisionImageTextures[2]);
+			gc.DrawTexture(256, 256, 144, 144, 0, 0, image.RevisionImageTextures[3]);
+		}
+		else
+		{
+			gc.DrawTexture(  0,   0, 256, 256, 0, 0, image.imageTextures[0]);
+			gc.DrawTexture(256,   0, 144, 256, 0, 0, image.imageTextures[1]);
+			gc.DrawTexture(  0, 256, 256, 144, 0, 0, image.imageTextures[2]);
+			gc.DrawTexture(256, 256, 144, 144, 0, 0, image.imageTextures[3]);
+		}
 	}	
 }
 
@@ -367,7 +378,7 @@ function SetAddNoteMode(Bool bNewAddMode)
 
 defaultproperties
 {
-     fontNoImages=Font'DeusExUI.FontMenuHeaders'
+     fontNoImages=Font'DXRFontMenuHeaders'
      colTextNoImages=(R=255,G=255,B=255)
      imageSizeX=400
      imageSizeY=400
