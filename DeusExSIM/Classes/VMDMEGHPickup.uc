@@ -3,7 +3,7 @@
 //=============================================================================
 class VMDMEGHPickup extends DeusExPickup;
 
-var localized string MsgCantDeployUnderwater, MsgNoRoomToDeploy, DroneHPLabel, DroneEMPHPLabel, DroneNameLabel;
+var localized string MsgOnlyOneDrone, MsgCantDeployUnderwater, MsgNoRoomToDeploy, DroneHPLabel, DroneEMPHPLabel, DroneNameLabel;
 var travel int DroneHealth, DroneEMPHealth;
 var travel bool bDroneHealthBuff, bDroneHealing, bDroneReconMode, bDroneAutoReload;
 var travel string CustomName;
@@ -220,11 +220,20 @@ Begin:
 function bool VMDHasActivationObjection()
 {
 	local VMDBufferPlayer VMP;
+	local VMDMEGH OldMegh;
 	local Vector SpawnLoc;
 	
 	VMP = VMDBufferPlayer(Owner);
 	if (VMP != None)
 	{
+		forEach AllActors(class'VMDMEGH', OldMegh) break;
+		
+		if (OldMegh != None)
+		{
+			VMP.ClientMessage(MsgOnlyOneDrone);
+			return true;
+		}
+		
 		if ((VMP.Region.Zone != None) && (VMP.Region.Zone.bWaterZone))
 		{
 			VMP.ClientMessage(MsgCantDeployUnderwater);
@@ -284,6 +293,7 @@ defaultproperties
      DroneHPLabel="hit points left"
      DroneEMPHPLabel="circuit strength left"
      M_Activated="You toss out %s, and let it fly"
+     MsgOnlyOneDrone="Your network cannot support more than one MEGH"
      MsgCantDeployUnderwater="You cannot deploy this underwater"
      MsgNoRoomToDeploy="There's not enough room to deploy %s"
      
