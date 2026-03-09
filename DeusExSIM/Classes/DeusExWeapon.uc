@@ -248,7 +248,10 @@ var travel float AmmoDamageMultiplier, GunModDamageMultiplier, ExtraFloatDamage;
 var localized string MessageTooDirty, MessageTooWet, msgNoAmmo,
 			OpenSystemDesc, ClosedSystemDesc, GrimeLevelDesc[3], PenetrationDesc, RicochetDesc,
 			FiringSystemLabel, GrimeLevelLabel, PenetrationLabel, RicochetLabel, msgInfoMoverDamageMult, msgInfoDisarmChanceMult,
-			MsgGainedMod, MsgMergedMods[2], ModNames[9];
+			MsgGainedMod, MsgMergedMods[2], ModNames[9], StrCustomizedWeapon,
+			MsgWeaponModHeader, MsgNoMods,
+			MsgModBaseAccuracy,  MsgModAccurateRange, MsgModRecoilStrength, MsgModReloadTime, MsgModReloadCount,
+			MsgModSilencer, MsgModLaser, MsgModScope;
 
 //How much damage do we do on impact, if secondary?
 var travel int PenetrationHitDamage, RicochetHitDamage;
@@ -319,6 +322,12 @@ var(GP2Experimental) DeusExWeapon DualWieldPartner;
 var(GP2Experimental) travel bool bDualWieldSlave;
 var(GP2Experimental) travel int PartnerGridX, PartnerGridY;
 
+//MADDERS, 2/12/26: Rolling out the carpet for using proper transforms in the future.
+struct VMDMatrix
+{
+	var() config Vector X, Y, Z;
+};
+
 //---------------------------------------------
 //DXT IMPORTS! (Not all made by DXT, disclaimer)
 //---------------------------------------------
@@ -333,6 +342,7 @@ var localized String msgInfoPerSec;
 
 // If frobbed set this, if set allow it to be picked up even when refused.
 var bool bItemRefusalOverride;
+var string OverrideItemRefusalSetting; //MADDERS, 11/16/25: For multiple variants of the same weapon. Coming in 2.5.
 
 //DXT Band-aid. Ugh.
 var bool bFireFudge;
@@ -387,6 +397,232 @@ var(TiltSequences) int ReloadBeginTiltIndices, ReloadEndTiltIndices,
 
 function bool Facelift(bool bOn)
 {
+}
+
+//MADDERS, 2/12/26: I know this is kind of an ugly bomb, but it makes working with these assets much faster and easier.
+static final preoperator VMDMatrix - 		(VMDMatrix A)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = -A.X;
+	Ret.Y = -A.Y;
+	Ret.Z = -A.Z;
+	
+	return Ret;
+}
+static final operator(16) VMDMatrix * 	(VMDMatrix A, float B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X * B;
+	Ret.Y = A.Y * B;
+	Ret.Z = A.Z * B;
+	
+	return Ret;
+}
+static final operator(16) VMDMatrix * 	(float A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = B.X * A;
+	Ret.Y = B.Y * A;
+	Ret.Z = B.Z * A;
+	
+	return Ret;
+}
+static final operator(16) VMDMatrix * 	(VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X * B.X;
+	Ret.Y = A.Y * B.Y;
+	Ret.Z = A.Z * B.Z;
+	
+	return Ret;
+}
+static final operator(16) VMDMatrix /		(VMDMatrix A, float B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X / B;
+	Ret.Y = A.Y / B;
+	Ret.Z = A.Z / B;
+	
+	return Ret;
+}
+static final operator(20) VMDMatrix +		(VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X + B.X;
+	Ret.Y = A.Y + B.Y;
+	Ret.Z = A.Z + B.Z;
+	
+	return Ret;
+}
+static final operator(20) VMDMatrix -		(VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X - B.X;
+	Ret.Y = A.Y - B.Y;
+	Ret.Z = A.Z - B.Z;
+	
+	return Ret;
+}
+static final operator(22) VMDMatrix <<	(VMDMatrix A, Rotator B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X << B;
+	Ret.Y = A.Y << B;
+	Ret.Z = A.Z << B;
+	
+	return Ret;
+}
+static final operator(22) VMDMatrix >>	(VMDMatrix A, Rotator B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X >> B;
+	Ret.Y = A.Y >> B;
+	Ret.Z = A.Z >> B;
+	
+	return Ret;
+}
+static final operator(24) bool ==		(VMDMatrix A, VMDMatrix B)
+{
+	return (A.X == B.X && A.Y == B.Y && A.Z == B.Z);
+}
+static final operator(26) bool !=		(VMDMatrix A, VMDMatrix B)
+{
+	return (A.X != B.X || A.Y != B.Y || A.Z != B.Z);
+}
+static final operator(16) Vector Dot		(VMDMatrix A, VMDMatrix B)
+{
+	local Vector Ret;
+	
+	Ret.X = A.X Dot B.X;
+	Ret.Y = A.Y Dot B.Y;
+	Ret.Z = A.Z Dot B.Z;
+	
+	return Ret;
+}
+static final operator(16) VMDMatrix Cross	(VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X Cross B.X;
+	Ret.Y = A.Y Cross B.Y;
+	Ret.Z = A.Z Cross B.Z;
+	
+	return Ret;
+}
+static final operator(34) VMDMatrix *=	(out VMDMatrix A, float B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X * B;
+	Ret.Y = A.Y * B;
+	Ret.Z = A.Z * B;
+	
+	A = Ret;
+	
+	return Ret;
+}
+static final operator(34) VMDMatrix *=	(out VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X * B.X;
+	Ret.Y = A.Y * B.Y;
+	Ret.Z = A.Z * B.Z;
+	
+	A = Ret;
+	
+	return Ret;
+}
+static final operator(34) VMDMatrix /=	(out VMDMatrix A, float B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X / B;
+	Ret.Y = A.Y / B;
+	Ret.Z = A.Z / B;
+	
+	A = Ret;
+	
+	return Ret;
+}
+static final operator(34) VMDMatrix +=	(out VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X + B.X;
+	Ret.Y = A.Y + B.Y;
+	Ret.Z = A.Z + B.Z;
+	
+	A = Ret;
+	
+	return Ret;
+}
+static final operator(34) VMDMatrix -=	(out VMDMatrix A, VMDMatrix B)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = A.X - B.X;
+	Ret.Y = A.Y - B.Y;
+	Ret.Z = A.Z - B.Z;
+	
+	A = Ret;
+	
+	return Ret;
+}
+static function Vector VMaSize(VMDMatrix A)
+{
+	local Vector Ret;
+	
+	Ret.X = VSize(A.X);
+	Ret.Y = VSize(A.Y);
+	Ret.Z = VSize(A.Z);
+	
+	return Ret;
+}
+static function VMDMatrix VMaNormal(VMDMatrix A)
+{
+	local VMDMatrix Ret;
+	
+	Ret.X = Normal(A.X);
+	Ret.Y = Normal(A.Y);
+	Ret.Z = Normal(A.Z);
+	
+	return Ret;
+}
+static function VMaGetAxes(Rotator A, Out VMDMatrix Matrix)
+{
+	local Vector TX, TY, TZ;
+	
+	GetAxes(A, TX, TY, TZ);
+	Matrix.X = TX;
+	Matrix.Y = TY;
+	Matrix.Z = TZ;
+}
+static function VMaGetUnAxes(Rotator A, Out VMDMatrix Matrix)
+{
+	local Vector TX, TY, TZ;
+	
+	GetUnAxes(A, TX, TY, TZ);
+	Matrix.X = TX;
+	Matrix.Y = TY;
+	Matrix.Z = TZ;
+}
+static function rotator VMaOrthoRotation(VMDMatrix A)
+{
+	local Rotator Ret;
+	
+	Ret = OrthoRotation(A.X, A.Y, A.Z);
+	
+	return Ret;
 }
 
 function float VMDGetProjectileSpeedMult()
@@ -610,6 +846,11 @@ function float GetWM2FloatDamage()
 	local float DamageVals[3], Ret;
 	
 	DamageVals[0] = (float(Default.HitDamage) + Default.ExtraFloatDamage) * GunModDamageMultiplier;
+	if (DamageVals[0] == 0)
+	{
+		return 0.0;
+	}
+	
 	DamageVals[1] = (float(HitDamage) + ExtraFloatDamage);
 	DamageVals[2] = DamageVals[1] / DamageVals[0];
 	
@@ -782,9 +1023,9 @@ function GP2UnlinkDualWieldPartner()
 	{
 		if ((DualWieldPartner != None) && (DualWieldPartner.bDualWieldSlave))
 		{
-			DualWieldPartner = None;
 			DualWieldPartner.PutDown();
 			DualWieldPartner.GoToState('DownWeapon', 'SkipHack');
+			DualWieldPartner = None;
 		}
 		else if (bDualWieldSlave)
 		{
@@ -905,7 +1146,7 @@ function GP2AimTick(float DT)
 	local int i, SkillLevel, OldSign, NewDir;
 	local float TMult, TVel, TMath, TarExcitement, TarRate, TarStanding, TarDecayStanding, FocusMult, PlayerFocusMod, AccFactor, ScopeMod, Recoil, FactoredRecoil, SwerveFactor, BobFactors[2];
 	local Rotator TRot, RollRot, DiffRot, ViewRot;
-	local Vector TAimOff, TMove;
+	local Vector TAimOff, TMove, XMatrix, YMatrix, ZMatrix;
 	local DeusExPlayer DXP;
 	
 	DXP = DeusExPlayer(Owner);
@@ -1128,6 +1369,7 @@ function GP2AimTick(float DT)
 				if (LastViewRotation != Rot(0,0,0))
 				{
 					DiffRot = (ViewRot - LastViewRotation) / DT;
+					DiffRot.Roll = 0;
 					
 					SwerveFactor = SwerveRecoveryFactors[SkillLevel] / Sqrt(Mass);
 					if (Abs(DiffRot.Yaw) > SwerveFactor*0.104 || Abs(DiffRot.Pitch) > SwerveFactor*0.104)
@@ -1164,6 +1406,8 @@ function GP2AimTick(float DT)
 					{
 						CurSwervePacket.Pitch = OldSign * 3072;
 					}
+					
+					CurSwervePacket.Roll = 0;
 				}
 				TRot += CurSwervePacket;
 				
@@ -1254,7 +1498,6 @@ function GP2AimTick(float DT)
 		{
 			ViewRot.Pitch += 65536;
 		}
-		
 		LastViewRotation = ViewRot;
 		if (VSize(DXP.Velocity) > 3)
 		{
@@ -1314,6 +1557,24 @@ function VMDUseAIEventSender(Pawn NewInstigator, Name NewName, EAIEventType NewT
 //MADDERS, 8/8/23: Drop objection framework. For when you have stuff you don't want to be yeeted at bad times.
 function bool VMDHasDropObjection()
 {
+	return false;
+}
+
+//MADDERS, 11/24/25: New function based on false received item messages being an issue.
+function bool VMDHasPickupObjection(Actor Frobber)
+{
+	return false;
+}
+
+function bool VMDWeaponIsCustomized()
+{
+	if (!(ModBaseAccuracy ~= 0) || !(ModReloadCount ~= 0) || !(ModAccurateRange ~= 0)
+		|| !(ModReloadTime ~= 0) || !(ModRecoilStrength ~= 0) ||
+		(bHasScope && !Default.bHasScope) || (bHasLaser && !Default.bHasLaser) || (bHasSilencer && !Default.bHasSilencer))
+	{
+		return true;
+	}
+	
 	return false;
 }
 
@@ -1477,6 +1738,46 @@ function Frob(Actor Other, Inventory FrobWith)
 
 auto state Pickup
 {
+	singular function ZoneChange( ZoneInfo NewZone )
+	{
+		local float splashsize;
+		local actor splash;
+		local Vector TLoc;
+		local VMDWaterLevelActor TAct;
+		
+		if ((WaterZone(NewZone) != None) && (WaterZone(NewZone).OwningTrigger != None))
+		{
+			TAct = WaterZone(NewZone).OwningTrigger.WaterLevelActor;
+		}
+		
+		if ((NewZone.bWaterZone) && (!Region.Zone.bWaterZone)) 
+		{
+			splashSize = 0.000025 * Mass * (250 - 0.5 * Velocity.Z);
+			if (NewZone.EntrySound != None)
+			{
+				PlaySound(NewZone.EntrySound, SLOT_Interact, splashSize);
+			}
+			
+			if (NewZone.EntryActor != None)
+			{
+				TLoc = Location;
+				if (TAct != None)
+				{
+					TLoc.Z = TAct.Location.Z;
+				}
+				splash = Spawn(NewZone.EntryActor,,, TLoc); 
+				if (splash != None)
+				{
+					splash.DrawScale = 2 * splashSize;
+					if (TAct != None)
+					{
+						Splash.SetBase(TAct);
+					}
+				}
+			}
+		}
+	}
+	
 	function BeginState()
 	{
 		// alert NPCs that I'm putting away my gun
@@ -1488,7 +1789,7 @@ auto state Pickup
 	// changed from Touch to Frob - DEUS_EX CNN
 	function Frob(Actor Other, Inventory frobWith)
 	{
-		if (bDeleteMe) return;
+		if (bDeleteMe || Other == Owner) return;
 		
 		// If touched by a player pawn, let him pick this up.
 		if(ValidTouch(Other))
@@ -1534,6 +1835,7 @@ auto state Pickup
 		}
 		
 		//MADDERS, 10/26/22: Post-engine stuff.
+		SetLocation(Pawn(Other).Location);
 		SetPhysics(PHYS_Interpolating);
 		Velocity = vect(0,0,0);	// Prevent items with momentum from falling out of world.
 	}
@@ -1592,14 +1894,30 @@ function bool VMDGetSilencer()
 
 function string VMDGetItemName()
 {
+	local string Ret, TName, TShort;
+	
+	TName = ItemName;
+	TShort = GetPropertyText("ShortName");
+	if ((VMDWeaponIsCustomized()) && (TShort != ""))
+	{
+		TName = TShort;
+	}
+	
 	if ((!VMDIsMeleeWeapon()) && (PickupAmmoCount > 0) && (Pawn(Owner) == None))
 	{
-		return ItemName@"("$PickupAmmoCount$")";
+		Ret = TName@"("$PickupAmmoCount$")";
 	}
 	else
 	{
-		return ItemName;
+		Ret = TName;
 	}
+	
+	if (VMDWeaponIsCustomized())
+	{
+		Ret = Ret @ StrCustomizedWeapon;
+	}
+	
+	return Ret;
 }
 
 function bool VMDDropFrom(vector StartLocation, optional bool bTest)
@@ -3091,7 +3409,7 @@ function bool VMDCanHaveMultipleWeapons()
 
 function bool VMDIsThrownWeapon()
 {
-	return ((bHandToHand) && (!bInstantHit) && (class<ThrownProjectile>(ProjectileClass) != None));
+	return ((bHandToHand) && (!bInstantHit) && (class<ThrownProjectile>(ProjectileClass) != None || class<Shuriken>(ProjectileClass) != None));
 }
 
 function bool VMDIsGrenadeWeapon()
@@ -3116,7 +3434,7 @@ function VMDFireHook(optional float Value)
 	if ((bAmmoEmpty) && (bHandToHand)) bAmmoEmpty = false;
 	
 	//MADDERS: Click, click!
-	if ((bAmmoEmpty) && (VMP != None) && (VMP.bStressEnabled) && (VMP.musicMode == MUS_Combat))
+	if ((bAmmoEmpty) && (VMP != None) && (VMP.bStressEnabled > 0) && (VMP.musicMode == MUS_Combat))
 	{
 		VMP.VMDModPlayerStress(12, true, 4);	
 	}
@@ -3632,7 +3950,7 @@ function float VMDGetCorrectHitDamage( float In )
 	}
 	
 	//MADDERS, 7/24/21: List proper LAM damage on mutations.
-	else if ((IsA('WeaponLAM')) && (VMDGetPlayerCampaign() ~= "Mutations" || VMDGetPlayerCampaign() ~= "Hotel Carone"))
+	else if ((IsA('WeaponLAM')) && (HitDamage > 0) && (VMDGetPlayerCampaign() ~= "Mutations" || VMDGetPlayerCampaign() ~= "Hotel Carone"))
 	{
 		In *= (500.0 / HitDamage);
 	}
@@ -3648,6 +3966,12 @@ function float VMDGetCorrectHitDamage( float In )
 		{
 			In *= 1.2;
 		}
+	}
+	
+	//MADDERS, 11/12/25: Dual wielding lowers melee damage per hit, to counter attack frequency.
+	if ((VMDIsMeleeWeapon()) && (DualWieldPartner != None))
+	{
+		In *= 0.75;
 	}
 	
 	//MADDERS, 3/19/23: 
@@ -4098,14 +4422,14 @@ simulated function VMDShellSelectiveSpawnEffects(Vector HitLocation, Vector HitN
 simulated function VMDShellProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
 {
 	local bool bValidEffectHit;
-	local float mult, value;
+	local float FDamage;
 	local name damageType;
 	local DeusExPlayer dxPlayer, DXP;
 	local DeusExRootWindow DXRW;
 	
-	mult = 1.0;
 	if (Other != None)
 	{
+		FDamage = VMDGetCorrectHitDamage(HitDamage);
 		if (Other == Level || Mover(Other) != None)
 		{
 			bValidEffectHit = true;
@@ -4121,13 +4445,13 @@ simulated function VMDShellProcessTraceHit(Actor Other, Vector HitLocation, Vect
 		
 		if (bValidEffectHit)
 		{
-			VMDShellSelectiveSpawnEffects(HitLocation, HitNormal, Other, HitDamage * mult);
+			VMDShellSelectiveSpawnEffects(HitLocation, HitNormal, Other, FDamage);
 		}
 		else if ((Other != self) && (Other != Owner))
 		{
 			if (bHandToHand)
 			{
-				VMDShellSelectiveSpawnEffects(HitLocation, HitNormal, Other, HitDamage * mult);
+				VMDShellSelectiveSpawnEffects(HitLocation, HitNormal, Other, FDamage);
 			}
 		}
 	}
@@ -4412,6 +4736,11 @@ function VMDHandlePrimaryAmmoEffects(Actor Other, Vector L, Vector N)
 			if (VMDBufferPawn(Other) != None)
 			{
 				VMDBufferPawn(Other).LastWeaponDamageSkillMult = TDamage / VMDGetCorrectHitDamage(HitDamage);
+				Other.TakeDamage(VMDGetCorrectHitDamage(HitDamage)*2, Pawn(Owner), L, vect(0,0,0), 'Exploded');
+			}
+			else if (VMDDamageTestDummy(Other) != None)
+			{
+				VMDDamageTestDummy(Other).LastWeaponDamageSkillMult = TDamage / VMDGetCorrectHitDamage(HitDamage);
 				Other.TakeDamage(VMDGetCorrectHitDamage(HitDamage)*2, Pawn(Owner), L, vect(0,0,0), 'Exploded');
 			}
 			else if (VMDBufferPlayer(Other) != None)
@@ -4780,7 +5109,7 @@ function VMDRenderBlock( Canvas Canvas )
 	
 	if (PlayerOwner != None)
 	{
-		if (PlayerOwner.DesiredFOV != PlayerOwner.DefaultFOV)
+		/*if (PlayerOwner.DesiredFOV != PlayerOwner.DefaultFOV)
 		{
 		 	if (VMDBufferPlayer(Owner) == None || VMDBufferPlayer(Owner).DrugEffectTimer > 10 || (VMDBufferPlayer(Owner).AddictionStates[4] > 0 && VMDBufferPlayer(Owner).AddictionTimers[4] >= 300))
 			{
@@ -4819,7 +5148,7 @@ function VMDRenderBlock( Canvas Canvas )
 				}
 				return;
 			}
-		}
+		}*/
 		bPlayerOwner = true;
 		THand = GetHandType();
 		
@@ -5772,6 +6101,7 @@ simulated function float CalculateAccuracy()
 	
 	local DeusExPlayer player;
 	local ScriptedPawn SP;
+	local VMDBufferPawn VMBP;
 	local VMDBufferPlayer VMP;
 	local float LasMod, SingleHanderPenalty;
 	
@@ -5781,6 +6111,7 @@ simulated function float CalculateAccuracy()
 	Player = DeusExPlayer(Owner);
 	VMP = VMDBufferPlayer(Owner);
 	SP = ScriptedPawn(Owner);
+	VMBP = VMDBufferPawn(Owner);
 	
 	if (VMP != None)
 	{
@@ -5806,7 +6137,7 @@ simulated function float CalculateAccuracy()
 				Accuracy -= 0.15;
 			}
 			
-			if ((VMP != None) && (VMP.bStressEnabled) && (bZoomed))
+			if ((VMP != None) && (VMP.bStressEnabled > 0) && (bZoomed))
 			{
 				if (VMP.ActiveStress > 80)
 				{
@@ -5829,6 +6160,11 @@ simulated function float CalculateAccuracy()
 		
 		bCheckIt = True;
 		
+		if (VMDIsWeaponName("HideAGun"))
+		{
+			Accuracy = 0.3;
+		}
+		
 		if ((VMDIsBulletWeapon()) && (WeaponRifle(Self) == None) && (VMDMEGH(SP.Enemy) != None || VMDSIDD(SP.Enemy) != None))
 		{
 			if (VMDBountyHunter(Owner) != None)
@@ -5841,14 +6177,14 @@ simulated function float CalculateAccuracy()
 			}
 		}
 		
-		if (bStationaryFiringOnly && (VMDBufferPawn(Owner) == None || !VMDBufferPawn(Owner).VMDCanRunWithAnyWeapon()))
+		if (bStationaryFiringOnly && (VMBP == None || !VMBP.VMDCanRunWithAnyWeapon()))
 		{
 			Accuracy += FMin(100.0, VSize(SP.Velocity)) * 0.01;
 		}
 		
-		if (VMDIsWeaponName("HideAGun"))
+		if (VMBP.TearGassedTimer > 0)
 		{
-			Accuracy = 0.3;
+			Accuracy += 0.3;
 		}
 	}
 	else
@@ -8284,6 +8620,11 @@ simulated function PlaySelectiveFiring()
 			if ((bUnderwater) && (!VMDNegateWaterSlow())) TRate *= 0.7;
 			TRate *= 0.7;
 		}
+		else if (VMDIsWeaponName("Baton"))
+		{
+			if ((bUnderwater) && (!VMDNegateWaterSlow())) TRate *= 0.7;
+			TRate *= 0.925;
+		}
 		else if (!VMDIsWeaponName("Knife"))
 		{
 			if ((bUnderwater) && (!VMDNegateWaterSlow())) TRate *= 0.7;
@@ -8489,12 +8830,12 @@ simulated function SpawnEffectSounds( Vector HitLocation, Vector HitNormal, Acto
 {
 	if (bHandToHand)
 	{
-		if (Pawn(Other) != None || VMDCorpseBlocker(Other) != None)
+		if (Pawn(Other) != None || VMDCorpseBlocker(Other) != None || DeusExCarcass(Other) != None)
 		{
 			Owner.PlayOwnedSound(Misc1Sound, SLOT_None,,, 1024, VMDGetMiscPitch());
 		}
 		// if we are hand to hand, play an appropriate sound
-		if (DeusExDecoration(Other) != None || DeusExCarcass(Other) != None)
+		if (DeusExDecoration(Other) != None)
 		{
 			Owner.PlayOwnedSound(Misc3Sound, SLOT_None,,, 1024, VMDGetMiscPitch());
 		}
@@ -8562,11 +8903,11 @@ function SpawnEffects(Vector HitLocation, Vector HitNormal, Actor Other, float D
 	if (bHandToHand)
 	{
 		// if we are hand to hand, play an appropriate sound
-		if (Pawn(Other) != None || VMDCorpseBlocker(Other) != None)
+		if (Pawn(Other) != None || VMDCorpseBlocker(Other) != None || DeusExCarcass(Other) != None)
 		{
 			Owner.PlaySound(Misc1Sound, SLOT_None,,, 1024, VMDGetMiscPitch());
 		}
-		else if (DeusExDecoration(Other) != None || DeusExCarcass(Other) != None)
+		else if (DeusExDecoration(Other) != None)
 		{
 			Owner.PlaySound(Misc3Sound, SLOT_None,,, 1024, VMDGetMiscPitch());
 		}
@@ -8726,7 +9067,7 @@ function GetWeaponRanges(out float wMinRange,
 //
 simulated function Vector ComputeProjectileStart(Vector X, Vector Y, Vector Z)
 {
-	local Vector Start, TOffset;
+	local Vector Start, TOffset, DOffset;
 	
 	if (Owner == None) return vect(0,0,0);
 	
@@ -8735,7 +9076,7 @@ simulated function Vector ComputeProjectileStart(Vector X, Vector Y, Vector Z)
 	// if we are instant-hit, non-projectile, then don't offset our starting point by PlayerViewOffset
 	if (bInstantHit)
 	{
-		Start = Owner.Location + Pawn(Owner).BaseEyeHeight * vect(0,0,1);// - Vector(Pawn(Owner).ViewRotation)*(0.9*Pawn(Owner).CollisionRadius);
+		Start = Pawn(Owner).BaseEyeHeight * vect(0,0,1);// - Vector(Pawn(Owner).ViewRotation)*(0.9*Pawn(Owner).CollisionRadius);
 	}
 	else
 	{
@@ -8743,10 +9084,12 @@ simulated function Vector ComputeProjectileStart(Vector X, Vector Y, Vector Z)
 		{
 			TOffset.Y += 4 * GetHandType();
 		}
-		Start = Owner.Location + CalcDrawOffset() + TOffset.X * X + TOffset.Y * Y + TOffset.Z * Z;
+		
+		DOffset = CalcDrawOffset();
+		Start = DOffset + TOffset.X * X + TOffset.Y * Y + TOffset.Z * Z;
 	}
 	
-	return Start;
+	return Owner.Location + Start;
 }
 
 //
@@ -9204,7 +9547,7 @@ simulated function TraceFire( float Accuracy )
 	//Trace into the void with fake parabola.
 	local bool bSimulatedDrop;
 	local float YRand, ZRand, TProg, TRange, ArcRange, ArcDist;
-	local Vector ArcEndTrace, ModdedStartLoc, ModdedEndLoc, RangeEndPoint, BulletDir, TracerEndPoints[10];
+	local Vector ArcEndTrace, ModdedStartLoc, ModdedEndLoc, RangeEndPoint, BulletDir, TracerEndPoints[11];
 	local DeusExProjectile TTracer, TTracer2;
 	local Tracer CastTracer, CastTracer2;
 	
@@ -9359,6 +9702,7 @@ simulated function TraceFire( float Accuracy )
       		/*if ((i > 0) && (Level.NetMode != NM_Standalone) && !(bHandToHand))
          		if (Accuracy < MinSpreadAcc)
             			Accuracy = MinSpreadAcc;*/
+		
 		if (i > 0)
 		{
 			Accuracy = MinSpreadAcc;
@@ -9383,7 +9727,7 @@ simulated function TraceFire( float Accuracy )
       			EndTrace = StartTrace + Accuracy * YRand * Y * 1000 + Accuracy * ZRand * Z * 1000;
       			EndTrace += (TRange * vector(AdjustedAim));
 			ArcEndTrace = StartTrace + Accuracy * YRand * Y * 1000 + Accuracy * ZRand * Z * 1000;
-			ArcRange = FMax(TRange, AccurateRange + 1024);
+			ArcRange = TRange;
 			ArcEndTrace += ArcRange * Vector(AdjustedAim);
 		}
 		else
@@ -9405,11 +9749,25 @@ simulated function TraceFire( float Accuracy )
 				BulletDir = Normal(RangeEndPoint - StartTrace);
 				if (Region.Zone != None)
 				{
-					ModdedEndLoc = ModdedStartLoc + (BulletDir * ArcDist * 0.1818 * (1.0 - (TProg * 0.1))) + (Normal(Region.Zone.ZoneGravity) * ArcDist * 0.016 * (TProg * 0.1));
+					if (TProg == 10)
+					{
+						ModdedEndLoc = ModdedStartLoc + (Normal(Region.Zone.ZoneGravity) * 512);
+					}
+					else
+					{
+						ModdedEndLoc = ModdedStartLoc + (BulletDir * ArcDist * 0.1818 * (1.0 - (TProg * 0.1))) + (Normal(Region.Zone.ZoneGravity) * ArcDist * 0.016 * (TProg * 0.1));
+					}
 				}
 				else
 				{
-					ModdedEndLoc = ModdedStartLoc + (BulletDir * ArcDist * 0.1818 * (1.0 - (TProg * 0.1))) + (Vect(0,0,-1) * ArcDist * 0.016 * (TProg * 0.1));
+					if (TProg == 10)
+					{
+						ModdedEndLoc = ModdedStartLoc + (Vect(0,0,-1) * 512);
+					}
+					else
+					{
+						ModdedEndLoc = ModdedStartLoc + (BulletDir * ArcDist * 0.1818 * (1.0 - (TProg * 0.1))) + (Vect(0,0,-1) * ArcDist * 0.016 * (TProg * 0.1));
+					}
 				}
 				
 				Other = Pawn(Owner).TraceShot(HitLocation, HitNormal, ModdedEndLoc, ModdedStartLoc);
@@ -9446,7 +9804,9 @@ simulated function TraceFire( float Accuracy )
 		foreach TraceTexture(class'Actor', TexOther, TexName, TexGroup, TexFlags, TexHitLocation, TexHitNormal, EndTrace, StartTrace)
 		{
 			if ((TexOther == Level) || TexOther.IsA('Mover'))
+			{
 				break;
+			}
 		}
 		if (TexName != '')
 		{
@@ -9727,6 +10087,7 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 			if (Mover(Other) != None) bShowIndicator = false;
 			if ((DeusExMover(Other) != None) && (!DeusExMover(Other).bBreakable)) bShowIndicator = false;
 			if (Other.AIGetLightLevel(Other.Location) <= 0.005) bShowIndicator = false;
+			if (Other.bStatic) bShowIndicator = false;
 			
 			//MADDERS, 8/29/22: this one is axed because headshots still show, and it has useful information still.
 			//if (bHandToHand) bShowIndicator = false;
@@ -9963,6 +10324,11 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 						VMDBufferPawn(Other).LastWeaponDamageSkillMult = VMDGetScaledDamage(float(HitDamage) + (GetWM2FloatDamage()), Mult) / VMDGetCorrectHitDamage(float(HitDamage));
 						Other.TakeDamage(VMDGetCorrectHitDamage(HitDamage), Pawn(Owner), HitLocation, 1000.0*X, damageType);
 					}
+					else if (VMDDamageTestDummy(Other) != None)
+					{
+						VMDDamageTestDummy(Other).LastWeaponDamageSkillMult = VMDGetScaledDamage(float(HitDamage) + (GetWM2FloatDamage()), Mult) / VMDGetCorrectHitDamage(float(HitDamage));
+						Other.TakeDamage(VMDGetCorrectHitDamage(HitDamage)*2, Pawn(Owner), HitLocation, 1000.0*X, damageType);
+					}
 					else if (VMDBufferPlayer(Other) != None)
 					{
 						VMDBufferPlayer(Other).LastWeaponDamageSkillMult = VMDGetScaledDamage(float(HitDamage) + (GetWM2FloatDamage()), Mult) / VMDGetCorrectHitDamage(float(HitDamage));
@@ -9984,12 +10350,22 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 				if ((VMDBufferPawn(Other) != None) && (FiringSystemOperation == 1) && (VMDBufferPlayer(Owner) != None))
 				{
 					VMDBufferPawn(Other).bClosedSystemHit = true;
-				}	
+				}
+				else if ((VMDDamageTestDummy(Other) != None) && (FiringSystemOperation == 1) && (VMDBufferPlayer(Owner) != None))
+				{
+					VMDDamageTestDummy(Other).bClosedSystemHit = true;
+				}
+				
 				if ( Role == ROLE_Authority )
 				{
 					if (VMDBufferPawn(Other) != None)
 					{
 						VMDBufferPawn(Other).LastWeaponDamageSkillMult = VMDGetScaledDamage(float(HitDamage) + (GetWM2FloatDamage()), Mult) / VMDGetCorrectHitDamage(float(HitDamage));
+						Other.TakeDamage(VMDGetCorrectHitDamage(HitDamage), Pawn(Owner), HitLocation, 1000.0*X, damageType);
+					}
+					else if (VMDDamageTestDummy(Other) != None)
+					{
+						VMDDamageTestDummy(Other).LastWeaponDamageSkillMult = VMDGetScaledDamage(float(HitDamage) + (GetWM2FloatDamage()), Mult) / VMDGetCorrectHitDamage(float(HitDamage));
 						Other.TakeDamage(VMDGetCorrectHitDamage(HitDamage), Pawn(Owner), HitLocation, 1000.0*X, damageType);
 					}
 					else if (VMDBufferPlayer(Other) != None)
@@ -10190,7 +10566,8 @@ simulated function bool UpdateInfo(Object winObject)
 	local class<DeusExAmmo> ammoClass;
 	local Pawn P;
 	local Ammo weaponAmmo;
-	local int ammoAmount, TNumProj;
+	local int ammoAmount, TNumProj, TNumMods;
+	local string TStr;
 	
 	//MADDERS: Redundant, but I'm lazy and thus playing it safe.
 	local Ammo TAmmo;
@@ -10206,7 +10583,7 @@ simulated function bool UpdateInfo(Object winObject)
 	if (winInfo == None)
 		return False;
 
-	winInfo.SetTitle(itemName);
+	winInfo.SetTitle(VMDGetItemName());
 	winInfo.SetText(msgInfoWeaponStats);
 	winInfo.AddLine();
 
@@ -10329,9 +10706,13 @@ simulated function bool UpdateInfo(Object winObject)
 	//else
 	//{
 		if (Level.NetMode != NM_Standalone)
-			dmg = VMDGetCorrectHitDamage(Default.MPHitDamage);
+		{
+			dmg = Default.MPHitDamage;
+		}
 		else
-			dmg = VMDGetCorrectHitDamage(float(HitDamage) + (GetWM2FloatDamage()));
+		{
+			Dmg = VMDGetCorrectHitDamage(HitDamage);
+		}
 	//}
 	TNumProj = 1;
 	if (AreaOfEffect == AOE_Cone)
@@ -10347,12 +10728,15 @@ simulated function bool UpdateInfo(Object winObject)
 	{
 		CustomMult *= AmmoDamageMultiplier;
 	}
-	str = VMDFormatFloatString(dmg*2*CustomMult, 0.1, "Damage Mod");
+	//str = VMDFormatFloatString(dmg*2*CustomMult, 0.1, "Damage Mod");
+	str = VMDFormatFloatString((float(HitDamage) + GetWM2FloatDamage()) * 2, 0.1, "Damage Mod");
+	
 	mod = VMDGetWeaponSkill("DAMAGE"); //1.0 - GetWeaponSkill();
+	
 	if (mod != 1.0)
 	{
 		str = str @ BuildPercentString(mod - 1.0);
-		str = str @ "=" @ VMDFormatFloatString(VMDGetScaledDamage(dmg)*2, 0.1, "Damage Mod")@"x"@TNumProj;
+		str = str @ "=" @ VMDFormatFloatString(VMDGetScaledDamage( float(HitDamage) + GetWM2FloatDamage() )*2, 0.1, "Damage Mod")@"x"@TNumProj;
 	}
 	else
 	{
@@ -10588,12 +10972,93 @@ simulated function bool UpdateInfo(Object winObject)
 		str = msgInfoNA;
 	}
 	winInfo.AddInfoItem(msgInfoSilencer, str, bCanHaveSilencer && bHasSilencer && (Default.bHasSilencer != bHasSilencer));
-
+	
 	// Governing Skill
 	if (GoverningSkill != None)
 	{
 		winInfo.AddInfoItem(msgInfoSkill, GoverningSkill.default.SkillName);
 	}
+	
+	TNumMods = 0;
+	if (ModBaseAccuracy != 0)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModBaseAccuracy @ "[" $ int(ModBaseAccuracy / 0.1) $ "]";
+		TNumMods += int(ModBaseAccuracy / 0.1);
+	}
+	if (ModAccurateRange != 0)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModAccurateRange @ "[" $ int(ModAccurateRange / 0.1) $ "]";
+		TNumMods += int(ModAccurateRange / 0.1);
+	}
+	if (ModRecoilStrength != 0)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModRecoilStrength @ "[" $ int(ModRecoilStrength / -0.1) $ "]";
+		TNumMods += int(ModRecoilStrength / -0.1);
+	}
+	if (ModReloadTime != 0)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModReloadTime @ "[" $ int(ModReloadTime / -0.1) $ "]";
+		TNumMods += int(ModReloadTime / -0.1);
+	}
+	if (ModReloadCount != 0)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModReloadCount @ "[" $ int(ModReloadCount / 0.1) $ "]";
+		TNumMods += int(ModReloadCount / 0.1);
+	}
+	if (bHasSilencer && !Default.bHasSilencer)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModSilencer;
+		TNumMods += 1;
+	}
+	if (bHasLaser && !Default.bHasLaser)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModLaser;
+		TNumMods += 1;
+	}
+	if (bHasScope && !Default.bHasScope)
+	{
+		if (TNumMods > 0)
+		{
+			TStr = TStr$CR();
+		}
+		TStr = TStr $ MsgModScope;
+		TNumMods += 1;
+	}
+	
+	if (TNumMods == 0)
+	{
+		TStr = TStr $ MsgNoMods;
+	}
+	
+	winInfo.AddInfoItem(MsgWeaponModHeader, TStr);
 	
 	winInfo.AddLine();
 	winInfo.SetText(Description);
@@ -12045,7 +12510,10 @@ Begin:
 	{
 		if (Owner.IsA('ScriptedPawn') || ( DeusExPlayer(Owner) != None && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun")) ))
 		{
-			ReloadAmmo();
+			if (!bDualWieldSlave || DualWieldPartner == None || DualWieldPartner.ClipCount < DualWieldPartner.Reloadcount)
+			{
+				ReloadAmmo();
+			}
 		}
 	}
 	Finish();
@@ -12085,8 +12553,13 @@ Begin:
 	//MADDERS, 10/12/25: Stops dual wield freeze, by letting our slave finish its animations before WE do...
 	if ((DualWieldPartner != None) && (!bDualWieldSlave) && (VMDCanDualWield()))
 	{
-		Sleep(0.0001);
+		//MADDERS, 11/12/25: Delaying this ugly chunk of time, so ChangedWeapon doesn't kick our partner out of acting.
+		Sleep(0.1);
 	}
+	
+   	ScopeOff();
+	ZoomInCount = 0;
+	LaserOff();
 	
 	//MADDERS: Make some guns reload in pocket!
 	if (Level.NetMode != NM_Standalone || bPocketReload)
@@ -12341,6 +12814,17 @@ defaultproperties
      ModNames(6)="reload speed"
      ModNames(7)="scope"
      ModNames(8)="silencer"
+     StrCustomizedWeapon="(Customized)"
+     MsgWeaponModHeader="Weapon Mods:"
+     MsgModBaseAccuracy="Polygonal Rifling (Accuracy)"
+     MsgModAccurateRange="Nonpolar Coating (Range)"
+     MsgModRecoilStrength="Harmonic Stabilizer (Recoil)"
+     MsgModReloadTime="Lubricated Magwell (Reload)"
+     MsgModReloadCount="Extended Mag (Capacity)"
+     MsgModSilencer="Suppressor"
+     MsgModLaser="Laser Sight"
+     MsgModScope="Traditional Scope"
+     MsgNoMods="None"
      
      ExcitementRateThresholds(0)=0
      ExcitementRateThresholds(1)=25
