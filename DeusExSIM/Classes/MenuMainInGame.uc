@@ -5,7 +5,7 @@
 class MenuMainInGame extends MenuUIMenuWindow;
 
 var string TitleForced;
-var localized string TitleScreenMessage;
+var localized string TitleScreenMessage, VMDTrainingMessage;
 var localized string GallowsSaveGameLabel, CondemnedSaveGameLabel, CondemnedLoadGameLabel, CondemnedNoLoadGameLabel;
 
 // ----------------------------------------------------------------------
@@ -28,6 +28,7 @@ event InitWindow()
 
 function UpdateButtonStatus()
 {
+	local bool bSaveException;
 	local string TarDir;
 	local DeusExLevelInfo info;
 	local VMDBufferPlayer VMP;
@@ -42,7 +43,9 @@ function UpdateButtonStatus()
 	
    	// Don't disable in mp if dead.
 	
-	if (((info != None) && (info.MissionNumber < 0)) || ((player.IsInState('Dying')) || (player.IsInState('Paralyzed')) || (player.IsInState('Interpolating'))))
+	bSaveException = class'VMDStaticFunctions'.Static.VMDIsSaveExceptionMap(VMP);
+	
+	if ((info != None && info.MissionNumber < 0) || bSaveException || player.IsInState('Dying') || player.IsInState('Paralyzed') || player.IsInState('Interpolating'))
 	{
       		if (Player.Level.NetMode == NM_Standalone)
       		{
@@ -70,6 +73,18 @@ function UpdateButtonStatus()
 	{
 		WinButtons[1].SetButtonText(SprintF(GallowsSaveGameLabel, int(VMP.GallowsSaveGateTimer+0.99)));
 		WinButtons[1].SetSensitivity(False);
+	}
+	
+	if (Info != None)
+	{
+		if (Info.MapName ~= "00_TRAINING")
+		{
+			WinButtons[4].SetSensitivity(False);
+		}
+		else if (Info.MapName ~= "00_VMDTRAINING")
+		{
+			WinButtons[5].SetSensitivity(False);
+		}
 	}
 	
    	// Disable the "Save Game", "New Game", "Intro", "Training" and "Load Game" menu choices if in multiplayer
@@ -133,7 +148,10 @@ function ProcessCustomMenuButton(string key)
 	{
 		case "TITLE SCREEN":
 			ConfirmTitleScreen();
-			break;
+		break;
+		case "VMD TRAINING":
+			ConfirmVMDTraining();
+		break;
 	}
 }
 
@@ -151,6 +169,16 @@ function ConfirmTitleScreen()
 	
 	messageBoxMode = MB_AskToTrain;
 	root.MessageBox(MessageBoxTitle, TitleScreenMessage, 0, False, Self);
+}
+
+function ConfirmVMDTraining()
+{
+	local DeusExLevelInfo info;
+	
+	info = player.GetLevelInfo();
+	
+	messageBoxMode = MB_JoinGameWarning;
+	root.MessageBox(MessageBoxTitle, VMDTrainingMessage, 0, False, Self);
 }
 
 event bool BoxOptionSelected(Window button, int buttonNumber)
@@ -171,8 +199,8 @@ event bool BoxOptionSelected(Window button, int buttonNumber)
 
 				root.ExitGame();
 			}
-			break;
-
+		break;
+		
 		case MB_AskToTrain:
 			if (buttonNumber == 0)
 			{
@@ -182,17 +210,23 @@ event bool BoxOptionSelected(Window button, int buttonNumber)
 				player.StartTrainingMission();
 			else
 				root.InvokeMenuScreen(Class'MenuSelectDifficulty');*/
-			break;
-
+		break;
+		case MB_JoinGameWarning:
+			if (buttonNumber == 0)
+			{
+				GoToVMDTraining();
+			}
+		break;
+		
 		case MB_Training:
 			if (buttonNumber == 0)
 				player.StartTrainingMission();
-			break;
-
+		break;
+		
 		case MB_Intro:
 			if (buttonNumber == 0)
 				player.ShowIntro();
-			break;
+		break;
 	}
 
 	return true;
@@ -205,9 +239,22 @@ function DestroyWindow()
 	Super.DestroyWindow();
 }
 
+function GoToVMDTraining()
+{
+	local DeusExPlayer Player;
+	
+	Player = DeusExPlayer(GetPlayerPawn());
+	
+	if (Player != None)
+	{
+		Player.Level.Game.SendPlayer(Player, "00_VMDTraining");
+	}
+}
+
 defaultproperties
 {
      TitleScreenMessage="Return to Main Menu? All unsaved progress will be lost!"
+     VMDTrainingMessage="The current game you are playing will be lost if you have not already saved it.  Do you still wish to enter VMD training?"
      GallowsSaveGameLabel="Save Game (%ds)"
      CondemnedSaveGameLabel="CONDEMNED"
      CondemnedLoadGameLabel="HAS SAVE"
@@ -230,7 +277,7 @@ defaultproperties
      buttonDefaults(2)=(Y=85,Action=MA_MenuScreen,Invoke=Class'DeusEx.MenuScreenLoadGame')
      buttonDefaults(3)=(Y=121,Invoke=Class'DeusEx.MenuSettings')
      buttonDefaults(4)=(Y=157,Action=MA_Training)
-     buttonDefaults(5)=(Y=193,Action=MA_MenuScreen,Invoke=Class'DeusEx.VMDMenuTrainingSelection')
+     buttonDefaults(5)=(Y=193,Action=MA_Custom,Key="VMD TRAINING")
      buttonDefaults(6)=(Y=229,Action=MA_Intro)
      buttonDefaults(7)=(Y=265,Action=MA_MenuScreen,Invoke=Class'DeusEx.CreditsWindow')
      buttonDefaults(8)=(Y=301,Action=MA_Previous)

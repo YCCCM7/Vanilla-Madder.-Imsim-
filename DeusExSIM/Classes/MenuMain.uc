@@ -25,8 +25,11 @@ event InitWindow()
 
 function UpdateButtonStatus()
 {
+	local bool bSaveException;
 	local DeusExLevelInfo info;
+	local VMDBufferPlayer VMP;
 	
+	VMP = VMDBufferPlayer(Player);
 	info = player.GetLevelInfo();
 	
 	// Disable the "Save Game" and "Back to Game" menu choices
@@ -36,7 +39,9 @@ function UpdateButtonStatus()
 	
    	// Don't disable in mp if dead.
 	
-	if (((info != None) && (info.MissionNumber < 0)) || ((player.IsInState('Dying')) || (player.IsInState('Paralyzed')) || (player.IsInState('Interpolating'))))
+	bSaveException = class'VMDStaticFunctions'.Static.VMDIsSaveExceptionMap(VMP);
+	
+	if ((info != None && info.MissionNumber < 0) || bSaveException || player.IsInState('Dying') || player.IsInState('Paralyzed') || player.IsInState('Interpolating'))
 	{
       		if (Player.Level.NetMode == NM_Standalone)
       		{
@@ -44,6 +49,18 @@ function UpdateButtonStatus()
          		//winButtons[8].SetSensitivity(False);
       		}
    	}
+	
+	if (Info != None)
+	{
+		if (Info.MapName ~= "00_TRAINING")
+		{
+			WinButtons[4].SetSensitivity(False);
+		}
+		else if (Info.MapName ~= "00_VMDTRAINING")
+		{
+			WinButtons[5].SetSensitivity(False);
+		}
+	}
 	
    	// Disable the "Save Game", "New Game", "Intro", "Training" and "Load Game" menu choices if in multiplayer
    	if (player.Level.Netmode != NM_Standalone)
@@ -62,6 +79,10 @@ function UpdateButtonStatus()
 	if ((Player.DataLinkPlay != None) && (Player.DataLinkPlay.bStartTransmission || (Player.DataLinkPlay.bEndTransmission && Player.DataLinkPlay.DataLinkQueue[0] != None)))
 	{
 		WinButtons[1].SetSensitivity(False);
+	}
+	if ((VMP != None) && (!VMP.bDidVMDTraining))
+	{
+		WinButtons[2].SetSensitivity(False);
 	}
 	
 	// DEUS_EX_DEMO - Uncomment when building demo
@@ -107,6 +128,28 @@ function DestroyWindow()
 	Super.DestroyWindow();
 }
 
+function ProcessCustomMenuButton(string key)
+{
+	switch(key)
+	{
+		case "VMD TRAINING":
+			AddTimer(0.01, False,, 'GoToVMDTraining');
+		break;
+	}
+}
+
+function GoToVMDTraining()
+{
+	local DeusExPlayer Player;
+	
+	Player = DeusExPlayer(GetPlayerPawn());
+	
+	if (Player != None)
+	{
+		Player.Level.Game.SendPlayer(Player, "00_VMDTraining");
+	}
+}
+
 defaultproperties
 {
      ButtonNames(0)="New Game"
@@ -126,7 +169,7 @@ defaultproperties
      buttonDefaults(2)=(Y=85,Action=MA_MenuScreen,Invoke=Class'DeusEx.MenuScreenLoadGame')
      buttonDefaults(3)=(Y=121,Invoke=Class'DeusEx.MenuSettings')
      buttonDefaults(4)=(Y=157,Action=MA_Training)
-     buttonDefaults(5)=(Y=193,Action=MA_MenuScreen,Invoke=Class'DeusEx.VMDMenuTrainingSelection')
+     buttonDefaults(5)=(Y=193,Action=MA_Custom,Key="VMD TRAINING")
      buttonDefaults(6)=(Y=229,Action=MA_Intro)
      buttonDefaults(7)=(Y=265,Action=MA_MenuScreen,Invoke=Class'DeusEx.CreditsWindow')
      buttonDefaults(8)=(Y=301,Action=MA_Previous)

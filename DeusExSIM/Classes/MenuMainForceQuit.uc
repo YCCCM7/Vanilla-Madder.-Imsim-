@@ -37,6 +37,28 @@ function SetTitle(String newTitle)
 	Super.DestroyWindow();
 }*/
 
+function ProcessCustomMenuButton(string key)
+{
+	switch(key)
+	{
+		case "VMD TRAINING":
+			AddTimer(0.01, False,, 'GoToVMDTraining');
+		break;
+	}
+}
+
+function GoToVMDTraining()
+{
+	local DeusExPlayer Player;
+	
+	Player = DeusExPlayer(GetPlayerPawn());
+	
+	if (Player != None)
+	{
+		Player.Level.Game.SendPlayer(Player, "00_VMDTraining");
+	}
+}
+
 defaultproperties
 {
      ButtonNames(0)="Main Menu"
@@ -56,7 +78,7 @@ defaultproperties
      buttonDefaults(2)=(Y=85,Action=MA_MenuScreen,Invoke=Class'DeusEx.MenuScreenLoadGame')
      buttonDefaults(3)=(Y=121,Invoke=Class'DeusEx.MenuSettings')
      buttonDefaults(4)=(Y=157,Action=MA_Training)
-     buttonDefaults(5)=(Y=301,Action=MA_MenuScreen,Invoke=Class'DeusEx.VMDMenuTrainingSelection')
+     buttonDefaults(5)=(Y=193,Action=MA_Custom,Key="VMD TRAINING")
      buttonDefaults(6)=(Y=193,Action=MA_Intro)
      buttonDefaults(7)=(Y=229,Action=MA_MenuScreen,Invoke=Class'DeusEx.CreditsWindow')
      buttonDefaults(8)=(Y=265,Action=MA_Previous)
