@@ -31,14 +31,22 @@ var VendingMachineFlare ShowEffects[9];
 
 function Tick(float DT)
 {
-	local Vector AngledStart, AngledBox, AngledZBox;
+	local VMDBufferPlayer VMP;
+	/*local Vector AngledStart, AngledBox, AngledZBox;
 	
 	AngledStart = AdvancedCalcStart >> Rotation;
 	AngledBox = AdvancedCalcBox >> Rotation;
 	AngledZBox = AdvancedCalcBox;
 	AngledZBox.X = 0;
 	AngledZBox.Y = 0;
-	AngledZBox = AngledZBox >> Rotation;
+	AngledZBox = AngledZBox >> Rotation;*/
+	
+	//MADDERS, 2/28/26: Super hacky, but basically just do this so soda machines can still work with HUD off.
+	VMP = GetLastVMP();
+	if (VMP != None && (!VMP.bObjectNames || !VMP.bHUDVisible))
+	{
+		VMDGetItemName();
+	}
 	
 	Super.Tick(DT);
 	
@@ -88,7 +96,7 @@ function string VMDGetItemName()
 	local VMDBufferPlayer VMP;
 	
 	Ret = ItemName;
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	
 	LastSelectedFlavor = -1;
 	Flavor = "None";
@@ -198,7 +206,7 @@ function InitAdvancedDrinkUsage()
 	local int i;
 	
 	bAdvancedUse = true;
-	InitRandData(VMDBufferPlayer(GetPlayerPawn()));
+	InitRandData(GetLastVMP());
 	
 	LastSelectedFlavor = -1;
 	NumProducts = 5;
