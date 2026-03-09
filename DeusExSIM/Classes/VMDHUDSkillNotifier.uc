@@ -26,17 +26,18 @@ event InitWindow()
 	
 	SetSize(32, 308);
 	
-	SetBackgroundStyle(DSTY_Translucent);
 	SetBackground(None);
 	
 	for(i=0; i<ArrayCount(SkillIcons); i++)
 	{
 		SkillIcons[i] = NewChild(class'Window');
-		SkillIcons[i].SetBackgroundStyle(DSTY_Translucent);
 		SkillIcons[i].SetBackground(SkillTextures[i]);
 		SkillIcons[i].SetPos(4, 4 + (28*i));
 		SkillIcons[i].SetSize(0,24);
-		AnimatedOverlays[i] = VMDStylizedWindow(NewChild(class'VMDStylizedWindow'));
+		if (AnimatedOverlays[i] == None)
+		{
+			AnimatedOverlays[i] = VMDStylizedWindow(NewChild(class'VMDStylizedWindow'));
+		}
 		AnimatedOverlays[i].SetBackground(AnimFrames[0]);
 		AnimatedOverlays[i].SetPos(0, 28*i);
 		AnimatedOverlays[i].SetSize(0, 32);
@@ -93,7 +94,7 @@ function UpdateAnimations()
 	//MADDERS, 11/11/24: We need to move ourselves around a little better now. Ugly, I know.
 	CurRes = VMP.ConsoleCommand("GetCurrentRes");
 	
-	if (VMP.Level.Pauser != "")
+	if (VMP.Level.Pauser != "" || (DeusExRootWindow(VMP.RootWindow) != None && DeusExRootWindow(VMP.RootWindow).GetTopWindow() != None))
 	{
 		ResX = InStr(CurRes,"x");
 		ResWidth = int(Left(CurRes, ResX)) / VMP.CustomUIScale;
@@ -103,7 +104,7 @@ function UpdateAnimations()
 		
 		LastUIScale = -10;
 	}
-	else if (VMP.IsInState('Conversation'))
+	else if (VMP.IsInState('Conversation') || (InformationDevices(VMP.FrobTarget) != None && InformationDevices(VMP.FrobTarget).InfoWindow != None))
 	{
 		ResX = InStr(CurRes,"x");
 		ResWidth = int(Left(CurRes, ResX)) / VMP.CustomUIScale;
@@ -152,6 +153,22 @@ function UpdateAnimations()
 				CurrentFrame[i] = (CurrentFrame[i] + 1) % ArrayCount(AnimFrames);
 				AnimatedOverlays[i].SetBackground(AnimFrames[CurrentFrame[i]]);
 			}
+		}
+	}
+}
+
+event StyleChanged()
+{
+	local int i;
+	
+	Super.StyleChanged();
+	
+	SetBackgroundStyle(BackgroundDrawStyle);
+	for(i=0; i<ArrayCount(SkillIcons); i++)
+	{
+		if (SkillIcons[i] != None)
+		{
+			SkillIcons[i].SetBackgroundStyle(BackgroundDrawStyle);
 		}
 	}
 }
