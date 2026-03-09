@@ -327,7 +327,7 @@ event bool VirtualKeyPressed(EInputKey key, bool bRepeat)
 	// If the key wasn't handled, let's take a look to see if we can
 	// use it.
 
-	if ( bHandled == False )
+	if ( bHandled == False && !VMDObjectToSkipping())
 	{
 		switch( key ) 
 		{	
@@ -540,6 +540,21 @@ function SetForcePlay(bool bNewForcePlay)
 
 // ----------------------------------------------------------------------
 // ----------------------------------------------------------------------
+
+function bool VMDObjectToSkipping()
+{
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(GetPlayerPawn());
+	if (VMP == None) return false;
+	
+	if (int(GetPropertyText("NumChoices")) <= 0)
+	{
+		return class'VMDStaticFunctions'.Static.VMDObjectToConvoSkips(VMP);
+	}
+	
+	return false;
+}
 
 defaultproperties
 {
