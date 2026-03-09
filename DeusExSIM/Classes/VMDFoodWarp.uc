@@ -347,6 +347,9 @@ function Frob(Actor Frobber, Inventory FrobWith)
 			TInv = Spawn(CurSummonCode,,, Location, Rotation);
 			if (TInv != None)
 			{
+				//MADDERS, 2/17/26: Always pick us up to reduce item refusal hassle.
+				TInv.SetPropertyText("bItemRefusalOverride", "True");
+				
 				if ((CurPropertyName != "") && (CurPropertyValue != ""))
 				{
 					TInv.SetPropertyText(CurPropertyName, CurPropertyValue);	
