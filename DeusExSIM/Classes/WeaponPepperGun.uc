@@ -63,6 +63,8 @@ function bool VMDCanDualWield()
 
 defaultproperties
 {
+     MsgModReloadTime="Improved Ergonomics (Reload)"
+     
      DrawAnimFrames=18
      DrawAnimRate=19.000000
      HolsterAnimFrames=6
@@ -116,6 +118,7 @@ defaultproperties
      ShootTiltTimer(0)=0.000000
      ShootTiltTimer(1)=0.500000
      
+     bCanHaveModReloadTime=True
      LowAmmoWaterMark=50
      GoverningSkill=Class'DeusEx.SkillWeaponLowTech'
      NoiseLevel=0.200000
