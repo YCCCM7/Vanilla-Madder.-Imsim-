@@ -278,7 +278,10 @@ state Activated
 			//MADDERS, 1/8/21: Update charge stacks at all times.
 			ChargeStacks[NumCopies-1] = Charge;
 			if (Charge <= 0)
+			{
 				UsedUp();
+				VMDUsedUpHook();
+			}
 		}
 	}
 
@@ -437,6 +440,7 @@ function VMDSignalCopiesRemoved()
 
 function VMDSignalDropUpdate(DeusExPickup Dropped, DeusExPickup Parent)
 {
+	local int OldIndex, NewIndex;
 	local ChargedPickup D, P;
 	
 	Super.VMDSignalDropUpdate(Dropped, Parent);
@@ -446,10 +450,27 @@ function VMDSignalDropUpdate(DeusExPickup Dropped, DeusExPickup Parent)
 	
 	if ((D != None) && (P != None))
 	{
-		D.Charge = P.ChargeStacks[P.NumCopies]; //-1
+		if (P.IsActive())
+		{
+			OldIndex = P.NumCopies-1;
+			NewIndex = P.NumCopies;
+		}
+		else
+		{
+			OldIndex = P.NumCopies;
+			NewIndex = P.NumCopies-1;
+		}
+		
+		D.Charge = P.ChargeStacks[OldIndex];
 		D.ChargeStacks[0] = D.Charge;
-		P.ChargeStacks[P.NumCopies] = 0; //-1
-		P.Charge = P.ChargeStacks[P.NumCopies-1];
+		P.ChargeStacks[OldIndex] = 0;
+		P.Charge = P.ChargeStacks[NewIndex];
+		
+		if (P.IsActive())
+		{
+			P.ChargeStacks[NewIndex] = 0;
+			P.ChargeStacks[OldIndex] = P.Charge;
+		}
 	}
 }
 
@@ -498,6 +519,11 @@ function TravelPostAccept()
 function VMDUpdatePropertiesHook()
 {
 	Super.VMDUpdatePropertiesHook();
+}
+
+//MADDERS, 11/10/25: For use with new talents, probably.
+function VMDUsedUpHook()
+{
 }
 
 function int VMDConfigureMaxCopies()
