@@ -31,7 +31,7 @@ function PostPostBeginPlay()
 	local int i;
 	local ScriptedPawn P;
 	local NanoKey key;
-
+	
 	Super.PostPostBeginPlay();
 
 	for(i=0; i<ArrayCount(NanoKeyData); i++)
