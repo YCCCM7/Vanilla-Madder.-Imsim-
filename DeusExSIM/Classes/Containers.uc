@@ -201,7 +201,7 @@ function VMDLootSwapContents()
 		TCon = Content3;
 	}
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	if ((NumCon == 1) && (VMP != None) && (VMP.bCraftingSystemEnabled) && (!VMDContentsImmuneToSwap(string(TCon))))
 	{
 		TDiff = VMP.CombatDifficulty;
