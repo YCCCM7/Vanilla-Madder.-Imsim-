@@ -128,7 +128,7 @@ function CreateBalanceBars()
 		BalanceBarIndicators[i].SetSize(66, 11);
 		BalanceBarIndicators[i].SetTextMargins(0, 0);
 		BalanceBarIndicators[i].SetTextAlignments(HALIGN_Center, VALIGN_Center);
-		BalanceBarIndicators[i].SetFont(Font'FontMenuSmall_DS');
+		BalanceBarIndicators[i].SetFont(Font'DXRFontMenuSmall_DS');
 		BalanceBarIndicators[i].SetTextColorRGB(255, 255, 255);
 	}
 	BalanceBars[4].bUseInverseColor = true;
@@ -497,9 +497,10 @@ function StartCampaignWith(int WithIndex)
 				ForceSkill(class'SkillLockpicking', 2, 4, 4);
 				SAM.UnlockSkillAugment('MeleeBatonHeadshots');
 				SAM.UnlockSkillAugment('MeleeDoorCrackingWood');
+				SAM.UnlockSkillAugment('MeleeAssassin');
 				SAM.UnlockSkillAugment('LockpickScent');
 				SAM.UnlockSkillAugment('LockpickStealthBar');
-				SAM.UnlockSkillAugment('LockpickPickpocket');
+				SAM.UnlockSkillAugment('LockpickPoisonIdentity');
 				SAM.UnlockSkillAugment('TagTeamDoorCrackingMetal');
 			break;
 			case "INVADER":
@@ -687,9 +688,10 @@ function StartCampaignWith(int WithIndex)
 				ForceSkill(class'SkillLockpicking', 2, 4, 4);
 				SAM.UnlockSkillAugment('MeleeBatonHeadshots');
 				SAM.UnlockSkillAugment('MeleeDoorCrackingWood');
+				SAM.UnlockSkillAugment('MeleeAssassin');
 				SAM.UnlockSkillAugment('LockpickScent');
 				SAM.UnlockSkillAugment('LockpickStealthBar');
-				SAM.UnlockSkillAugment('LockpickPickpocket');
+				SAM.UnlockSkillAugment('LockpickPoisonIdentity');
 				SAM.UnlockSkillAugment('TagTeamDoorCrackingMetal');
 			break;
 			case "INVADER":
@@ -975,11 +977,11 @@ defaultproperties
      PresetsNoCrafting(2)=(SpecOne=2,SpecTwo=3,FreePoints=325,MinMax=65,Combat=100,Stealth=0,Difficulty=65)
      
      PresetNames(3)="Burglar"
-     PresetDescs(3)="Doors absolutely hate you. Handy with a crowbar, and half as handy with a lockpick, you keep a low presence, with the potential to kill off the occassional straggler. You aren't built for robust combat, but that won't matter long term.|n|nSkills: Weapons: Low Tech(1), Infiltration(2)|nTalents: Silent Takedown, Soft Spot, Brute Force, Coverup, Keen Instincts, Pickpocket"
-     Presets(3)=(SpecOne=4,SpecTwo=5,FreePoints=1725,MinMax=75,Combat=40,Stealth=60,Difficulty=70)
+     PresetDescs(3)="Doors absolutely hate you. Handy with a crowbar, and just as handy with a lockpick, you keep a low presence, with the potential to scout the enemy, tactically picking them off one by one. You aren't built for direct combat, but that won't matter long term.|n|nSkills: Weapons: Low Tech(2), Infiltration(2)|nTalents: Silent Takedown, Soft Spot, True Assailant, Brute Force, Coverup, Keen Instincts, Null Aura"
+     Presets(3)=(SpecOne=4,SpecTwo=5,FreePoints=75,MinMax=75,Combat=40,Stealth=60,Difficulty=70)
      PresetNamesNoCrafting(3)="Burglar"
-     PresetDescsNoCrafting(3)="Doors absolutely hate you. Handy with a crowbar, and half as handy with a lockpick, you keep a low presence, with the potential to kill off the occassional straggler. You aren't built for robust combat, but that won't matter long term.|n|nSkills: Weapons: Low Tech(1), Infiltration(2)|nTalents: Silent Takedown, Soft Spot, Brute Force, Coverup, Keen Instincts, Pickpocket"
-     PresetsNoCrafting(3)=(SpecOne=4,SpecTwo=5,FreePoints=1725,MinMax=75,Combat=40,Stealth=60,Difficulty=70)
+     PresetDescsNoCrafting(3)="Doors absolutely hate you. Handy with a crowbar, and just as handy with a lockpick, you keep a low presence, with the potential to scout the enemy, tactically picking them off one by one. You aren't built for direct combat, but that won't matter long term.|n|nSkills: Weapons: Low Tech(2), Infiltration(2)|nTalents: Silent Takedown, Soft Spot, True Assailant, Brute Force, Coverup, Keen Instincts, Null Aura"
+     PresetsNoCrafting(3)=(SpecOne=4,SpecTwo=5,FreePoints=75,MinMax=75,Combat=40,Stealth=60,Difficulty=70)
      
      PresetNames(4)="Invader"
      PresetDescs(4)="Infiltration, hardware, and software... What more need be said? You can also pickpocket, and your ability to bypass obstacles often goes unnoticed.|n|nSkills: Infiltration(2), Hardware(1), Software(1)|nTalents: Keen Instincts, Sleight of Hand, Silent Mode, Invader's Kit"
@@ -1018,10 +1020,10 @@ defaultproperties
      
      PresetNames(9)="Rogue"
      PresetDescs(9)="You move fast first, but shoot second. Rolling about the battlefield, and tuning your guns to peak condition, you're swift, and you're effective. On the side, you can use melee weapons and pick locks at a basic level.|n|nSkills: Fitness(2), Weapons: Pistol(1), Weapons: Low Tech(1), Infiltration(1)|nTalents: Aquadynamic, Fall Roll, Tactical Roll, Gunslinger, Pistol Modularity"
-     Presets(9)=(SpecOne=0,SpecTwo=8,FreePoints=275,MinMax=25,Combat=75,Stealth=25,Difficulty=20)
+     Presets(9)=(SpecOne=0,SpecTwo=8,FreePoints=525,MinMax=25,Combat=75,Stealth=25,Difficulty=20)
      PresetNamesNoCrafting(9)="Rogue"
      PresetDescsNoCrafting(9)="You move fast first, but shoot second. Rolling about the battlefield, and tuning your guns to peak condition, you're swift, and you're effective. On the side, you can use melee weapons and pick locks at a basic level.|n|nSkills: Fitness(2), Weapons: Pistol(1), Weapons: Low Tech(1), Infiltration(1)|nTalents: Aquadynamic, Fall Roll, Tactical Roll, Gunslinger, Pistol Modularity"
-     PresetsNoCrafting(9)=(SpecOne=0,SpecTwo=8,FreePoints=275,MinMax=25,Combat=75,Stealth=25,Difficulty=20)
+     PresetsNoCrafting(9)=(SpecOne=0,SpecTwo=8,FreePoints=525,MinMax=25,Combat=75,Stealth=25,Difficulty=20)
      
      PresetNames(10)="Soldier"
      PresetDescs(10)="You know a bit of everything relevant to the art of distributing death. Pistols, rifles especially, a hefty load of demolitions, and a hint of medicine to mend the wounds you gather.|n|nSkills: Weapons: Rifle(1), Weapons: Demolition(2), Weapons: Pistol(1), Medicine(1)|nTalents: Rifle Modularity, Followup Shot, Fumble No More, Grenade Pouch, Carrion"
@@ -1032,10 +1034,10 @@ defaultproperties
      
      PresetNames(11)="Hitman"
      PresetDescs(11)="Your use of a rifle is respectable, but focuses on finesse instead of raw ease. You're quite used to wearing a vest to work, and you're alright around a blade as well. Where you go, death follows.|n|nSkills: Tactical Gear(2), Weapons: Rifle(1), Weapons: Low Tech(1)|nTalents: Rifle Modularity, Followup Shot, Off Switch, Gentle Touch, Insulation"
-     Presets(11)=(SpecOne=1,SpecTwo=9,FreePoints=1375,MinMax=35,Combat=95,Stealth=5,Difficulty=80)
+     Presets(11)=(SpecOne=1,SpecTwo=9,FreePoints=1625,MinMax=35,Combat=95,Stealth=5,Difficulty=80)
      PresetNamesNoCrafting(11)="Hitman"
      PresetDescsNoCrafting(11)="Your use of a rifle is respectable, but focuses on finesse instead of raw ease. You're quite used to wearing a vest to work, and you're alright around a blade as well. Where you go, death follows.|n|nSkills: Tactical Gear(2), Weapons: Rifle(1), Weapons: Low Tech(1)|nTalents: Rifle Modularity, Followup Shot, Off Switch, Gentle Touch, Insulation"
-     PresetsNoCrafting(11)=(SpecOne=1,SpecTwo=9,FreePoints=1375,MinMax=35,Combat=95,Stealth=5,Difficulty=80)
+     PresetsNoCrafting(11)=(SpecOne=1,SpecTwo=9,FreePoints=1625,MinMax=35,Combat=95,Stealth=5,Difficulty=80)
      
      PresetNames(12)="Pacifist"
      PresetDescs(12)="You're not here to fight. You trust in your ingenuity too much to focus on bypassing things. However, you're still the most agile there's ever been, you can patch up the ocassional hit you take, and you can hack a computer in a pinch.|n|nSkills: Fitness(3), Medicine(1), Software(1)|nTalents: Aquadynamic, Deep, Steady, Tactical Roll, Fall Roll, Trained Professional"
@@ -1046,10 +1048,10 @@ defaultproperties
      
      PresetNames(13)="Surgeon"
      PresetDescs(13)="You're not here to fight, per se. You'd prefer not to take lives if you can help it. You are, however, quite good at mending wounds and cooking up your own supplies... Including a nasty little something called 'compound 23'... But that's for when shit hits the fan.|n|nSkills: Weapons: Hardware(1), Medicine(2), Low Tech(1)|nTalents: Data Analyst, Medigel Treatment, Pharmacist, PHD In Chemistry, Compound 23, Silent Takedown"
-     Presets(13)=(SpecOne=6,SpecTwo=10,FreePoints=1150,MinMax=35,Combat=50,Stealth=50,Difficulty=50)
+     Presets(13)=(SpecOne=6,SpecTwo=10,FreePoints=1400,MinMax=35,Combat=50,Stealth=50,Difficulty=50)
      PresetNamesNoCrafting(13)="Surgeon"
      PresetDescsNoCrafting(13)="You're not here to fight, per se. You'd prefer not to take lives if you can help it, being handy with a baton in particular, but know how to retrieve darts from a victim, too. In particular, you know how to get maximum mileage from medkits and medbots.|n|nSkills: Weapons: Low Tech(1), Medicine(2), Hardware(1), Software(1)|nTalents: Trained Professional, Walking Closet, Silent Takedown, Dislodge"
-     PresetsNoCrafting(13)=(SpecOne=4,SpecTwo=10,FreePoints=525,MinMax=35,Combat=50,Stealth=50,Difficulty=50)
+     PresetsNoCrafting(13)=(SpecOne=4,SpecTwo=10,FreePoints=775,MinMax=35,Combat=50,Stealth=50,Difficulty=50)
      
      PresetNames(14)="Shadow"
      PresetDescs(14)="They won't smell you, they won't notice you picking a lock, and they might not even notice you palming a weapon. You're dead silent, often hiding in plain sight. Should your plans fail, though, you'll likely have a vest on underneath.|n|nSkills: Tactical Gear(1), Infiltration(2), Weapons: Pistol(1)|nTalents: Off Switch, Low Profile, Keen Instincts, Sleight of Hand, Coverup"
