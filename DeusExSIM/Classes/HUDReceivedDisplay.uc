@@ -135,6 +135,7 @@ function AddItem(Inventory InvItem, Int Count)
 	
 	//MADDERS, 8/15/23: Getting cool shit while the game is paused seems to fuck this up. Oops.
 	if ((Player != None) && (Player.Level != None) && (Player.Level.Pauser != "")) return;
+	if (VMDBufferPlayer(Player) != None && (!VMDBufferPlayer(Player).bReceivedItemsVisible || !VMDBufferPlayer(Player).bHUDVisible)) return;
 	
 	if ((ChargedPickup(InvItem) == None) && (WinTile.GetBottomChild(true) != None))
 	{
@@ -224,7 +225,7 @@ event StyleChanged()
 
 defaultproperties
 {
-     fontReceived=Font'DeusExUI.FontMenuHeaders_DS'
+     fontReceived=Font'DXRFontMenuHeaders_DS'
      displayLength=2.500000
      TopMargin=5
      TextReceivedLabel="Received:"
