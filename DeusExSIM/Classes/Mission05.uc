@@ -86,6 +86,8 @@ function FirstFrame()
 			VMP = VMDBufferPlayer(Player);
 			if (VMP != None)
 			{
+				VMP.ZymeSmellLevel = 0;
+				VMP.SmokeSmellLevel = 0;
 				VMP.BloodSmellLevel = 0;
 				VMP.HungerTimer = 0;
 				
@@ -309,6 +311,26 @@ function Timer()
 			flags.SetBool('MS_DL_Played', True,, 6);
 		}
 	}
+	else if (localURL == "05_NYC_UNATCOISLAND")
+	{
+		if (Flags.GetBool('MiguelHack_Played'))
+		{
+			if (!Flags.GetBool('VMD_SavedMiguel'))
+			{
+				Flags.SetBool('VMD_SavedMiguel', True,, 16);
+				Flags.SetBool('VMD_MiguelSavedSelf', False,, 16);
+				Player.SkillPointsAdd(250);
+			}
+		}
+		else if ((Flags.GetBool('MiguelLeaving')) && (!Flags.GetBool('Miguel_Dead')))
+		{
+			if (!Flags.GetBool('VMD_MiguelSavedSelf'))
+			{
+				Flags.SetBool('VMD_MiguelSavedSelf', True,, 16);
+				Player.SkillPointsAdd(100);
+			}
+		}
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -376,6 +398,8 @@ function VMDDumpItems(out Inventory ContinueItem, DeusExPlayer Player, Inventory
 			if (ChargedPickup(Item) != None)
 			{
 				Player.RemoveChargedDisplay(ChargedPickup(Item));
+				ChargedPickup(Item).AmbientSound = None;
+				ChargedPickup(Item).bIsActive = False;
 			}
 			
 			nextItem = item.Inventory;
