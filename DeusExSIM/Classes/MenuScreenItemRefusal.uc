@@ -52,9 +52,11 @@ var localized string strItemsNihilum[4];
 var string VarItemsNihilum[4];
 
 var MenuUISliderButtonWindowMini MiniSliders[128], LastMiniSlider;
+var int MultipleCopiesException[128];
+var int MultipleCopiesAllowed[10];
 
 //MADDERS, 6/16/25: Upgrading this system a bit.
-var localized string StrRefusalLevels[5];
+var localized string StrRefusalLevels[6];
 
 struct VMDButtonPos {
 	var int X;
@@ -136,9 +138,9 @@ function CreateItemListWindow()
 	lstItems.SetColumnAlignment(3, HALIGN_Right);
 	lstItems.SetColumnAlignment(4, HALIGN_Right);
 
-	lstItems.SetColumnFont(0, Font'FontMenuHeaders');
-	lstItems.SetColumnFont(1, Font'FontMenuHeaders');
-	lstItems.SetColumnFont(2, Font'FontMenuHeaders');
+	lstItems.SetColumnFont(0, Font'DXRFontMenuHeaders');
+	lstItems.SetColumnFont(1, Font'DXRFontMenuHeaders');
+	lstItems.SetColumnFont(2, Font'DXRFontMenuHeaders');
 	//lstItems.SetSortColumn(0, False);
 	//lstItems.EnableAutoSort(True);
 
@@ -156,16 +158,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsRifle[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -180,16 +186,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsPistol[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -204,16 +214,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsHeavy[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
+		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -228,16 +242,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsDemo[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -252,16 +270,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsLowTech[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -276,16 +298,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsEnviro[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -300,16 +326,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsTools[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[6] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -324,16 +354,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsConsumables[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -348,16 +382,20 @@ function populateItemList()
 	{
 		GetVal = int(Player.GetPropertyText(VarItemsNihilum[i]));
 		TGP2[j] = int(bGP2);
-		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3))
+		if ((TGP2[j] == 0) && (GetVal == 2 || GetVal == 3 || GetVal == 4))
 		{
 			TGP2[j] = 1;
 		}
+		if (TGP2[j] > 0 && (MultipleCopiesAllowed[AllSection] == 0 || MultipleCopiesException[j] > 0))
+		{
+			TGP2[j] = 0;
+		}
 		rowIndex = lstItems.AddRow(BuildItemString(i, allSection, j));
 		MiniSliders[j] = MenuUISliderButtonWindowMini(LstItems.NewChild(class'MenuUISliderButtonWindowMini')); //ClipWindow.
-		MiniSliders[j].SetTicks(3 + (TGP2[j] * 2), 0, 2 + (TGP2[j] * 2));
-		if ((GetVal == 4) && (TGP2[j] == 0))
+		MiniSliders[j].SetTicks(3 + (TGP2[j] * 3), 0, 2 + (TGP2[j] * 3));
+		if ((GetVal == 5) && (TGP2[j] == 0))
 		{
-			GetVal -= 2;
+			GetVal -= 3;
 		}
 		MiniSliders[j].WinSlider.SetValue(GetVal);
 		MiniSliders[j].WinSlider.SetThumbStep(GetVal);
@@ -941,18 +979,19 @@ function MiniSliderChanged()
 		}
 		
 		GetVal = int(Player.GetPropertyText(LastMiniSlider.ConfigSetting));
-		if ((TGP2[AllSection] == 0) && (GetVal == 2))
+		if ((TGP2[UseRow] == 0) && (GetVal == 2))
 		{
-			Player.SetPropertyText(LastMiniSlider.ConfigSetting, "4");
+			Player.SetPropertyText(LastMiniSlider.ConfigSetting, "5");
 		}
+		GetVal = int(Player.GetPropertyText(LastMiniSlider.ConfigSetting));
 		SetRowVariable(LastMiniSlider.ArrayIndex, GetVal);
 		
 		LstItems.SelectToRow(LstItems.IndexToRowId(LastMiniSlider.ArrayIndex));
 		LstItems.SetFocusRow(LstItems.IndexToRowId(LastMiniSlider.ArrayIndex));
 		
-		if ((TGP2[AllSection] == 0) && (GetVal == 2))
+		if ((TGP2[UseRow] == 0) && (GetVal == 2))
 		{
-			Player.SetPropertyText(LastMiniSlider.ConfigSetting, "4");
+			Player.SetPropertyText(LastMiniSlider.ConfigSetting, "5");
 		}
 	}
 }
@@ -987,15 +1026,20 @@ defaultproperties
      
      strItemType(0)="???"
      strItemType(1)="Rifles"
+     MultipleCopiesAllowed(1)=1
      strItemType(2)="Pistols"
+     MultipleCopiesAllowed(2)=1
      strItemType(3)="Heavy"
+     MultipleCopiesAllowed(3)=1
      strItemType(4)="Demolitions"
      strItemType(5)="Low-Tech"
+     MultipleCopiesAllowed(5)=1
      strItemType(6)="Environmental"
      strItemType(7)="Tools"
      strItemType(8)="Consumable"
      strItemType(9)="Nihilum"
-
+     MultipleCopiesAllowed(9)=1
+     
      strItemsRifle(0)="Assault Guns"
      strItemsRifle(1)="Assault Shotguns"
      strItemsRifle(2)="Sawed-off Shotguns"
@@ -1004,7 +1048,7 @@ defaultproperties
      varItemsRifle(1)="bRefuseWeaponAssaultShotgun"
      varItemsRifle(2)="bRefuseWeaponSawedOffShotgun"
      varItemsRifle(3)="bRefuseWeaponRifle"
-
+     
      strItemsPistol(0)="Pistols"
      strItemsPistol(1)="Stealth Pistols"
      strItemsPistol(2)="Mini-Crossbows"
@@ -1040,6 +1084,7 @@ defaultproperties
      strItemsLowTech(5)="Riot Prods"
      strItemsLowTech(6)="Pepper Guns"
      strItemsLowTech(7)="Throwing Knives"
+     MultipleCopiesException(23)=1
      varItemsLowTech(0)="bRefuseWeaponBaton"
      varItemsLowTech(1)="bRefuseWeaponCombatKnife"
      varItemsLowTech(2)="bRefuseWeaponCrowbar"
@@ -1121,5 +1166,6 @@ defaultproperties
      StrRefusalLevels(1)="No Belt"
      StrRefusalLevels(2)="2 Copies"
      StrRefusalLevels(3)="1 Copy"
-     StrRefusalLevels(4)="Refuse"
+     StrRefusalLevels(4)="1 No Belt"
+     StrRefusalLevels(5)="Refuse"
 }
