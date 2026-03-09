@@ -261,7 +261,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(class'VMDStaticFunctions'.Static.StripBaseActorSeed(TPawn))
@@ -306,7 +306,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -363,7 +363,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -515,7 +515,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[5] += 1;
 							}
-							else if (Terrorist(TPawn) != None)
+							else if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[6])
@@ -564,7 +564,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[7])
@@ -763,7 +763,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -861,7 +861,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[3] += 1;
 							}
-							else if (Terrorist(TPawn) != None)
+							else if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[4])
@@ -897,7 +897,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[5] += 1;
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[6])
@@ -936,7 +936,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (MJ12Troop(TPawn) != None)
+							if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -977,7 +977,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -1030,7 +1030,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -1061,7 +1061,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[1])
@@ -1109,7 +1109,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -1140,7 +1140,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[1])
@@ -1391,7 +1391,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -1410,7 +1410,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[1])
@@ -1526,7 +1526,7 @@ function CommitSkinUpdates()
 									break;
 								}
 							}
-							else if (Terrorist(TPawn) != None)
+							else if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[2])
@@ -1562,7 +1562,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (Terrorist(TPawn) != None)
+							if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -1581,7 +1581,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -1663,7 +1663,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -1735,7 +1735,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -1785,7 +1785,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -1877,7 +1877,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2014,7 +2014,7 @@ function CommitSkinUpdates()
 									break;
 								}
 							}
-							else if (UNATCOTroop(TPawn) != None)
+							else if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2074,7 +2074,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2156,7 +2156,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2204,7 +2204,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2295,7 +2295,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (UNATCOTroop(TPawn) != None)
+							if ((UNATCOTroop(TPawn) != None) && (TPawn.Class == class'UNATCOTroop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2404,7 +2404,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TPawn.BindName)
@@ -2535,7 +2535,7 @@ function CommitSkinUpdates()
 									break;
 								}
 							}
-							else if (Terrorist(TPawn) != None)
+							else if ((Terrorist(TPawn) != None) && (TPawn.Class == class'Terrorist'))
 							{
 								FilTex[0] = None;
 								switch(TPawn.BindName)
@@ -2592,7 +2592,7 @@ function CommitSkinUpdates()
 									break;
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								FilTex[1] = None;
@@ -2702,7 +2702,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (MJ12Troop(TPawn) != None)
+							if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TPawn.BindName)
@@ -3779,7 +3779,7 @@ function CommitSkinUpdates()
 									break;
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TPawn.BindName)
@@ -3924,7 +3924,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TPawn.BindName)
@@ -4249,7 +4249,7 @@ function CommitSkinUpdates()
 									break;
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -4311,7 +4311,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[2] += 1;
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[3])
@@ -4675,7 +4675,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[9] += 1;
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[10])
@@ -4733,7 +4733,7 @@ function CommitSkinUpdates()
 					{
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (MJ12Troop(TPawn) != None)
+							if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[0])
@@ -4917,7 +4917,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[2])
@@ -5057,7 +5057,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[2] += 1;
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[3])
@@ -5134,7 +5134,7 @@ function CommitSkinUpdates()
 								}
 								TCounters[0] += 1;
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[1])
@@ -5214,7 +5214,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[1])
@@ -5422,7 +5422,7 @@ function CommitSkinUpdates()
 						}
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (MJ12Troop(TPawn) != None)
+							if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[2])
@@ -5582,7 +5582,7 @@ function CommitSkinUpdates()
 									SyncSkins(TPawn);
 								}
 							}
-							else if (MJ12Troop(TPawn) != None)
+							else if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[5])
@@ -5656,7 +5656,7 @@ function CommitSkinUpdates()
 						}
 						for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 						{
-							if (MJ12Troop(TPawn) != None)
+							if ((MJ12Troop(TPawn) != None) && (TPawn.Class == class'MJ12Troop'))
 							{
 								FilTex[0] = None;
 								switch(TCounters[2])
