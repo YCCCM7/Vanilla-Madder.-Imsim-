@@ -84,12 +84,12 @@ function CreateControls()
 	winName = VMDMenuUISkillTextWindow(NewChild(Class'VMDMenuUISkillTextWindow'));
 	winName.SetPos(52, 2);
 	winName.SetSize(108, 40);
-	winName.SetFont(Font'FontMenuHeaders');
+	winName.SetFont(Font'DXRFontMenuHeaders');
 	
 	winDesc = VMDMenuUISkillTextWindow(NewChild(Class'VMDMenuUISkillTextWindow'));
 	winDesc.SetPos(160, 2);
 	winDesc.SetSize(108, 40);
-	winDesc.SetFont(Font'FontMenuHeaders');
+	winDesc.SetFont(Font'DXRFontMenuHeaders');
 }
 
 function SetItem(class<Inventory> NewItem)
@@ -263,7 +263,7 @@ defaultproperties
      HighlightTex(1)=Texture'VMDHousingListTile1Highlight'
      HighlightTex(2)=Texture'VMDHousingListTile2Highlight'
      
-     fontButtonText=Font'DeusExUI.FontMenuTitle'
+     fontButtonText=Font'DXRFontMenuTitle'
      buttonHeight=40
      minimumButtonWidth=256
 }
