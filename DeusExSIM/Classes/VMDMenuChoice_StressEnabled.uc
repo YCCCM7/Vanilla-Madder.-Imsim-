@@ -9,7 +9,7 @@ class VMDMenuChoice_StressEnabled extends MenuUIChoiceEnum;
 
 function LoadSetting()
 {
-	SetValue(int(!VMDBufferPlayer(Player).bStressEnabled));
+	//SetValue(int(!VMDBufferPlayer(Player).bStressEnabled));
 }
 
 // ----------------------------------------------------------------------
@@ -18,7 +18,7 @@ function LoadSetting()
 
 function SaveSetting()
 {
-	VMDBufferPlayer(Player).bStressEnabled = !bool(GetValue());
+	//VMDBufferPlayer(Player).bStressEnabled = bool(GetValue());
 }
 
 // ----------------------------------------------------------------------
