@@ -81,12 +81,12 @@ function CreateControls()
 	winName = VMDMenuUISkillTextWindow(NewChild(Class'VMDMenuUISkillTextWindow'));
 	winName.SetPos(31, 0);
 	winName.SetSize(108, 20);
-	winName.SetFont(Font'FontMenuHeaders');
+	winName.SetFont(Font'DXRFontMenuHeaders');
 	
 	winDesc = VMDMenuUISkillTextWindow(NewChild(Class'VMDMenuUISkillTextWindow'));
 	winDesc.SetPos(160, 0);
 	winDesc.SetSize(108, 20);
-	winDesc.SetFont(Font'FontMenuHeaders');
+	winDesc.SetFont(Font'DXRFontMenuHeaders');
 }
 
 function SetFileData(string NewFileName, string NewExtension, int NewIcon)
@@ -170,7 +170,7 @@ defaultproperties
      HighlightTex(1)=Texture'VMDFileFinderListTile1Highlight'
      HighlightTex(2)=Texture'VMDFileFinderListTile2Highlight'
      
-     fontButtonText=Font'DeusExUI.FontMenuTitle'
+     fontButtonText=Font'DXRFontMenuTitle'
      buttonHeight=20
      minimumButtonWidth=256
 }
