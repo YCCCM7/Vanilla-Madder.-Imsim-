@@ -166,7 +166,7 @@ function HSLToRGB(
 
 defaultproperties
 {
-     logoFont=Font'DeusExUI.FontSpinningDX'
+     logoFont=Font'DXRFontSpinningDX'
      dxLogoTimer=0.100000
      dxLogoMaxFrames=48
      colorTimer=0.100000
