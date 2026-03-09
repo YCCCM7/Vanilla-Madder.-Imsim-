@@ -134,7 +134,7 @@ function DisplayText(string text, Actor speakingActor)
 	newText = TextWindow(lowerConWindow.NewChild(Class'TextWindow'));
 	newText.SetTextAlignments( HALIGN_Left, VALIGN_Center);
 	newText.SetTextMargins(10, 5);
-	newText.SetFont(Font'FontMenuSmall_DS');
+	newText.SetFont(Font'DXRFontMenuSmall_DS');
 	newText.SetText(text);
 
 	// Use a different color for the player's text
@@ -232,6 +232,6 @@ event StyleChanged()
 
 defaultproperties
 {
-     FontName=Font'DeusExUI.FontMenuHeaders_DS'
+     FontName=Font'DXRFontMenuHeaders_DS'
      txtVertMargin=10
 }
