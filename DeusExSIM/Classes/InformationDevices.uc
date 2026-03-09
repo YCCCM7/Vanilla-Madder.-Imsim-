@@ -45,7 +45,7 @@ function DestroyWindow()
 	// restore the crosshairs and the other hud elements
 	if (aReader != None)
 	{
-		DeusExRootWindow(aReader.rootWindow).hud.cross.SetCrosshair(aReader.bCrosshairVisible);
+		DeusExRootWindow(aReader.rootWindow).hud.cross.SetCrosshair(aReader.bCrosshairVisible && (VMDBufferPlayer(aReader) == None || VMDBufferPlayer(aReader).bHUDVisible));
 		DeusExRootWindow(aReader.rootWindow).hud.frobDisplay.Show();
 	}
 	
@@ -124,14 +124,12 @@ function Frob(Actor Frobber, Inventory frobWith)
 
 function CreateInfoWindow()
 {
-	local DeusExTextParser parser;
-	local DeusExRootWindow rootWindow;
-	local DeusExNote note;
-	local DataVaultImage image;
-	local bool bImageAdded;
-	
+	local bool bImageAdded, bWon;
 	local name UseTextTag;
-	local bool bWon;
+	local DataVaultImage image;
+	local DeusExNote note;
+	local DeusExRootWindow rootWindow;
+	local DeusExTextParser parser;
 	
 	rootWindow = DeusExRootWindow(aReader.rootWindow);
 	
@@ -147,7 +145,7 @@ function CreateInfoWindow()
 	{
 		// Create the text parser
 		parser = new(None) Class'DeusExTextParser';
-								    
+		
 		// Attempt to find the text object
 		if (aReader != None)
 		{
@@ -164,6 +162,12 @@ function CreateInfoWindow()
 				
 				infoWindow = rootWindow.hud.ShowInfoWindow();
 				infoWindow.ClearTextWindows();
+				
+				if (Multiskins[2] == Texture'SurrealDatacubeTex1')
+				{
+					InfoWindow.backgroundDrawStyle = DSTY_Masked;
+					InfoWindow.borderDrawStyle = DSTY_Masked;
+				}
 				
 				vaultString = "";
 				bFirstParagraph = True;
@@ -196,7 +200,7 @@ function CreateInfoWindow()
 		}
 		CriticalDelete(parser);
 	}
-
+	
 	// do we have any image data to give the player?
 	if ((imageClass != None) && (aReader != None))
 	{
@@ -214,7 +218,7 @@ function CreateInfoWindow()
 			image.GiveTo(aReader);
 			image.SetBase(aReader);
 			bImageAdded = aReader.AddImage(image); // Transcended - Moved down as AddImage now destroys duplicates
-
+			
 			// Log the fact that the user just got an image.
 			if (bImageAdded)
 			{
