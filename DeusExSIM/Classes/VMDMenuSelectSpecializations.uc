@@ -90,7 +90,7 @@ function CreateInfoWindows()
 		DescBoxes[i] = PersonaInfoWindow(winClient.NewChild(Class'PersonaInfoWindow'));
 		//if (i == 0) DescBoxes[i].SetWindowAlignments(HALIGN_Right, VALIGN_Top);
 		DescBoxes[i].SetPos(DescBoxPos[i].X, DescBoxPos[i].Y);
-		DescBoxes[i].SetSize(256, 64);
+		DescBoxes[i].SetSize(256, 80);
 		DescBoxes[i].SetText("---");
 	}
 }
@@ -627,7 +627,7 @@ defaultproperties
      SpecializationDescs(0)="The use and management of the pistol, stealth pistol, mini-crossbow, and PS20 weapons."
      SpecializationDescs(1)="The use and management of the assault gun, sniper rifle, sawed off shotgun, and assault shotgun weapons."
      SpecializationDescs(2)="The use and mobility factor of the gep gun, flamethrower, law, and plasma rifle weapons."
-     SpecializationDescs(3)="The use and resistance to LAM's, EMP grenades, gas grenades, and scrambler grenades."
+     SpecializationDescs(3)="The use and resistance to LAMs, EMP grenades, gas grenades, and scrambler grenades."
      SpecializationDescs(4)="The power and utility of batons, crowbars, knives, pepper spray, shurikens, and other low tech weapons."
      SpecializationDescs(5)="The ease with which an agent bypasses locks and subvert other problems."
      SpecializationDescs(6)="The ease with which an agent performs mechanical crafting (such as making ammo or drones) and bypasses electronic hardware. This should not be confused with hacking computers."
