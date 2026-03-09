@@ -302,7 +302,7 @@ simulated function SpawnEffects(Actor Other, float Damage)
 		}
 	}
 	
-	//MADDERS, 2/20/25: We don't draw decals on glass, only the other side. Durr.
+	//MADDERS, 2/20/25: This doesn't draw decals on glass, only the other side. Durr.
 	/*if ((bPenetrating) && (!bHandToHand) && (bInstantHit) && (ImpactedMaterial == 'Glass') && (Other == Level))
 	{
             	hole = spawn(class'CrackMark', Other,, Location+Vector(Rotation), Rotation);
