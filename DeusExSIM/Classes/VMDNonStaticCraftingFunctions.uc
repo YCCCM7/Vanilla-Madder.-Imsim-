@@ -662,13 +662,13 @@ defaultproperties
       MechanicalBreakdownsQuanNeeded(7)=1
       
       MechanicalItems(10)=class'AmmoBattery'
-      MechanicalItemsPrice(10)=200
-      MechanicalItemsQuanMade(10)=8
+      MechanicalItemsPrice(10)=100
+      MechanicalItemsQuanMade(10)=4
       MechanicalItemsSkillReq(10)=1
       MechanicalItemsComplexity(10)=1
       MechanicalBreakdowns(8)=class'AmmoBattery'
-      MechanicalBreakdownsPrice(8)=200
-      MechanicalBreakdownsQuanNeeded(8)=8
+      MechanicalBreakdownsPrice(8)=100
+      MechanicalBreakdownsQuanNeeded(8)=4
       
       MechanicalItems(11)=class'AmmoDart'
       MechanicalItemsPrice(11)=150
@@ -901,12 +901,12 @@ defaultproperties
       MedicalBreakdownsQuanNeeded(3)=1
       
       MedicalItems(4)=class'BioelectricCell'
-      MedicalItemsPrice(4)=300
+      MedicalItemsPrice(4)=150
       MedicalItemsQuanMade(4)=1
       MedicalItemsSkillReq(4)=2
       MedicalItemsComplexity(4)=1
       MedicalBreakdowns(4)=class'BioelectricCell'
-      MedicalBreakdownsPrice(4)=200
+      MedicalBreakdownsPrice(4)=100
       MedicalBreakdownsQuanNeeded(4)=1
       
       MedicalItems(5)=class'Medkit'
@@ -943,13 +943,13 @@ defaultproperties
       MedicalBreakdownsQuanNeeded(7)=4
       
       MedicalItems(8)=class'AmmoPepper'
-      MedicalItemsPrice(8)=300
-      MedicalItemsQuanMade(8)=50
+      MedicalItemsPrice(8)=600
+      MedicalItemsQuanMade(8)=100
       MedicalItemsSkillReq(8)=1
       MedicalItemsComplexity(8)=1
       MedicalBreakdowns(8)=class'AmmoPepper'
-      MedicalBreakdownsPrice(8)=200
-      MedicalBreakdownsQuanNeeded(8)=50
+      MedicalBreakdownsPrice(8)=400
+      MedicalBreakdownsQuanNeeded(8)=100
       
       MedicalItems(9)=class'WeaponGasGrenade'
       MedicalItemsPrice(9)=200
