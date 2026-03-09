@@ -8,6 +8,7 @@ defaultproperties
      DrawType=DT_Mesh
      Mesh=LODMesh'VMDWaterLevelActor'
      CollisionRadius=5.100000
+     CollisionHeight=0.000000
      DrawScale=1.000000
      bHidden=True
      bUnlit=True
@@ -19,5 +20,4 @@ defaultproperties
      bCollideActors=False
      bBlockActors=False
      bBlockPlayers=False
-     CollisionHeight=0.000000
 }
