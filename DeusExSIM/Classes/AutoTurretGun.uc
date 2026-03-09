@@ -78,13 +78,6 @@ function HackAction(Actor Hacker, bool bHacked)
 					turret.bTrackPawnsOnly = true;
 					turret.bTrackPlayersOnly = false;
 				}
-				/*else
-				{
-					turret.bDisabled = false;
-					turret.bActive = false;
-					turret.bTrackPawnsOnly = false;
-					turret.bTrackPlayersOnly = true;
-				}*/
 			}
 			else
 			{
@@ -210,7 +203,7 @@ function string VMDGetItemName()
 	
 	Ret = ItemName;
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	if ((AutoTurret(Owner) != None) && (VMP != None) && (VMP.HasSkillAugment('TagTeamMiniTurret')))
 	{
 		Ret = Ret@"("$AutoTurret(Owner).AmmoAmount$")";
