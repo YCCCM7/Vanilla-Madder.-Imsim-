@@ -21,7 +21,7 @@ function Tick(float DT)
 	
 	ScaleGlow = TimeLeft;
 	TimeLeft -= DT;
-	if (TimeLeft < 0)
+	if (TimeLeft < 0 || ReconTarget == None || ReconTarget.bDeleteMe || ReconTarget.bCloakOn)
 	{
 		ScaleGlow = 0.0;
 		Destroy();
