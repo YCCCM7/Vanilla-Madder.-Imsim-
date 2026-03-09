@@ -63,7 +63,7 @@ event StyleChanged()
 defaultproperties
 {
      colText=(R=255,G=255,B=255)
-     fontText=Font'DeusExUI.FontMenuTitle'
+     fontText=Font'DXRFontMenuTitle'
      fontBaseLine=1
      fontAcceleratorLineHeight=1
 }

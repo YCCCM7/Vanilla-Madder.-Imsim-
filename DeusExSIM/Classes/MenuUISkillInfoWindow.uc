@@ -51,7 +51,7 @@ function CreateControls()
 	winSkillName.SetPos(39, 2);
 	winSkillName.SetSize(300, 12);
 	winSkillName.SetTextMargins(0, 0);
-	winSkillName.SetFont(Font'FontMenuHeaders');
+	winSkillName.SetFont(Font'DXRFontMenuHeaders');
 	winSkillName.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 				
 	winScroll = MenuUIScrollAreaWindow(NewChild(Class'MenuUIScrollAreaWindow'));
@@ -60,7 +60,7 @@ function CreateControls()
 
 	winSkillDescription = LargeTextWindow(winScroll.clipWindow.NewChild(Class'LargeTextWindow'));
 	winSkillDescription.SetTextMargins(0, 0);
-	winSkillDescription.SetFont(Font'FontMenuSmall');
+	winSkillDescription.SetFont(Font'DXRFontMenuSmall');
 	winSkillDescription.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 }
 

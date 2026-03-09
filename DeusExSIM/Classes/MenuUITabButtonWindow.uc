@@ -99,7 +99,7 @@ event StyleChanged()
 
 defaultproperties
 {
-     fontText=Font'DeusExUI.FontMenuTitle'
+     fontText=Font'DXRFontMenuTitle'
      fontBaseLine=1
      fontAcceleratorLineHeight=1
 }

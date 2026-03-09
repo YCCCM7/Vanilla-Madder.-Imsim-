@@ -258,7 +258,7 @@ function TextWindow CreateActionText(int posX, int posY, String label)
 	winText.SetTextMargins(0, 0);
 	winText.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winText.SetText(label);
-	winText.SetFont(Font'FontMenuTitle');
+	winText.SetFont(Font'DXRFontMenuTitle');
 
 	return winText;
 }
@@ -293,7 +293,7 @@ function TextWindow CreateSmallText(int posX, int posY, String label)
 	winText.SetTextMargins(0, 0);
 	winText.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winText.SetText(label);
-	winText.SetFont(Font'FontMenuHeaders');
+	winText.SetFont(Font'DXRFontMenuHeaders');
 
 	return winText;
 }
@@ -311,7 +311,7 @@ function TextWindow CreateListText(int posX, int posY, String label)
 	winText.SetTextMargins(0, 0);
 	winText.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winText.SetText(label);
-	winText.SetFont(Font'FontMenuSmall');
+	winText.SetFont(Font'DXRFontMenuSmall');
 
 	return winText;
 }

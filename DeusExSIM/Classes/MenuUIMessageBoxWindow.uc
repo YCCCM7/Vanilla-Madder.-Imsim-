@@ -78,7 +78,7 @@ function CreateTextWindow()
 {
 	winText = CreateMenuHeader(21, 13, "", winClient);
 	winText.SetTextAlignments(HALIGN_Center, VALIGN_Center);
-	winText.SetFont(Font'FontMenuHeaders_DS');
+	winText.SetFont(Font'DXRFontMenuHeaders_DS');
 	winText.SetWindowAlignments(HALIGN_Full, VALIGN_Full, textBorderX, textBorderY);
 }
 

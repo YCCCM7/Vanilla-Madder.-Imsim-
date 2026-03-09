@@ -56,5 +56,5 @@ defaultproperties
 {
      xMargin=10
      colText=(R=255,G=255,B=255)
-     fontText=Font'DeusExUI.FontMenuSmall'
+     fontText=Font'DXRFontMenuSmall'
 }

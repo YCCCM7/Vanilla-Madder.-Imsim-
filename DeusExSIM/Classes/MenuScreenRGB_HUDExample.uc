@@ -110,15 +110,15 @@ function CreateControls()
 	winTextNormal.SetPos(38, 40);
 	winTextNormal.SetText(TextNormalLabel);
 
-	winTextGoal           = CreateTextWindow( 38,  52, GoalCompletedLabel, Font'FontMenuSmall');
-	winTextListNormal     = CreateTextWindow( 32,  75, ListLabel, Font'FontMenuSmall');
-	winTextListHighlight  = CreateTextWindow( 32,  88, ListHighlightLabel, Font'FontMenuSmall');
-	winTextListFocus      = CreateTextWindow( 32, 100, ListFocusLabel, Font'FontMenuSmall');
-	winTextEditSelected   = CreateTextWindow( 32, 113, EditSelectedLabel, Font'FontMenuSmall');
-	winTextButtonDisabled = CreateTextWindow( 29, 134, ButtonDisabledLabel, Font'FontMenuHeaders');
-	winTextButtonNormal   = CreateTextWindow(104, 134, ButtonNormalLabel, Font'FontMenuHeaders');
-	winTextButtonFocus    = CreateTextWindow(169, 134, ButtonFocusLabel, Font'FontMenuHeaders');
-	winTextButtonPressed  = CreateTextWindow(235, 134, ButtonPressedLabel, Font'FontMenuHeaders');
+	winTextGoal           = CreateTextWindow( 38,  52, GoalCompletedLabel, Font'DXRFontMenuSmall');
+	winTextListNormal     = CreateTextWindow( 32,  75, ListLabel, Font'DXRFontMenuSmall');
+	winTextListHighlight  = CreateTextWindow( 32,  88, ListHighlightLabel, Font'DXRFontMenuSmall');
+	winTextListFocus      = CreateTextWindow( 32, 100, ListFocusLabel, Font'DXRFontMenuSmall');
+	winTextEditSelected   = CreateTextWindow( 32, 113, EditSelectedLabel, Font'DXRFontMenuSmall');
+	winTextButtonDisabled = CreateTextWindow( 29, 134, ButtonDisabledLabel, Font'DXRFontMenuHeaders');
+	winTextButtonNormal   = CreateTextWindow(104, 134, ButtonNormalLabel, Font'DXRFontMenuHeaders');
+	winTextButtonFocus    = CreateTextWindow(169, 134, ButtonFocusLabel, Font'DXRFontMenuHeaders');
+	winTextButtonPressed  = CreateTextWindow(235, 134, ButtonPressedLabel, Font'DXRFontMenuHeaders');
 }
 
 // ----------------------------------------------------------------------

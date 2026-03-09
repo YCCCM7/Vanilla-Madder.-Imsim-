@@ -9,5 +9,5 @@ class MenuUIHeaderWindow extends MenuUILabelWindow;
 
 defaultproperties
 {
-     fontLabel=Font'DeusExUI.FontMenuHeaders'
+     fontLabel=Font'DXRFontMenuHeaders'
 }

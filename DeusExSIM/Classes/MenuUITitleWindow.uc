@@ -197,7 +197,7 @@ defaultproperties
      titleRightMargin=45
      maxTextWidth=400
      textureAppIcon=Texture'DeusExUI.UserInterface.MenuIcon_DeusEx'
-     fontTitle=Font'DeusExUI.FontMenuTitle'
+     fontTitle=Font'DXRFontMenuTitle'
      colTitle=(R=255,G=255,B=255)
      colTitleText=(R=255,G=255,B=255)
      colBubble=(R=255,G=255,B=255)

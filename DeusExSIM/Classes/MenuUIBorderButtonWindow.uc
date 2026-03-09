@@ -255,7 +255,7 @@ defaultproperties
      colText(3)=(R=50,G=50,B=50)
      fontBaseLine=1
      fontAcceleratorLineHeight=1
-     fontButtonText=Font'DeusExUI.FontMenuSmall'
+     fontButtonText=Font'DXRFontMenuSmall'
      verticalTextMargin=1
      maxTextWidth=200
      bUseTextOffset=True

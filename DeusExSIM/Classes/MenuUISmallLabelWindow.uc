@@ -9,5 +9,5 @@ class MenuUISmallLabelWindow extends MenuUILabelWindow;
 
 defaultproperties
 {
-     fontLabel=Font'DeusExUI.FontMenuSmall'
+     fontLabel=Font'DXRFontMenuSmall'
 }
