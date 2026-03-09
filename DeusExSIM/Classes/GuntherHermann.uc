@@ -70,6 +70,7 @@ function Carcass SpawnCarcass()
 		return Super.SpawnCarcass();
 	}
 	
+	DumpItemInventory();
 	Explode();
 	
 	return None;
@@ -222,8 +223,7 @@ defaultproperties
      DefaultAugs(2)=class'AugMechEMP'
      DefaultAugs(3)=class'AugMechEnviro'
      DefaultAugs(4)=class'AugMechTarget'
-     DefaultAugs(5)=class'AugMechVision'
-     DefaultAugs(6)=class'AugMechMuscle'
+     DefaultAugs(5)=class'AugMechMuscle'
      
      //MADDERS additions.
      bDrawShieldEffect=True
@@ -240,7 +240,6 @@ defaultproperties
      InitialInventory(2)=(Inventory=Class'DeusEx.WeaponCombatKnife')
      InitialInventory(3)=(Inventory=Class'DeusEx.WeaponFlamethrower')
      InitialInventory(4)=(Inventory=Class'DeusEx.AmmoNapalm',Count=2)
-     BurnPeriod=0.000000
      walkAnimMult=0.750000
      GroundSpeed=210.000000
      BaseEyeHeight=44.000000
