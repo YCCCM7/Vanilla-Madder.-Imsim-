@@ -57,11 +57,11 @@ var bool bAttemptedRotation;
 event DrawWindow(GC gc)
 {	
 	local float TBarf, strWidth, strHeight;
-	local String str;
+	local String str, SecondaryStr;
 	local DeusExWeapon weapon;
 	local Inventory anItem;
 	
-	if (bDeleteMe || GetClientObject() == None)
+	if (bDeleteMe || GC == None || Actor(GetClientObject()) == None || Actor(GetClientObject()).bDeleteMe)
 		return;
 	
 	if ((!bDragging) || ((bDragging) && (bValidSlot)))
@@ -93,7 +93,7 @@ event DrawWindow(GC gc)
 		
 		if ( anItem.bInObjectBelt )
 		{
-			gc.SetFont(Font'FontMenuSmall_DS');
+			gc.SetFont(Font'DXRFontMenuSmall_DS');
 			gc.SetAlignments(HALIGN_Right, VALIGN_Center);
 			gc.SetTextColor(colHeaderText);		
 			gc.GetTextExtent(0, strWidth, strHeight, anItem.beltPos);
@@ -138,7 +138,12 @@ event DrawWindow(GC gc)
 			{
 				if ((Weapon.AmmoType != None) && (Weapon.AmmoName != class'AmmoNone'))
 				{
-					str = string(Min(Weapon.ReloadCount - Weapon.ClipCount, Weapon.AmmoType.AmmoAmount)) $"/"$ Weapon.ReloadCount + int(Weapon.VMDHasOpenSystemMagBoost()) $ CR() $ weapon.AmmoType.beltDescription;
+					Str = string(Min(Weapon.ReloadCount - Weapon.ClipCount, Weapon.AmmoType.AmmoAmount)) $"/"$ Weapon.ReloadCount + int(Weapon.VMDHasOpenSystemMagBoost());
+					if (Weapon.VMDWeaponIsCustomized())
+					{
+						Str = Str $ "[*]";
+					}
+					Str = Str $ CR() $ weapon.AmmoType.beltDescription;
 				}
 				else
 				{
@@ -146,9 +151,21 @@ event DrawWindow(GC gc)
 				}
 			}
 			
+			if ((Weapon != None) && (Weapon.DualWieldPartner != None))
+			{
+				if (Weapon.DualWieldPartner.InvPosX > Weapon.InvPosX)
+				{
+					Str = Str $ CR() $ "->";
+				}
+				else
+				{
+					Str = Str $ CR() $ "<-";
+				}
+			}
+			
 			if (str != "")
 			{
-				gc.SetFont(Font'FontMenuSmall_DS');
+				gc.SetFont(Font'DXRFontMenuSmall_DS');
 				gc.SetAlignments(HALIGN_Center, VALIGN_Center);
 				gc.SetTextColor(colHeaderText);		
 				gc.GetTextExtent(0, strWidth, strHeight, str);
@@ -163,35 +180,28 @@ event DrawWindow(GC gc)
 			{
 				TBarf = float(ChargedPickup(AnItem).Charge) / float(ChargedPickup(AnItem).Default.Charge);
 				TBarf = (TBarf * 100.0) + 0.5;
-				Str = Max(1, TBarf)$"%";
+				SecondaryStr = Max(1, TBarf)$"%";
+				
+				gc.SetFont(Font'DXRFontMenuSmall_DS');
+				gc.SetAlignments(HALIGN_Center, VALIGN_Center);
+				gc.SetTextColor(colHeaderText);
+				gc.GetTextExtent(0, StrWidth, strHeight, SecondaryStr);
+				gc.DrawText(0, (height * 0.5) - (strHeight * 0.5), width, strHeight, SecondaryStr);
 			}
 			
 			if ((DeusExPickup(AnItem).bCanHaveMultipleCopies) && (DeusExPickup(AnItem).VMDConfigureMaxCopies() > 1))
 			{
-				if (Str != "") Str = Str$CR();
-				
-				str = Str$DeusExPickup(AnItem).NumCopies $ "/" $ DeusExPickup(AnItem).VMDConfigureMaxCopies();
+				str = DeusExPickup(AnItem).NumCopies $ "/" $ DeusExPickup(AnItem).VMDConfigureMaxCopies();
 			}
 			
 			if (str != "")
 			{
-				gc.SetFont(Font'FontMenuSmall_DS');
+				gc.SetFont(Font'DXRFontMenuSmall_DS');
 				gc.SetAlignments(HALIGN_Center, VALIGN_Center);
-				gc.SetTextColor(colHeaderText);		
+				gc.SetTextColor(colHeaderText);
 				gc.GetTextExtent(0, strWidth, strHeight, str);
 				gc.DrawText(0, height - strHeight, width, strHeight, str);
 			}
-			
-			/*if (DeusExPickup(anItem).NumCopies > 1)
-			{
-				str = Sprintf(CountLabel, DeusExPickup(anItem).NumCopies);
-				
-				gc.SetFont(Font'FontMenuSmall_DS');
-				gc.SetAlignments(HALIGN_Center, VALIGN_Center);
-				gc.SetTextColor(colHeaderText);		
-				gc.GetTextExtent(0, strWidth, strHeight, str);
-				gc.DrawText(0, height - strHeight, width, strHeight, str);
-			}*/
 		}
 	}
 	
@@ -429,16 +439,21 @@ function RotateContents()
 		SetIconSize(DXP.VMDConfigureLargeIconWidth(), DXP.VMDConfigureLargeIconHeight());
 		bFlipped = true;
 	}
+	
 	//MADDERS: Ugly, but it'll do.
 	if ((bFlipped) && (WinInv != None) && (VMDBufferPlayer(WinInv.Player) != None))
 	{
 		SetSize(
 		(WinInv.invButtonWidth  * VMDBufferPlayer(WinInv.Player).VMDConfigureInvSlotsX(Inventory(ClientObject))) + 1, 
-		(WinInv.invButtonHeight * VMDBufferPlayer(WinInv.Player).VMDConfigureInvSlotsY(Inventory(ClientObject))) + 1);
+		(WinInv.invButtonHeight * VMDBufferPlayer(WinInv.Player).VMDConfigureInvSlotsY(Inventory(ClientObject))) + 1
+		);
 		
+		WinInv.VM_lastMouseSlotX = -1;
+		WinInv.VM_lastMouseSlotY = -1;
 		GetCursorPos(HackX, HackY);
 		MouseMoved(HackX, HackY);
 		
+		//MADDERS, 11/27/25: Crap fix. Force swap failure due to frame perfect exploits.
 		WinInv.GetCursorPos(HackX, HackY);
 		WinInv.UpdateDragMouse(HackX, HackY);
 		ResetFill();
@@ -554,7 +569,9 @@ function FinishButtonDrag()
 	bDragging  = False;
 	
 	if (winInv != None)
+	{
 		winInv.FinishButtonDrag();
+	}
 }
 
 // ----------------------------------------------------------------------
