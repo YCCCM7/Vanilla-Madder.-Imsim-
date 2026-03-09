@@ -438,7 +438,7 @@ function DoPop()
 
 function SelectKeyFolder()
 {
-	local bool bFullWin;
+	local bool bFullWin, bRevision;
 	local int i, bWon[12], TarIndex;
 	local string GetName;
 	
@@ -522,6 +522,7 @@ function SelectKeyFolder()
 				bWon[4] = int(InstallAllFilesFrom(CurDirectory$SelectedTile.FileName$"\\Textures\\", "..\\VMDMods\\Textures\\", "*.utx"));
 			break;
 			case "Revision":
+				bRevision = true;
 				class'VMDNative.VMDFileFinder'.Static.CreateFolderAt("..\\VMDRevision");
 				class'VMDNative.VMDFileFinder'.Static.CreateFolderAt("..\\VMDMods");
 				
@@ -576,6 +577,10 @@ function SelectKeyFolder()
 				
 				class'VMDNative.VMDFileFinder'.Static.CreateFolderAt("..\\VMDMods\\Textures");
 				bWon[4] = int(InstallAllFilesFrom(CurDirectory$SelectedTile.FileName$"\\Textures\\", "..\\VMDMods\\Textures\\", "*.utx"));
+				
+				//MADDERS, 11/16/25: Also install some input handler stuff here.
+				bWon[5] = int(class'VMDNative.VMDFileFinder'.Static.CopyFileFrom(CurDirectory$SelectedTile.FileName$"\\System\\WinDrvLite.dll", "..\\System\\WinDrvLite.dll"));
+				bWon[6] = int(class'VMDNative.VMDFileFinder'.Static.CopyFileFrom(CurDirectory$SelectedTile.FileName$"\\System\\WinDrvLite.int", "..\\System\\WinDrvLite.int"));
 			break;
 			case "ZodiacMaps":
 				class'VMDNative.VMDFileFinder'.Static.CreateFolderAt("..\\VMDMods");
@@ -596,6 +601,12 @@ function SelectKeyFolder()
 		if (bFullWin)
 		{
 			Root.MessageBox(PopUpHeader, ModInstalledPopUpText[TarIndex], 1, False, Self);
+			
+			if (bRevision)
+			{
+				//MADDERS, 11/16/25: Set WinDrvLite like so, after mod installation.
+				Root.AddTimer(0.01, False,, 'VMDSetWinDrvLiteMap');
+			}
 		}
 		else
 		{
@@ -619,6 +630,7 @@ event bool BoxOptionSelected(Window msgBoxWindow, int buttonNumber)
 			Root.PopWindow();
 		break;
 	}
+	
 	return true;
 }
 
