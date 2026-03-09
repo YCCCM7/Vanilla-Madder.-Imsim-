@@ -33,7 +33,7 @@ event InitWindow()
 
 function SetIndicator( bool bShow, optional bool NewbHeadshot, optional bool NewbArmorhit )
 {
-	if ((VMP != None) && (VMP.bHitIndicatorHasVisual))
+	if ((VMP != None) && (VMP.bHitIndicatorHasVisual) && (VMP.bHUDVisible))
 	{
 		if (bShow)
         	{
