@@ -254,6 +254,8 @@ function bool VMDCanBeMEGHEnemy(Actor Other)
 {
 	if (Other == None || PlayerPawn(Other) != None) return false;
 	
+	if ((Robot(Other) != None) && (Robot(Other).IsInState('Disabled'))) return false;
+	
 	switch(Other.Class.Name)
 	{
 		case 'JaimeReyes':
@@ -1010,66 +1012,73 @@ function DropAmmo(DeusExAmmo DXA, Vector DropVect)
 	}
 }
 
-function bool VMDMeghCanDropWeapon()
+function int VMDMeghCanDropWeapon()
 {
-	local Vector StartTrace, EndTrace, HitLoc, HitNorm, Extent;
+	local int i;
+	local Vector StartTrace, EndTrace, HitLoc, HitNorm, Extent, TargetOffsets[3];
 	local Actor HitAct;
 	local DeusExWeapon TWep;
 	
 	TWep = FirstWeapon();
 	if (TWep == None)
 	{
-		return false;
+		return -2;
 	}
+	
+	TargetOffsets[0] = Vect(0, 0, -15);
+	TargetOffsets[1] = Vect(0, 0, 15);
+	TargetOffsets[2] = Vect(0, 0, -0.1);
 	
 	StartTrace = Location;
-	EndTrace = StartTrace + Vect(0, 0, -15);
-	Extent = Vect(0.5, 0.5, 0) * TWep.Default.CollisionRadius;
-	Extent.Z = TWep.Default.CollisionHeight;
 	
-	HitAct = Trace(HitLoc, HitNorm, EndTrace, StartTrace, true, Extent);
-	if (HitAct == Level || Mover(HitAct) != None)
+	for(i=0; i<ArrayCount(TargetOffsets); i++)
 	{
-		return false;
-	}
-	
-	if (TWep.AmmoType != None)
-	{
-		EndTrace = StartTrace + Vect(0, 0, -15);
-		Extent = Vect(0.5, 0.5, 0) * TWep.AmmoType.Default.CollisionRadius;
-		Extent.Z = TWep.AmmoType.Default.CollisionHeight;
+		EndTrace = StartTrace + TargetOffsets[i];
+		Extent = Vect(0.5, 0.5, 0) * TWep.Default.CollisionRadius;
+		Extent.Z = TWep.Default.CollisionHeight;
 		
 		HitAct = Trace(HitLoc, HitNorm, EndTrace, StartTrace, true, Extent);
 		if (HitAct == Level || Mover(HitAct) != None)
 		{
-			return false;
+			continue;
 		}
+		
+		if (TWep.AmmoType != None)
+		{
+			EndTrace = StartTrace + TargetOffsets[i];
+			Extent = Vect(0.5, 0.5, 0) * TWep.AmmoType.Default.CollisionRadius;
+			Extent.Z = TWep.AmmoType.Default.CollisionHeight;
+			
+			HitAct = Trace(HitLoc, HitNorm, EndTrace, StartTrace, true, Extent);
+			if (HitAct == Level || Mover(HitAct) != None)
+			{
+				continue;
+			}
+		}
+		
+		return i;
 	}
 	
-	return true;
+	return -2;
 }
 
-function bool VMDMeghDropWeapon(optional bool bHigh)
+function bool VMDMeghDropWeapon(int DropSlot)
 {
 	local bool bWon;
-	local Vector DropVect, DropVect2;
+	local Vector DropVect, DropVect2, TargetOffsets[3];
 	
 	local DeusExWeapon DXW;
 	local DeusExAmmo DXA;
 	
+	TargetOffsets[0] = Vect(0, 0, -15);
+	TargetOffsets[1] = Vect(0, 0, 15);
+	TargetOffsets[2] = Vect(0, 0, -0.1);
+	
 	DXW = FirstWeapon();
 	if (DXW != None)
 	{
-		if (bHigh)
-		{
-			DropVect = Location;
-			DropVect2 = Location+vect(0,0,5);
-		}
-		else
-		{
-			DropVect = Location-vect(0,0,15);
-			DropVect2 = Location-vect(0,0,10);
-		}
+		DropVect = Location + TargetOffsets[DropSlot];
+		DropVect2 = DropVect+vect(0,0,5);
 		
 		DXA = DeusExAmmo(DXW.AmmoType);
 		if ((DXA != None) && (!DXA.bDeleteMe) && (DXA.AmmoAmount > 0))
@@ -1245,7 +1254,7 @@ function ReturnToItem()
 	
 	if (!FastTrace(Location-vect(0,0,12), Location)) return;
 	
-	VMDMeghDropWeapon();
+	VMDMeghDropWeapon(Abs(VMDMeghCanDropWeapon()));
 	VMDMeghDropSyringe();
 	
 	VMDCleanFakeDroneActors();
@@ -2137,15 +2146,19 @@ function bool AICanShoot(pawn target, bool bLeadTarget, bool bCheckReadiness, op
     	{
         	bSafe = FastTrace(target.Location, projStart);
         	if (!bSafe)
+		{
             		bSafe = AISafeToShoot(hitActor, target.Location, projStart);
+		}
         	if ((!bSafe) && (target.bIsPlayer))  // players only... hack
         	{
             		projEnd += vect(0,0,1)*target.BaseEyeHeight;
             		//bSafe = FastTrace(target.Location + vect(0,0,1)*target.BaseEyeHeight, projStart);
             		bSafe = AISafeToShoot(hitActor, target.Location + vect(0,0,1)*target.BaseEyeHeight, projStart);
         	}
-        	if (!bSafe)
+        	if (!bSafe)	
+		{
             		return false;
+		}
     	}
 	/*if (!bIsThrown)
 	{
@@ -2160,14 +2173,17 @@ function bool AICanShoot(pawn target, bool bLeadTarget, bool bCheckReadiness, op
 	}*/
 
 	if (dxWeapon.bInstantHit)
+	{
 		return (AISafeToShoot(hitActor, projEnd, projStart, , true));
+	}
 	else
 	{
+		//MADDERS, 1/28/26: Do some fudging on proj size for peppergun to become more reliable.
 		if (dxWeapon.ProjectileClass != None)
 		{
-			extent.X = dxWeapon.ProjectileClass.default.CollisionRadius;
-			extent.Y = dxWeapon.ProjectileClass.default.CollisionRadius;
-			extent.Z = dxWeapon.ProjectileClass.default.CollisionHeight;
+			extent.X = dxWeapon.ProjectileClass.default.CollisionRadius * 0.4;
+			extent.Y = dxWeapon.ProjectileClass.default.CollisionRadius * 0.4;
+			extent.Z = dxWeapon.ProjectileClass.default.CollisionHeight * 0.4;
 		}
 		if ((bIsThrown) && (throwAccuracy > 0))
 		{
@@ -2232,7 +2248,7 @@ function bool AddReconTarget(ScriptedPawn NewEnemy)
 
 function GiveReconPulse()
 {
-	local bool bPaved;
+	local bool bPaved, FlagReconable;
 	local int i, j, HighestValid;
 	local float GSpeed;
 	local Pawn TPawn;
@@ -2286,7 +2302,13 @@ function GiveReconPulse()
 	for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 	{
 		SP = ScriptedPawn(TPawn);
-		if ((SP != None) && (SP.GetPawnAllianceType(RenderPlayer) == ALLIANCE_Hostile) && (FastTrace(SP.Location, Location)) && (AICanSee(orderActor, , false, false, false, true) > 0))
+		FlagReconable = (SP.GetPawnAllianceType(RenderPlayer) == ALLIANCE_Hostile);
+		if ((!FlagReconable) && (class'VMDStaticFunctions'.Static.VMDGetMapName(Self) == "00_VMDTRAINING"))
+		{
+			FlagReconable = true;
+		}
+		
+		if ((SP != None) && (FlagReconable) && (FastTrace(SP.Location, Location)) && (AICanSee(orderActor, , false, false, false, true) > 0))
 		{
 			if (AddReconTarget(SP))
 			{
@@ -4650,6 +4672,13 @@ function bool SpawnBehindPlayer()
 		PathingFailures2 = 0;
 	}
 	
+	if (Ret)
+	{
+		bDoorGhosting = false;
+		DoorGhostLoc = vect(0,0,0);
+		SetCollision(True, True, False);
+	}
+	
 	return Ret;
 }
 
@@ -5239,6 +5268,9 @@ event FellOutOfWorld()
 	if (!SpawnBehindPlayer())
 	{
 		SetLocation(FirstLocation);
+		bDoorGhosting = false;
+		DoorGhostLoc = vect(0,0,0);
+		SetCollision(True, True, False);
 	}
 }
 
@@ -5338,14 +5370,8 @@ function Carcass SpawnCarcass()
 		PlayMEGHDeathSound();
 	}
 	
-	if (VMDMeghCanDropWeapon())
-	{
-		VMDMeghDropWeapon();
-	}
-	else
-	{
-		VMDMeghDropWeapon(True);
-	}
+	VMDMeghDropWeapon(Abs(VMDMeghCanDropWeapon()));
+	
 	return Super.SpawnCarcass();
 }
 
@@ -5567,5 +5593,6 @@ defaultproperties
      FamiliarName="M.E.G.H."
      UnfamiliarName="M.E.G.H."
      MaxStepHeight=20.000000 // Transcended - Added
-     BaseEyeHeight=4.2500000
+     //BaseEyeHeight=4.2500000
+     BaseEyeHeight=6.375000
 }
