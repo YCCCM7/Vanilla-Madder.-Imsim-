@@ -14,9 +14,7 @@ var PersonaItemButton             selectedItem;			// Currently Selected Inventor
 var PersonaInventoryCreditsWindow winCredits;
 var PersonaItemDetailWindow       winNanoKeyRing;
 
-//MADDERS, 3/31/22: Ass-railing-fest ahoy. This janky UI is fucking ruining me.
 var PersonaItemDetailWindow WinAmmo;
-//var VMDClutteredPersonaItemDetailWindow       winAmmo;
 
 var Bool bUpdatingAmmoDisplay;
 var float TimeSinceLastUpdate;
@@ -762,7 +760,9 @@ event bool VirtualKeyPressed(EInputKey key, bool bRepeat)
 				UseSelectedItem();
 			break;
 			
-			case IK_W:
+			//MADDERS, 12/3/25: Axed controller support because D conflicts with Alt+D, and Alt is not always read reliably.
+			//When both trigger at once, the game crashes. Fun.
+			/*case IK_W:
 				SizeY = VMP.VMDConfigureInvSlotsY(TItem);
 				for(i=1; i<=SizeY; i++)
 				{
@@ -801,7 +801,7 @@ event bool VirtualKeyPressed(EInputKey key, bool bRepeat)
 						break;
 					}
 				}
-			break;
+			break;*/
 			
 			default:
 				bKeyHandled = False;
@@ -1167,7 +1167,7 @@ function DropSelectedItem()
 				invBelt.UpdateBeltText(anItem);
 				
 				//MADDERS: Update this in real time.
-				if ((anItem != None) && (NumCopies >= 0))
+				if ((anItem != None) && (NumCopies > 0) && (DeusExPickup(AnItem) != None) && (DeusExPickup(AnItem).bCanHaveMultipleCopies))
 				{
 					anItem.UpdateInfo(WinInfo);
 				}
@@ -1347,7 +1347,18 @@ function UpdateWinInfo(Inventory inv)
 
 	if (inv != None)
 	{
-		winInfo.SetTitle(inv.ItemName);
+		if (DeusExWeapon(Inv) != None)
+		{
+			winInfo.SetTitle(DeusExWeapon(Inv).VMDGetItemName());
+		}
+		else if (DeusExPickup(Inv) != None)
+		{
+			winInfo.SetTitle(DeusExPickup(Inv).VMDGetItemName());
+		}
+		else
+		{
+			winInfo.SetTitle(inv.ItemName);
+		}
 		winInfo.SetText(inv.Description);
 	}
 }
@@ -1669,34 +1680,15 @@ function UpdateDragMouse(float newX, float newY)
 		bValidDrop = False;
 		bOverrideButtonColor = False;
 		
-		/*if ((findWin == winItems) || (findWin == dragButton ))
-		{
-			if ( findWin == dragButton )
-				ConvertCoordinates(Self, newX, newY, winItems, relX, relY);
-
-			bValidDrop = CalculateItemPosition(
-				Inventory(dragButton.GetClientObject()), 
-				relX, relY, 
-				slotX, slotY);
-
-			// If the mouse is still in the window, don't actually hide the 
-			// button just yet.
-
-			if (bValidDrop && (player.IsEmptyItemSlot(Inventory(invButton.GetClientObject()), slotX, slotY)))
-				SetItemButtonPos(invButton, slotX, slotY);
-		}
-		
-		// Check to see if we're over the Object Belt
-		else if (HUDObjectSlot(findWin) != None)*/
 		// Vanilla Matters: We're gonna cut the mess above to do our own indicator handling.
 		if ((findWin != None) && (HUDObjectSlot( findWin ) != None))
 		{
 			bValidDrop = True;
-
+			
 			if (HUDObjectSlot(findWin).item != None)
 				if (HUDObjectSlot(findWin).item.IsA('NanoKeyRing'))
 					bValidDrop = False;
-
+			
 			HUDObjectSlot(findWin).SetDropFill(bValidDrop);
 		}
 		
@@ -1763,7 +1755,8 @@ function UpdateDragMouse(float newX, float newY)
 			bValidDrop = CalculateItemPosition( buttonInv, relX, relY, slotX, slotY );
 			
 			// VM: Only checks if the mouse has moved over to a new slot.
-			if ( bValidDrop && ( slotX != VM_lastMouseSlotX || slotY != VM_lastMouseSlotY ) ) {
+			if ( bValidDrop && ( slotX != VM_lastMouseSlotX || slotY != VM_lastMouseSlotY ) )
+			{
 				// VM: Fills the list with all item buttons under the mouse, excluding the dragged item or any duplicate.
 				PopulateSwapOthers( buttonInv, slotX, slotY );
 				
@@ -1796,12 +1789,15 @@ function UpdateDragMouse(float newX, float newY)
 			}
 			
 			// VM: This handles vanilla behaviours of dropping on an empty slot. 
-			if ( ( bValidDrop && slotX >= 0 && slotY >= 0 ) && player.IsEmptyItemSlot( buttonInv, slotX, slotY ) )
+			if (bValidDrop && slotX >= 0 && slotY >= 0 && player.IsEmptyItemSlot( buttonInv, slotX, slotY ))
+			{
 				SetItemButtonPos( invButton, slotX, slotY );
-			
+			}
 			// VM: ValidDrop was conveniently used to check if the conversion to grid slot is clear, so we're gonna make it consistent again with the current state (bad drop).
 			else
+			{
 				bValidDrop = false;
+			}
 			
 			// VM: Calculates draw coordinates for the item being dragged, by converting it from grid coordinates.
 			
@@ -1879,9 +1875,14 @@ function UpdateDragMouse(float newX, float newY)
 	
 	// Keep track of the last button window we were over
 	if ((findWin != None) && (ButtonWindow(findWin) != None))
-		lastDragOverButton = ButtonWindow(findWin);	
+	{
+		lastDragOverButton = ButtonWindow(findWin);
+	}
 	else
-		lastDragOverButton = None;	
+	{
+		lastDragOverButton = None;
+	}
+		
 	lastDragOverWindow = findWin;
 }
 
@@ -2095,6 +2096,7 @@ function FinishButtonDrag()
 			TDXW = DeusExWeapon(DragTarget.GetClientObject());
 		}
 		
+		//Log(DragButton@DragTarget@FDXW@TDXW@VM_bSwapping);
 		if ((dragInv.IsA('WeaponMod')) && (TDXW != None))
 		{
 			if (WeaponMod(dragInv).CanUpgradeWeapon(TDXW))
@@ -2154,13 +2156,7 @@ function FinishButtonDrag()
 			}
 		}
 		else
-		{	
-			// if (dragTarget == dragButton)
-			// {
-				// MoveItemButton(PersonaInventoryItemButton(dragButton), PersonaInventoryItemButton(dragButton).dragPosX, PersonaInventoryItemButton(dragButton).dragPosY );
-			// }
-			// else if ( HUDObjectSlot(lastDragOverButton) != None )	
-			
+		{
 			// Vanilla Matters: We're gonna handle the above by ourselves.
 			if ( HUDObjectSlot( lastDragOverButton ) != None )
 			{
@@ -2175,12 +2171,6 @@ function FinishButtonDrag()
 				// Restore item to original slot
 				ReturnButton(PersonaInventoryItemButton(dragButton));
 			}
-			// else if (lastDragOverButton != dragButton)
-			// {
-			// 	//move back to original spot
-			// 	ReturnButton(PersonaInventoryItemButton(dragButton));
-			// }
-			// Vanilla Matters: We don't need this check anymore since we're gonna handle it ourselves.
 		}
 		
 		// Vanilla Matters: Swaps the items if possible, otherwise resorts to vanilla behaviors.
@@ -2345,6 +2335,7 @@ function bool MoveItemButton(PersonaInventoryItemButton anItemButton, int col, i
 {
 	local bool Ret;
 	
+	local DeusExWeapon DXW;
 	local Inventory ICO;
 	local VMDBufferPlayer VMP;
 	
@@ -2355,6 +2346,12 @@ function bool MoveItemButton(PersonaInventoryItemButton anItemButton, int col, i
 	}
 	VMP = VMDBufferPlayer(Player);
 	ICO = Inventory(anItemButton.GetClientObject());
+	DXW = DeusExWeapon(ICO);
+	
+	if ((DXW != None) && (DXW.DualWieldPartner != None))
+	{
+		DXW.GP2UnlinkDualWieldPartner();
+	}
 	
 	//MADDERS: Vanilla code, bearing in mind that we can't rotate as non-canon player classes.
 	if (VMP == None)
@@ -2539,10 +2536,10 @@ function PopulateSwapOthers( Inventory item, int slotX, int slotY )
 	local Window win;
 	
 	local int TSlotsX, TSlotsY;
-
+	
 	VM_lastMouseSlotX = slotX;
 	VM_lastMouseSlotY = slotY;
-
+	
 	// VM: Uses mouse coordinates, then converts them to item slots for accuracy.
 	ConvertCoordinates(self, VM_mouseX, VM_mouseY, winItems, relX, relY);
 	CalculateItemPosition(item, relX, relY, slotX, slotY);
@@ -2564,7 +2561,7 @@ function PopulateSwapOthers( Inventory item, int slotX, int slotY )
 	{
 		for (x=0; x<TSlotsX; x++) 
 		{
-			// VM: The + 1 is to fix a weird problem with FindWindow, sometime it can return a window way lower than our search area (lower means closer to the top left).
+			// VM: The + 1 is to fix a weird problem with FindWindow, sometimes it can return a window way lower than our search area (lower means closer to the top left).
 			win = winItems.FindWindow(((slotX + x) * invButtonWidth) + 1, ((slotY + y) * invButtonHeight) + 1, relX, relY);
 			
 			if ((win != None) && (win.IsA('PersonaInventoryItemButton')) && (Inventory(win.GetClientObject()) != item))
@@ -2580,23 +2577,24 @@ function PopulateSwapOthers( Inventory item, int slotX, int slotY )
 				}
 			}
 			
-			// VM: Clears it just for sure.
+			// VM: Clears it just to be sure.
 			win = None;
 		}
 	}
 	
-	SortsBySpace();
+	SortBySpace();
 }
 
 // Vanilla Matters: Function to check if all of the swap slots are valid.
 function bool CheckSwapOtherSlots() 
 {
-	local Inventory otherInv, originalInv;
+	local bool bValid;
 	local int i, slotXMouse, slotYMouse, slotX, slotY, slotXAnchor, slotYAnchor, spillX, spillY, saveXs[15], saveYs[15];
 	local float relX, relY;
-	local bool bValid;
+	local Inventory otherInv, originalInv;
 	
 	local int TSlotsX, TSlotsY, OTSlotsX, OTSlotsY;
+	local VMDBufferPlayer VMP;
 	
 	// VM: Just returns false straight out if the list is empty.
 	if (VM_swapOthers[0] == None || VM_swapOtherCount <= 0)
@@ -2608,10 +2606,10 @@ function bool CheckSwapOtherSlots()
 	for (i=0; i<VM_swapOtherCount; i++) 
 	{
 		otherInv = Inventory(VM_swapOthers[i].GetClientObject());
-
+		
 		saveXs[i] = otherInv.invPosX;
 		saveYs[i] = otherInv.invPosY;
-
+		
 		player.SetInvSlots(otherInv, 0);
 	}
 	
@@ -2695,7 +2693,7 @@ function bool CheckSwapOtherSlots()
 				player.PlaceItemInSlot(otherInv, slotX, slotY);
 				
 				// VM: Since we're trying to build an accurate simulation of the resulting swap, we'll check for the mouse drop everytime we place an item down.
-				if (player.IsEmptyItemSlot(originalInv, slotXMouse, slotYMouse)) 
+				if (player.IsEmptyItemSlot(originalInv, slotXMouse, slotYMouse))
 				{
 					// VM: Saves valid slots and breaks out of loop.
 					VM_swapOtherSlotXs[i] = slotX;
@@ -2744,13 +2742,13 @@ function bool CheckSwapOtherSlots()
 function int FindSwapOther( PersonaInventoryItemButton other ) 
 {
 	local int i;
-
+	
 	for ( i = 0; i < VM_swapOtherCount; i++ ) 
 	{
 		if ( VM_swapOthers[i] == other )
 			return i;
 	}
-
+	
 	return -1;
 }
 
@@ -2760,23 +2758,23 @@ function bool AddSwapOther( PersonaInventoryItemButton other )
 	
 	if ( VM_swapOtherCount >= ArrayCount( VM_swapOthers ) )
 		return false;
-
+	
 	if ( FindSwapOther( other ) < 0 ) 
 	{
 		VM_swapOthers[VM_swapOtherCount] = other;
 		VM_swapOtherCount = VM_swapOtherCount + 1;
 	}
-
+	
 	return true;
 }
 
 function ClearSwapOthers() 
 {
 	local int i;
-
+	
 	for ( i = 0; i < ArrayCount( VM_swapOthers ); i++ )
 		VM_swapOthers[i] = None;
-
+	
 	VM_swapOtherCount = 0;
 }
 
@@ -2792,7 +2790,7 @@ function InitSwapOriginal()
 function InitSwapOtherSlots() 
 {
 	local int i;
-
+	
 	for ( i = 0; i < ArrayCount( VM_swapOthers ); i++ ) 
 	{
 		VM_swapOtherSlotXs[i] = -1;
@@ -2800,9 +2798,10 @@ function InitSwapOtherSlots()
 	}
 }
 
-function InitSwapOtherCoordinates() {
+function InitSwapOtherCoordinates()
+{
 	local int i;
-
+	
 	for ( i = 0; i < ArrayCount( VM_swapOthers ); i++ ) 
 	{
 		VM_swapOtherXs[i] = -1;
@@ -2815,9 +2814,9 @@ function bool SyncSwapOtherCoordinates()
 {
 	local int i;
 	local float relX, relY;
-
+	
 	InitSwapOtherCoordinates();
-
+	
 	for ( i = 0; i < VM_swapOtherCount; i++ ) 
 	{
 		ConvertCoordinates( winItems, VM_swapOtherSlotXs[i] * invButtonWidth, VM_swapOtherSlotYs[i] * invButtonHeight, self, relX, relY );
@@ -2828,7 +2827,7 @@ function bool SyncSwapOtherCoordinates()
 }
 
 // Vanilla Matters: Sorts the swapOthers list by space occupied from highest to lowest.
-function SortsBySpace() 
+function SortBySpace() 
 {
 	local int i, j;
 	local PersonaInventoryItemButton tempButton;
@@ -3259,6 +3258,11 @@ function DoMechanicalBreakdown(VMDCraftingPersonaActionButtonWindowMechanicalBre
 				}
 			}
 			
+			if (VMP.CraftingManager != None)
+			{
+				VMP.CraftingManager.UpdateFatigue(FindClass, 1, False);
+			}
+			
 			VMP.AddScrap(CurBreakdown.ScrapGain);
 			
 			//MADDERS, 5/12/22: I hate having to use this, but I'll be fucked if it doesn't work.
@@ -3648,6 +3652,11 @@ function DoMedicalBreakdown(VMDCraftingPersonaActionButtonWindowMedicalBreakdown
 				}
 			}
 			
+			if (VMP.CraftingManager != None)
+			{
+				VMP.CraftingManager.UpdateFatigue(FindClass, 1, True);
+			}
+			
 			VMP.AddChemicals(CurBreakdown.ChemicalsGain);
 			
 			//MADDERS, 5/12/22: I hate having to use this, but I'll be fucked if it doesn't work.
@@ -3941,6 +3950,47 @@ function ReturnRotatedItem()
 		
 		TItem.SetPropertyText("bRotatedInInventory", string(!bool(TItem.GetPropertyText("bRotatedInInventory"))));
 	}
+}
+
+function bool VMDBruteForceIsEmptySlot(Inventory ExceptionInv, Inventory ExceptionInv2, int TestX, int TestY)
+{
+	local int SizeX, SizeY, TX, TY;
+	local Inventory TInv;
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Player);
+	if (VMP != None)
+	{
+		for(TInv = VMP.Inventory; TInv != None; TInv = TInv.Inventory)
+		{
+			if (!TInv.bDisplayableInv || TInv == ExceptionInv || TInv == ExceptionInv2)
+			{
+				continue;
+			}
+			
+			SizeX = VMP.VMDConfigureInvSlotsX(TInv);
+			SizeY = VMP.VMDConfigureInvSlotsY(TInv);
+			
+			if (SizeX <= 0 || SizeY <= 0)
+			{
+				continue;
+			}
+			
+			for(TX = TInv.InvPosX; TX < TInv.InvPosX + SizeX; TX++)
+			{
+				for(TY = TInv.InvPosY; TY < TInv.InvPosY + SizeY; TY++)
+				{
+					if ((TestX == TX) && (TestY == TY))
+					{
+						Log("BRUTE FORCE CONFLICT WITH "@TInv);
+						return false;
+					}
+				}
+			}
+		}
+	}
+	
+	return true;
 }
 
 function SaveSettings()
