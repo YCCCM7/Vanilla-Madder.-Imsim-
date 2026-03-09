@@ -826,6 +826,11 @@ function TakeDamageBase(int Damage, Pawn instigatedBy, Vector hitlocation, Vecto
 		}
 		return;
 	}
+	//MADDERS, 12/16/25: Don't let shock damage fry our electrical maintenance bots.
+	else if ((damageType == 'Shocked') && (HitboxArchetype ~= "Spiderbot"))
+	{
+		return;
+	}
 	
 	// play a hit sound
 	PlayTakeHitSound(Damage, damageType, 1);
@@ -869,9 +874,14 @@ function TakeDamageBase(int Damage, Pawn instigatedBy, Vector hitlocation, Vecto
 	// enough EMP damage shuts down the robot
 	if (damageType == 'Shocked')
 	{
+		if (HitboxArchetype ~= "Spiderbot")
+		{
+			return;
+		}
+		
 		oldEMPHitPoints = EMPHitPoints;
 		EMPHitPoints   -= FDamage;
-
+		
 		// make smoke!
 		if (EMPHitPoints <= 0)
 		{
