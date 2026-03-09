@@ -61,7 +61,7 @@ defaultproperties
      walkAnimMult=0.780000
      GroundSpeed=200.000000
      Texture=Texture'DeusExItems.Skins.PinkMaskTex'
-     Mesh=LodMesh'TranscendedModels.TransGM_Jumpsuit'
+     Mesh=LodMesh'VMDTransGM_Jumpsuit'
      MultiSkins(0)=Texture'SoldierTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.SoldierTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.SoldierTex1'
