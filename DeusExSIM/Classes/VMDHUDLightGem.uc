@@ -38,6 +38,18 @@ event InitWindow()
 			break;
 		}
 	}
+	
+	if (OGGGuy == None)
+	{
+		forEach Player.GetEntryLevel().AllActors(class'Actor', A)
+		{
+			if (A.IsA('DXOggMusicManager'))
+			{
+				OGGGuy = A;
+				break;
+			}
+		}
+	}
 }
 
 function CreateControls()
