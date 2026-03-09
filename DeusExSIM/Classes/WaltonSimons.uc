@@ -103,6 +103,7 @@ function ApplySpecialStats()
 
 defaultproperties
 {
+     BiocellUseTime=1.500000
      MedicineSkillLevel=2
      EnviroSkillLevel=2
      MedkitHealthLevel=450
@@ -126,7 +127,6 @@ defaultproperties
      bInvincible=True
      CloseCombatMult=0.500000
      BaseAssHeight=-23.000000
-     BurnPeriod=0.000000
      bHasCloak=False
      CloakThreshold=150
      walkAnimMult=1.400000
