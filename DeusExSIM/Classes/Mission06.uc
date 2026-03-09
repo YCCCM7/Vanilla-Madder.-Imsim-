@@ -22,12 +22,13 @@ function FirstFrame()
 	local Dispatcher TDis;
 	local HKMilitary mil;
 	local Keypad3 pad;
+	local MaggieChow Maggie;
 	local MJ12Commando commando;
 	local pawn CurPawn;
 	local ScriptedPawn pawn;
 	local SpiderBot bot;
 	local VMDBufferPlayer VMP;
-	local VMDHallucination Hally;
+	local VMDBountyHunter THunter;
 	
 	//MADDERS: Use this for tidying up busted stuff.
 	local DeusExFragment Frag;
@@ -335,10 +336,6 @@ function FirstFrame()
 		{
 			foreach AllActors(class'BookOpen', book, 'TempleBook')
 				book.bHidden = False;
-			
-			//MADDERS: Unhide us finally.
-			forEach AllActors(class'VMDHallucination', Hally)
-				Hally.bHidden = False;
 		}
 
 		// randomly place the goth chick
@@ -366,6 +363,22 @@ function FirstFrame()
 				flags.SetBool('GothAtFlower', False,, 8);
 				flags.SetBool('GothAtButcher', False,, 8);
 				flags.SetBool('GothAtVase', True,, 8);
+			}
+		}
+	}
+	//MADDERS, 2/13/26: Pimp out maggie to be a real challenge.
+	else if (localURL == "06_HONGKONG_STORAGE")
+	{
+		for (curPawn=Level.PawnList; curPawn != None; curPawn=curPawn.nextPawn)
+		{
+			Maggie = MaggieChow(CurPawn);
+			if (Maggie != None)
+			{
+				Maggie.AddToInitialInventory(class'Medkit', 5);
+				Maggie.AddToInitialInventory(class'BallisticArmor', 2);
+				Maggie.AddToInitialInventory(class'Ammo10mmHEAT', 3);
+				Maggie.AddToInitialInventory(class'WeaponPistol', 1);
+				Maggie.AddToInitialInventory(class'WeaponEMPGrenade', 1);
 			}
 		}
 	}
@@ -465,6 +478,7 @@ function Timer()
 	local TriadRedArrow triadred;
 	local TriadLumPath triadlum;
 	local WaltonSimons walton;
+	local VMDBountyHunter THunter;
 
 	Super.Timer();
 
@@ -497,7 +511,19 @@ function Timer()
 		{
 			foreach AllActors(class'MJ12Commando', commando, 'RaidingCommando')
 				commando.EnterWorld();
-
+			
+			//MADDERS, 11/10/25: Spawn a Kojak voiced hunter to bring a little extra bang to the raid.
+			if (!Flags.GetBool('VMDSpawnedUnderworldRetributor'))
+			{
+				THunter = Spawn(class'MJ12CyborgBountyHunter',, 'ClubRetributor', Vect(-1027, -1187, -329), Rot(0, -16384, 0));
+				if (THunter != None)
+				{
+					THunter.AssignedID = 2;
+					THunter.InitializeBountyHunter(0, VMDBufferPlayer(GetPlayerPawn()), 6);
+				}
+				Flags.SetBool('VMDSpawnedUnderworldRetributor', True);
+			}
+			
 			flags.SetBool('MS_CommandosUnhidden', True,, 8);
 		}
 
