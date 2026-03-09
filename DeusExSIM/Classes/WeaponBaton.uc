@@ -92,6 +92,8 @@ defaultproperties
      MeleeSwing3TiltTimer(3)=0.500000
      MeleeSwing3TiltTimer(4)=0.750000
      
+     ExtraFloatDamage=0.500000 //MADDERS, 2/20/26: Buffing with new tech as well.
+     
      Concealability=CONC_Visual
      LowAmmoWaterMark=0
      GoverningSkill=Class'DeusEx.SkillWeaponLowTech'
