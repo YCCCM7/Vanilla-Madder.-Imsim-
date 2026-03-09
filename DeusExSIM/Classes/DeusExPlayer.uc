@@ -657,10 +657,13 @@ function PreTravel()
 
 event TravelPostAccept()
 {
+	local bool bScriptRunning, bTravel;
+	local DataVaultImage TImage;
 	local DeusExLevelInfo info;
-	local MissionScript scr;
-	local bool bScriptRunning;
 	local InterpolationPoint I;
+	local MissionScript scr;	
+	
+	bTravel = FlagBase.GetBool('PlayerTraveling');
 	
 	Super.TravelPostAccept();
 	
@@ -772,7 +775,13 @@ event TravelPostAccept()
 	// call TravelPostAccept() so it can initialize itself
 	if (CarriedDecoration != None)
 		CarriedDecoration.TravelPostAccept();
-
+	
+	//MADDERS, 11/14/25: Do travel post accept in all DXP's, now that images are not inventory items anymore.
+	for(TImage = FirstImage; TImage != None; TImage = TImage.NextImage)
+	{
+		TImage.TravelPostAccept();
+	}
+	
 	// If the player was carrying a decoration, make sure
 	// it's placed back in his hand (since the location
 	// info won't properly travel)
@@ -784,15 +793,16 @@ event TravelPostAccept()
 	// If the player had a scope view up, make sure it's 
 	// properly restore
 	RestoreScopeView();
-
+	
 	// make sure the mission script has been spawned correctly
 	if (info != None)
 	{
 		bScriptRunning = False;
 		foreach AllActors(class'MissionScript', scr)
+		{
 			bScriptRunning = True;
-
-
+		}
+		
 		if (!bScriptRunning)
 		{
 			//MADDERS: Chart this. We have reports of failures.
@@ -811,7 +821,7 @@ event TravelPostAccept()
 	//MADDERS: Do things on map change!
 	if (VMDBufferPlayer(Self) != None)
 	{
-		VMDBufferPlayer(Self).VMDTravelPostAcceptHook();
+		VMDBufferPlayer(Self).VMDTravelPostAcceptHook(bTravel);
 	}
 }
 
@@ -1016,10 +1026,21 @@ exec function LoadGame(int saveIndex)
 
 exec function QuickSave()
 {
-	local DeusExLevelInfo info;
 	local int QuickSaveNum;
-	local VMDBufferPlayer VMP;
 	local string TNGPlus;
+	local DeusExLevelInfo info;
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Self);
+	if ((VMP != None) && (VMP.VMDTrainingLockedIn()))
+	{
+		return;
+	}
+	
+	if (class'VMDStaticFunctions'.Static.VMDIsSaveExceptionMap(Self))
+	{
+		return;
+	}
 	
 	info = GetLevelInfo();
 	
@@ -1056,7 +1077,6 @@ exec function QuickSave()
 	
 	SaveSkillPoints();
 	
-	VMP = VMDBufferPlayer(Self);
 	if (VMP != None)
 	{
 		if (VMP.bNGPlusTravel) TNGPlus = VMP.SaveGameNGPlus;
@@ -1133,7 +1153,14 @@ exec function QuickLoad()
 exec singular function QuickLoad()
 {
 	local DeusExLevelInfo info;
-
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Self);
+	if ((VMP != None) && (VMP.VMDTrainingLockedIn()))
+	{
+		return;
+	}
+	
 	//Don't allow in multiplayer.
 	if (Level.Netmode != NM_Standalone)
 		return;
@@ -2334,11 +2361,17 @@ function StartPoison( Pawn poisoner, int Damage )
 	if (InConversation())  // kinda hacky...
 		return;
 	
-	poisonCounter = 4;    // take damage no more than four times (over 8 seconds)
+	//MADDERS, 12/2/25: We're applying double duration, half damage to player as well, for symmetrical warfare.
+	//poisonCounter = 4;    // take damage no more than four times (over 8 seconds)
+	PoisonCounter = 8;
+	Damage = Max(1, Damage * 0.5);
+	
 	poisonTimer = 0;    // reset pain timer
 	if (poisonDamage < Damage)  // set damage amount
+	{
 		poisonDamage = Damage;
-        
+        }
+	
 	//MADDERS: 20 is now muddle level.
 	drugEffectTimer += 24;  // make the player vomit for the next four seconds
 	
@@ -3470,12 +3503,14 @@ function HighlightCenterObject()
 	local DeusExRootWindow root;
 	local float minSize;
 	local bool bFirstTarget;
-
-	if (IsInState('Dying'))
+	
+	Root = DeusExRootWindow(rootWindow);
+	if (Root == None || IsInState('Dying') || Root.GetTopWindow() != None)
+	{
+		FrobTarget = None;
 		return;
-
-	root = DeusExRootWindow(rootWindow);
-
+	}
+	
 	// only do the trace every tenth of a second
 	if (FrobTime >= 0.1)
 	{
@@ -3652,9 +3687,10 @@ function HighlightCenterObject()
 
 function Landed(vector HitNormal)
 {
-    	local vector legLocation;
 	local int augLevel, TRollDir;
 	local float augReduce, dmg, RollRed, GSpeed;
+	local string MapName;
+  	local vector legLocation;
 	local VMDBufferPlayer VMP;
 	
 	GSpeed = 1.0;
@@ -3708,7 +3744,8 @@ function Landed(vector HitNormal)
 		MakeNoise(-0.5 * Velocity.Z/(FMax(JumpZ, 150.0)) * RollRed);
 		if ((Velocity.Z < -700) && (ReducedDamageType != 'All'))
 		{
-			if ( Role == ROLE_Authority )
+			MapName = class'VMDStaticFunctions'.Static.VMDGetMapName(Self);
+			if ((Role == ROLE_Authority) && (MapName != "00_VMDTRAINING"))
             		{
 				// check our jump augmentation and reduce falling damage if we have it
 				// jump augmentation doesn't exist anymore - use Speed instaed
@@ -3855,7 +3892,7 @@ function Carcass SpawnCarcass()
 
 function Reloading(DeusExWeapon weapon, float reloadTime)
 {
-	if (!IsLeaning() && !bIsCrouching && (Physics != PHYS_Swimming) && !IsInState('Dying'))
+	if (!bIsCrouching && (Physics != PHYS_Swimming) && !IsInState('Dying'))
 	{
 		if (HasAnim('Reload'))
 		{
@@ -4546,8 +4583,8 @@ state PlayerWalking
 	// lets us affect the player's movement
 	function ProcessMove ( float DeltaTime, vector newAccel, eDodgeDir DodgeMove, rotator DeltaRot)
 	{
-		local bool bCantStandUp;
-		local int newSpeed, defSpeed;
+		local bool bCantStandUp, bLeanBlocked, bRollBlocked;
+		local int newSpeed, defSpeed, BurnTime;
 		local float alpha, maxLeanDist, legTotal, weapSkill;
 		local name mat;
 		local vector HitLocation, HitNormal, checkpoint, downcheck, loc, traceSize;
@@ -4555,7 +4592,7 @@ state PlayerWalking
 		
 		local bool bInverse, bJumpDuck, bFreshJumpDuck, bCanJumpDuck;
 		local float RollChunk, TMath, GSpeed, LeanSpeed;
-		local Vector HN, HL, TVel;
+		local Vector HN, HL, TVel, TE, TExtent;
  		local Actor HitAct;
 		local VMDBufferPlayer VMP;
 		
@@ -4581,10 +4618,10 @@ state PlayerWalking
 				
 				// make the drone's rotation match the player's view
 				aDrone.SetRotation(ViewRotation);
-
+				
 				// move the drone
 				loc = Normal((aUp * vect(0,0,1) + aForward * vect(1,0,0) + aStrafe * vect(0,1,0)) >> ViewRotation);
-
+				
 				// opportunity for client to translate movement to server
 				if (VMP != None)
 				{
@@ -4607,43 +4644,66 @@ state PlayerWalking
 		if (VMP != None)
 		{
 			//MADDERS: Set this up for later.
-			if (bDuck == 0) VMP.LastDuckTimer = 0.0;
+			if (!bool(bDuck)) VMP.LastDuckTimer = 0.0;
 			
 			//MADDERS: Jump ducking from skill augment
-			if (VMP.HasSkillAugment('SwimmingFitness') || VMP.VMDUsingLadder())
+			if (VMP.HasSkillAugment('SwimmingFitness') || VMP.VMDUsingLadder()) // || VMP.bJumpDucked
 			{
 				bCanJumpDuck = true;
-				if (Physics == PHYS_Falling || VMP.VMDUsingLadder())
+				if (Physics == PHYS_Falling || VMP.VMDUsingLadder()) // || VMP.bJumpDucked
 				{
 					if (!VMP.bJumpDucked)
 					{
 						if (bool(bDuck))
 						{
-							//MADDERS, 7/13/24: Play a new sound for jump duck.
-							if ((Physics == PHYS_Falling) && (!VMP.VMDUsingLadder()) && (CollisionHeight > 30))
+							if ((!VMP.bCrouchWasOnLadder) && (bToggleCrouch) && (bCrouchOn))
 							{
-								if ((VMP != None) && (VMP.bJumpDuckFeedbackNoise))
+								bIsCrouching = false;
+								bCrouchOn = false;
+								//bWasCrouchOn = false;
+							}
+							else
+							{
+								//MADDERS, 7/13/24: Play a new sound for jump duck.
+								if ((Physics == PHYS_Falling) && (!VMP.VMDUsingLadder()) && (CollisionHeight > 30))
 								{
-									if (!VMP.bAssignedFemale)
+									if ((VMP != None) && (VMP.bJumpDuckFeedbackNoise))
 									{
-										PlaySound(sound'MaleJumpDuck', SLOT_None,,,, GSpeed);
-									}
-									else
-									{
-										PlaySound(sound'VMDFJCJumpDuck', SLOT_None,,,, GSpeed);
+										if (!VMP.bAssignedFemale)
+										{
+											PlaySound(sound'MaleJumpDuck', SLOT_None,,,, GSpeed);
+										}
+										else
+										{
+											PlaySound(sound'VMDFJCJumpDuck', SLOT_None,,,, GSpeed);
+										}
 									}
 								}
+								
+								bFreshJumpDuck = true;
+								VMP.bJumpDucked = true;
+								bJumpDuck = true;
+								
+								bIsCrouching = true;
+								if (bToggleCrouch)
+								{
+									bCrouchOn = true;
+									//bWasCrouchOn = true;
+								}
 							}
-							
-							bFreshJumpDuck = true;
-							VMP.bJumpDucked = true;
-							bJumpDuck = true;
+						}
+						else if ((VMP.VMDUsingLadder()) && (!bToggleCrouch))
+						{
+							bIsCrouching = false;
+							bJumpDuck = false;
+							VMP.bJumpDucked = false;
 						}
 					}
 					else if (!VMP.VMDUsingLadder() || bool(bDuck))
 					{
 						bJumpDuck = true;
 					}
+					VMP.bCrouchWasOnLadder = bool(bDuck);
 				}
 			}
 			
@@ -4653,11 +4713,34 @@ state PlayerWalking
 				//MADDERS, 5/25/20: Rolling extinguishes fire somewhat, should we know how.
 				if ((bOnFire) && (VMP.HasSkillAugment('HeavyDropAndRoll')))
 				{
-					burnTimer -= DeltaTime*4;
-					if (BurnTimer <= 0) ExtinguishFire();
+					if (Level.NetMode != NM_Standalone)
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.mpBurnTime;
+					}
+					else
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.BurnTime;
+					}
+					
+					burnTimer += DeltaTime*10;
+					if (BurnTimer >= BurnTime) ExtinguishFire();
 				}
 				
- 				HitAct = Trace(HL, HN, Location + ((vect(2.0, 0, 0) * VMP.RollDir * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation), Location, true, (vect(0, 2.0, 0) * CollisionRadius) >> Rotation);
+				TE = Location + ((vect(2.0, 0, 0) * VMP.RollDir * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation);
+				TExtent = (vect(0, 2.0, 0) * CollisionRadius) >> Rotation;
+				bRollBlocked = False;
+				//HitAct = Trace(HL, HN, TE, Location, true, TExtent);
+				
+				forEach TraceActors(class'Actor', HitAct, HL, HN, TE, Location, TExtent)
+				{
+					if (!HitAct.bBlockPlayers && HitAct != Level && Brush(HitAct) == None)
+					{
+						continue;
+					}
+					bRollBlocked = true;
+					break;
+				}
+				
 				if (HitAct == Level || Mover(HitAct) != None)
 				{
 					if ((Abs(HN.Z) > 0) && (Abs(HN.Z) <= 0.7071)) //Square root of 2, AKA, 45 degrees.
@@ -4669,7 +4752,7 @@ state PlayerWalking
 						VMP.RollTimer -= DeltaTime;
 					}
 				}
- 				else if (HitAct != None)
+ 				else if (bRollBlocked)
  				{
 					VMP.RollTimer = 0;
  				}
@@ -4696,23 +4779,51 @@ state PlayerWalking
 				//MADDERS, 5/25/20: Rolling extinguishes fire somewhat, should we know how.
 				if ((VMP.DodgeRollTimer < VMP.DodgeRollCooldown*0.5) && (bOnFire) && (VMP.HasSkillAugment('HeavyDropAndRoll')))
 				{
-					burnTimer -= DeltaTime*4;
-					if (BurnTimer <= 0) ExtinguishFire();
+					if (Level.NetMode != NM_Standalone)
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.mpBurnTime;
+					}
+					else
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.BurnTime;
+					}
+					
+					burnTimer += DeltaTime*10;
+					if (BurnTimer >= BurnTime) ExtinguishFire();
 				}
 				
+				bRollBlocked = False;	
 				switch(VMP.VMDDodgeDir)
 				{
 					case 1: //Forward
-		 				HitAct = Trace(HL, HN, Location + ((vect(2.0, 0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation), Location, true, (vect(0, 2.0, 0) * CollisionRadius) >> Rotation);
+						TExtent = (vect(0, 2.0, 0) * CollisionRadius) >> Rotation;
+						TE = Location + ((vect(2.0, 0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation);
+		 				//HitAct = Trace(HL, HN, TE, Location, true, TExtent);
 					break;
 					case -1: //Backward
-		 				HitAct = Trace(HL, HN, Location + ((vect(-2.0, 0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation), Location, true, (vect(0, 2.0, 0) * CollisionRadius) >> Rotation);
+						TExtent = (vect(0, 2.0, 0) * CollisionRadius) >> Rotation;
+						TE = Location + ((vect(-2.0, 0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation);
+		 				//HitAct = Trace(HL, HN, TE, Location, true, TExtent);
 					break;
 					case 2: //Right
-		 				HitAct = Trace(HL, HN, Location + ((vect(0, -2.0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation), Location, true, (vect(2.0, 0, 0) * CollisionRadius) >> Rotation);
+						TExtent = (vect(2.0, 0, 0) * CollisionRadius) >> Rotation;
+						TE = Location + ((vect(0, -2.0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation);
+		 				//HitAct = Trace(HL, HN, TE, Location, true, TExtent);
 					break;
 					case -2: //Left
-		 				HitAct = Trace(HL, HN, Location + ((vect(0, 2.0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation), Location, true, (vect(2.0, 0, 0) * CollisionRadius) >> Rotation);
+						TExtent = (vect(2.0, 0, 0) * CollisionRadius) >> Rotation;
+						TE = Location + ((vect(0, 2.0, 0) * CollisionRadius) + (vect(0,0,-1) * (CollisionHeight-MaxStepHeight)) >> Rotation);
+		 				//HitAct = Trace(HL, HN, TE, Location, true, TExtent);
+					break;
+				}
+				
+				forEach TraceActors(class'Actor', HitAct, HL, HN, TE, Location, TExtent)
+				{
+					if (!HitAct.bBlockPlayers && HitAct != Level && Brush(HitAct) == None)
+					{
+						continue;
+					}
+					bRollBlocked = true;
 					break;
 				}
 				
@@ -4736,7 +4847,7 @@ state PlayerWalking
 						}
 					}
 				}
- 				else if (HitAct != None)
+ 				else if (bRollBlocked)
  				{
 					VMP.DodgeRollTimer = 0;
  				}
@@ -4785,8 +4896,17 @@ state PlayerWalking
 			{
 				if (Abs(Rotator(NewAccel).Yaw - VMP.LastFireRollDir) > 24000)
 				{
-					burnTimer -= 1.5;
-					if (BurnTimer <= 0) ExtinguishFire();
+					if (Level.NetMode != NM_Standalone)
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.mpBurnTime;
+					}
+					else
+					{
+						burnTime = Class'WeaponFlamethrower'.Default.BurnTime;
+					}
+					
+					burnTimer += 1.5;
+					if (BurnTimer >= BurnTime) ExtinguishFire();
 				}
 				VMP.LastFireRollDir = Rotator(NewAccel).Yaw;
 			}
@@ -4813,11 +4933,22 @@ state PlayerWalking
 			traceSize.X = CollisionRadius;
 			traceSize.Y = CollisionRadius;
 			traceSize.Z = 1;
-			HitActor = Trace(HitLocation, HitNormal, checkpoint, Location, True, traceSize);
-			if (HitActor == None)
+			
+			//HitActor = Trace(HitLocation, HitNormal, checkpoint, Location, True, traceSize);
+			forEach TraceActors(class'Actor', HitActor, HitLocation, HitNormal, CheckPoint, Location, TraceSize)
+			{
+				if (!HitActor.bBlockPlayers && HitActor != Level && Brush(HitActor) == None)
+				{
+					continue;
+				}
+				bCantStandUp = true;
+				break;
+			}
+			
+			/*if (HitActor == None)
 				bCantStandUp = False;
 			else
-				bCantStandUp = True;
+				bCantStandUp = True;*/
 		}
 		//MADDERS, 1/3/21: Exploit fix time BBY.
 		//else if (!bCanJumpDuck || ((bCanJumpDuck) && (!bJumpDuck)))
@@ -5026,8 +5157,8 @@ state PlayerWalking
 		{
 			// lean
 			DropDecoration();		// drop the decoration that we are carrying
-			if (AnimSequence != 'CrouchWalk')
-				PlayCrawling();
+			//if (AnimSequence != 'CrouchWalk')
+			//	PlayCrawling();
 			
 			LeanSpeed = 1.0;
 			if (VMP != None)
@@ -5045,12 +5176,23 @@ state PlayerWalking
 				traceSize.X = CollisionRadius;
 				traceSize.Y = CollisionRadius;
 				traceSize.Z = CollisionHeight;
-				HitActor = Trace(HitLocation, HitNormal, checkpoint, Location, True, traceSize);
+				
+				//MADDERS, 11/23/25: Only have lean be stopped by things that actually collide with us.
+				forEach TraceActors(class'Actor', HitActor, HitLocation, HitNormal, CheckPoint, Location, TraceSize)
+				{
+					if (!HitActor.bBlockPlayers && HitActor != Level && Brush(HitActor) == None)
+					{
+						continue;
+					}
+					bLeanBlocked = true;
+					break;
+				}
+				//HitActor = Trace(HitLocation, HitNormal, checkpoint, Location, True, traceSize);
 				
 				// check down as well to make sure there's a floor there
 				downcheck = checkpoint - vect(0,0,1) * CollisionHeight;
 				HitActorDown = Trace(HitLocation, HitNormal, downcheck, checkpoint, True, traceSize);
-				if ((HitActor == None) && (HitActorDown != None))
+				if ((!bLeanBlocked) && (HitActorDown != None))
 				{
 					if (PlayerIsClient() || Level.NetMode == NM_Standalone)
 					{
@@ -5069,8 +5211,8 @@ state PlayerWalking
 		else if (IsLeaning())	//if (!bCanLean && IsLeaning())	// uncomment this to not hold down lean
 		{
 			// un-lean
-			if (AnimSequence == 'CrouchWalk')
-				PlayRising();
+			//if (AnimSequence == 'CrouchWalk')
+			//	PlayRising();
 			
 			if (PlayerIsClient() || Level.NetMode == NM_Standalone)
 			{
@@ -5137,10 +5279,12 @@ state PlayerWalking
 	function Dodge(eDodgeDir DodgeMove)
 	{
 		local bool bInverse;
+		local float StanceMod;
 		local vector X,Y,Z;
 		local VMDBufferPlayer VMP;
 		
-		if ( bIsCrouching || (Physics != PHYS_Walking) )
+		//bIsCrouching || 
+		if (Physics != PHYS_Walking)
 			return;
 		
 		VMP = VMDBufferPlayer(Self);
@@ -5201,7 +5345,17 @@ state PlayerWalking
 						break;
 					}
 				}
-				VMP.InitiatePlayerDodgeRoll(DodgeMove, Normal(Velocity)*(GetCurrentGroundSpeed()*1.15));
+				
+				StanceMod = 1.0;
+				if (bDuck == 1 || bCrouchOn || bForceDuck)
+				{
+					StanceMod *= 0.65;
+				}
+				if (IsLeaning())
+				{
+					StanceMod *= 0.65;
+				}
+				VMP.InitiatePlayerDodgeRoll(DodgeMove, Vect(1,0,0) * GetCurrentGroundSpeed()*StanceMod);
 				return;
 			}
 		}
@@ -5254,21 +5408,21 @@ state PlayerWalking
 
 	function PlayerMove( float DeltaTime )
 	{
-		local vector X,Y,Z, NewAccel;
+		local vector X,Y,Z, NewAccel, RelAccel;
 		local EDodgeDir OldDodge;
 		local eDodgeDir DodgeMove;
 		local rotator OldRotation;
 		local float Speed2D;
 		local bool	bSaveJump;
 		local name AnimGroupName;
-
+		
 		GetAxes(Rotation,X,Y,Z);
-
+		
 		aForward *= 0.4;
 		aStrafe  *= 0.4;
 		aLookup  *= 0.24;
 		aTurn    *= 0.24;
-
+		
 		// Update acceleration.
 		NewAccel = aForward*X + aStrafe*Y; 
 		NewAccel.Z = 0;
@@ -5277,8 +5431,32 @@ state PlayerWalking
 			DodgeMove = DODGE_Active;
 		else
 			DodgeMove = DODGE_None;
-		if (DodgeClickTime > 0.0)
+		
+		//MADDERS, 11/25/25: We might want to reconfigure this later. Not sure.
+		if (true) //DodgeClickTime > 0.0
 		{
+			if ((VMDBufferPlayer(Self) != None) && (VMDBufferPlayer(Self).bHoldingDodge))
+			{
+				RelAccel.X = AForward;
+				RelAccel.Y = AStrafe;
+				if (RelAccel.X > 0.1)
+				{
+					Dodge(DODGE_Forward);
+				}
+				else if (RelAccel.X < -0.1)
+				{
+					Dodge(DODGE_Back);
+				}
+				else if (RelAccel.Y > 0.1)
+				{
+					Dodge(DODGE_Left);
+				}
+				else if (RelAccel.Y < -0.1)
+				{
+					Dodge(DODGE_Right);
+				}
+			}
+			
 			if ( DodgeDir < DODGE_Active )
 			{
 				OldDodge = DodgeDir;
@@ -5298,7 +5476,7 @@ state PlayerWalking
 				else 
 					DodgeMove = DodgeDir;
 			}
-	
+			
 			if (DodgeDir == DODGE_Done)
 			{
 				if ((Level != None) && (Level.Game != None))
@@ -6517,10 +6695,10 @@ exec function ParseLeftClick()
 				{
 					AISendEvent('MegaFutz', EAITYPE_Visual);
 					
-					if (!VMP.HasSkillAugment('LockpickPoisonIdentity'))
-					{
+					//if (!VMP.HasSkillAugment('LockpickPoisonIdentity'))
+					//{
 						AISendEvent('MegaFutz', EAITYPE_Audio, 2.5, 192);
-					}
+					//}
 				}
 				
 				VMP.MarkItemDiscovered(DeusExPickup(FrobTarget));
@@ -6569,9 +6747,10 @@ exec function ParseRightClick()
 	local int ViewIndex;
 	local Vector loc;
 	local AutoTurret turret;
-	local VMDCraftingAura HAura, MAura;
 	local Decoration oldCarriedDecoration;
+	local DeusExWeapon DXW;
    	local Inventory oldFirstItem, oldInHand;
+	local VMDCraftingAura HAura, MAura;
 	
 	if (RestrictInput())
 		return;
@@ -6582,6 +6761,7 @@ exec function ParseRightClick()
    	oldFirstItem = Inventory;
 	oldInHand = inHand;
 	oldCarriedDecoration = CarriedDecoration;
+	DXW = DeusExWeapon(InHand);
 	
 	//MADDERS: Do this if we're in the dark, as to identify us.
 	if ((VMDBufferDeco(FrobTarget) != None) && (VMDBufferDeco(FrobTarget).bEverNotFrobbed) && (!(AIGETLIGHTLEVEL(FrobTarget.Location) > 0.005)))
@@ -6614,6 +6794,15 @@ exec function ParseRightClick()
 			// 
 			// TODO: This logic may have to get more involved if/when 
 			// we start allowing other types of objects to get stacked.
+			
+			if ((DeusExPickup(FrobTarget) != None) && (DeusExPickup(FrobTarget).VMDHasPickupObjection(Self)))
+			{
+				return;
+			}
+			else if ((DeusExWeapon(FrobTarget) != None) && (DeusExWeapon(FrobTarget).VMDHasPickupObjection(Self)))
+			{
+				return;
+			}
 			
 			if (HandleItemPickup(FrobTarget, True) == False)
 				return;
@@ -6698,7 +6887,10 @@ exec function ParseRightClick()
 			{
 				if ((!DeusExMover(FrobTarget).bHighlight) || (!DeusExMover(FrobTarget).bFrobbable))
 				{
-					FlagReloading = (DeusExWeapon(InHand) != None && DeusExWeapon(InHand).IsInState('Reload'));
+					if (DXW != None)
+					{
+						FlagReloading = (DXW.IsInState('Reload') || (DXW.DualWieldPartner != None && DXW.DualWieldPartner.IsInState('Reload')));
+					}
 					HAura = VMDCraftingAura(FindInventoryType(class'VMDMechanicalCraftingAura'));
 					MAura = VMDCraftingAura(FindInventoryType(class'VMDMedicalCraftingAura'));
 					if ((HAura != None) && (HAura.bToolsRequired) && (VMDToolbox(InHand) != None))
@@ -6726,7 +6918,10 @@ exec function ParseRightClick()
 			}
 			else if ((Mover(FrobTarget) != None) && (DeusExMover(FrobTarget) == None))
 			{
-				FlagReloading = (DeusExWeapon(InHand) != None && DeusExWeapon(InHand).IsInState('Reload'));
+				if (DXW != None)
+				{
+					FlagReloading = (DXW.IsInState('Reload') || (DXW.DualWieldPartner != None && DXW.DualWieldPartner.IsInState('Reload')));
+				}
 				HAura = VMDCraftingAura(FindInventoryType(class'VMDMechanicalCraftingAura'));
 				MAura = VMDCraftingAura(FindInventoryType(class'VMDMedicalCraftingAura'));
 				if ((HAura != None) && (HAura.bToolsRequired) && (VMDToolbox(InHand) != None))
@@ -6755,7 +6950,10 @@ exec function ParseRightClick()
 	}
 	else
 	{
-		FlagReloading = (DeusExWeapon(InHand) != None && DeusExWeapon(InHand).IsInState('Reload'));
+		if (DXW != None)
+		{
+			FlagReloading = (DXW.IsInState('Reload') || (DXW.DualWieldPartner != None && DXW.DualWieldPartner.IsInState('Reload')));
+		}
 		HAura = VMDCraftingAura(FindInventoryType(class'VMDMechanicalCraftingAura'));
 		MAura = VMDCraftingAura(FindInventoryType(class'VMDMedicalCraftingAura'));
 		if ((HAura != None) && (HAura.bToolsRequired) && (VMDToolbox(InHand) != None))
@@ -6844,6 +7042,15 @@ function bool HandleItemPickup(Actor TFrobTarget, optional bool bSearchOnly)
 	DXW = DeusExWeapon(TFrobTarget);
 	TInv = Inventory(TFrobTarget);
 	
+	if (DXP != None && ((DXP.bCanHaveMultipleCopies && DXP.NumCopies < 1) || DXP.bDeleteMe))
+	{
+		return false;
+	}
+	if ((DXW != None) && (DXW.bDeleteMe))
+	{
+		return false;
+	}
+	
 	if ((VMP != None) && (TInv != None))
 	{
 		VMP.MarkItemDiscovered(TInv);
@@ -6863,7 +7070,6 @@ function bool HandleItemPickup(Actor TFrobTarget, optional bool bSearchOnly)
 	{
 		// If an object of this type already exists in the player's inventory *AND*
 		// the object is stackable, then we don't need to search.
-		
 		if ((FindInventoryType(TFrobTarget.Class) != None) && (TFrobTarget.IsA('Binoculars')))
 		{
 			ClientMessage(Sprintf(CanCarryOnlyOne, DeusExPickup(TFrobTarget).itemName));
@@ -6906,7 +7112,7 @@ function bool HandleItemPickup(Actor TFrobTarget, optional bool bSearchOnly)
 			//MADDERS, 1/30/21: Don't do this barf, thanks. Do this instead.
 			//--------------------
 			//MADDERS, 9/25/22: Don't waste ammo. Do this with all weapons now.
-			else if ((DXW != None) && (!DXW.VMDIsMeleeWeapon()) && (class<AmmoNone>(DXW.Default.AmmoName) == None)) // && (DXW.bHandToHand) && (!DXW.bInstantHit)
+			else if ((DXW != None) && (!DXW.VMDWeaponIsCustomized()) && (!DXW.VMDIsMeleeWeapon()) && (class<AmmoNone>(DXW.Default.AmmoName) == None)) // && (DXW.bHandToHand) && (!DXW.bInstantHit)
 			{
 				AmmoA = DeusExAmmo(FindInventoryType(DXW.AmmoName));
 				if ((AmmoA == None) && (class<DeusExAmmo>(DXW.AmmoName) != None))
@@ -7000,12 +7206,13 @@ function bool HandleItemPickup(Actor TFrobTarget, optional bool bSearchOnly)
 					switch(TSetting)
 					{
 						case 2:
-							bCopiesValid = (NumCopies < 2 && DeusExWeapon(TFrobTarget).VMDCanHaveMultipleWeapons());
+							bCopiesValid = ((NumCopies < 2 && DeusExWeapon(TFrobTarget).VMDCanHaveMultipleWeapons()) || NumCopies == 0);
 						break;
 						case 3:
-							bCopiesValid = (NumCopies < 1 && DeusExWeapon(TFrobTarget).VMDCanHaveMultipleWeapons());
-						break;
 						case 4:
+							bCopiesValid = ((NumCopies < 1 && DeusExWeapon(TFrobTarget).VMDCanHaveMultipleWeapons()) || NumCopies == 0);
+						break;
+						case 5:
 							bCopiesValid = false;
 						break;
 						default:
@@ -7100,9 +7307,10 @@ function bool HandleItemPickup(Actor TFrobTarget, optional bool bSearchOnly)
 							bCopiesValid = (NumCopies < 2 && DeusExPickup(TFrobTarget).VMDCanHaveMultipleStacks());
 						break;
 						case 3:
+						case 4:
 							bCopiesValid = (NumCopies < 1 && DeusExPickup(TFrobTarget).VMDCanHaveMultipleStacks());
 						break;
-						case 4:
+						case 5:
 							bCopiesValid = false;
 						break;
 						default:
@@ -7491,10 +7699,10 @@ function DoFrob(Actor Frobber, Inventory frobWith)
 		if (bWasSuperOwned)
 		{
 			AISendEvent('MegaFutz', EAITYPE_Visual);
-			if (VMP == None || !VMP.HasSkillAugment('LockpickPoisonIdentity'))
-			{
+			//if (VMP == None || !VMP.HasSkillAugment('LockpickPoisonIdentity'))
+			//{
 				AISendEvent('MegaFutz', EAITYPE_Audio, 2.5, 160);
-			}
+			//}
 		}
 		return;
 	}
@@ -7509,10 +7717,10 @@ function DoFrob(Actor Frobber, Inventory frobWith)
 	if (bWasSuperOwned)
 	{
 		AISendEvent('MegaFutz', EAITYPE_Visual);
-		if (VMP == None || !VMP.HasSkillAugment('LockpickPoisonIdentity'))
-		{
+		//if (VMP == None || !VMP.HasSkillAugment('LockpickPoisonIdentity'))
+		//{
 			AISendEvent('MegaFutz', EAITYPE_Audio, 2.5, 160);
-		}
+		//}
 	}
 	// alert NPCs that I'm messing with stuff
 	else if (bWasOwned)
@@ -7565,8 +7773,8 @@ exec function PutInHand(optional Inventory inv)
 			return;
 
 		// Can't put an active charged item in hand
-		if ((inv.IsA('ChargedPickup')) && (ChargedPickup(inv).IsActive()))
-			return;
+		//if ((inv.IsA('ChargedPickup')) && (ChargedPickup(inv).IsActive()))
+		//	return;
 	}
 
 	if (CarriedDecoration != None)
@@ -8500,12 +8708,23 @@ function GrabDecoration()
 	if (IsLeaning())
 		return;
 	
+	TDeco = DeusExDecoration(FrobTarget);
+	
 	// can't grab decorations while holding something else
 	if (InHand != None || CarriedDecoration != None)
 	{
 		if ((CarriedDecoration == None) && (VMDPOVDeco(InHand) == None) && (POVCorpse(InHand) == None) && (VMDBufferPlayer(Self) != None) && (VMDBufferPlayer(Self).bDecorationFrobHolster))
 		{
 			PutInHand(None);
+		}
+		if ((VMDPOVDeco(InHand) != None || CarriedDecoration != None) && TDeco != None)
+		{
+			DropDecoration();
+			if (VMDBufferPlayer(Self) != None)
+			{
+				VMDBufferPlayer(Self).VMDUpdateInventoryJank();
+			}
+			return;
 		}
 		ClientMessage(HandsFull);
 		return;
@@ -8517,7 +8736,6 @@ function GrabDecoration()
 		return;
 	}
 	
-	TDeco = DeusExDecoration(FrobTarget);
 	if ((TDeco != None) && (Weapon == None))
 	{
 		if (CanBeLifted(Decoration(FrobTarget)))
@@ -8527,7 +8745,7 @@ function GrabDecoration()
 			 	return;
 			}
 			
-			//MADDRES, 12/23/23: We might be owned by somebody!
+			//MADDERS, 12/23/23: We might be owned by somebody!
 			if ((FrobTarget.bOwned) && (VMDBufferDeco(FrobTarget) != None) && (VMDBufferDeco(FrobTarget).bSuperOwned))
 			{
 				AISendEvent('MegaFutz', EAITYPE_Visual);
@@ -8970,7 +9188,7 @@ exec function bool DropItem(optional Inventory inv, optional bool bDrop)
         	}
 		
 		// Don't allow active ChargedPickups to be dropped
-		if ((item.IsA('ChargedPickup')) && (ChargedPickup(item).IsActive()))
+		if ((item.IsA('ChargedPickup')) && (ChargedPickup(Item).NumCopies <= 1) && (ChargedPickup(item).IsActive()))
         	{
 			return False;
         	}
@@ -8996,8 +9214,11 @@ exec function bool DropItem(optional Inventory inv, optional bool bDrop)
 		if (item.IsA('DeusExPickup'))
 		{
 			// turn it off if it is on
-			if (DeusExPickup(item).bActive)
+			// MADDERS, 1/30/26: Stop deactivating charged pickups when dropped.
+			if ((DeusExPickup(item).bActive) && (ChargedPickup(Item) == None))
+			{
 				DeusExPickup(item).Activate();
+			}
 			
 			DeusExPickup(item).NumCopies--;
 			UpdateBeltText(item);	
@@ -9013,13 +9234,6 @@ exec function bool DropItem(optional Inventory inv, optional bool bDrop)
 				
 				OItem = Item;
 				item = Spawn(item.Class, Owner);
-				//MADDERS: Obsolete fossil from Amp system.
-				/*if ((SkilledTool(Item) != None) && (SkilledTool(OItem).NumCopies > 0))
-				{
-					SkilledTool(Item).NumCopies = SkilledTool(OItem).NumCopies+1;
-					SkilledTool(OItem).NumCopies = 0;
-					SkilledTool(OItem).Destroy();
-				}*/
 				//DeusExPickup(Item).VMDSignalDropUpdate(DeusExPickup(Item), DeusExPickup(OItem));
 			}
 			else
@@ -10192,9 +10406,16 @@ exec function PrevBeltItem()
 
 exec function ShowMainMenu()
 {
-	local DeusExRootWindow root;
 	local DeusExLevelInfo info;
+	local DeusExRootWindow root;
 	local MissionEndgame Script;
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Self);
+	if ((VMP != None) && (VMP.VMDTrainingLockedIn()))
+	{
+		return;
+	}
 	
 	if (bIgnoreNextShowMenu)
 	{
@@ -10290,7 +10511,12 @@ exec function EditFlags()
 {
 	if (!bCheatsEnabled)
 		return;
-
+	
+	if (class'VMDStaticFunctions'.Static.VMDGetMapName(Self) == "00_VMDTRAINING")
+	{
+		return;
+	}
+	
 	InvokeUIScreen(Class'FlagEditWindow');
 }
 
@@ -10304,7 +10530,12 @@ exec function InvokeConWindow()
 {
 	if (!bCheatsEnabled)
 		return;
-
+	
+	if (class'VMDStaticFunctions'.Static.VMDGetMapName(Self) == "00_VMDTRAINING")
+	{
+		return;
+	}
+	
 	InvokeUIScreen(Class'InvokeConWindow');
 }
 
@@ -10519,6 +10750,11 @@ exec function Legend()
 	if (!bCheatsEnabled)
 		return;
 
+	if (class'VMDStaticFunctions'.Static.VMDGetMapName(Self) == "00_VMDTRAINING")
+	{
+		return;
+	}
+	
 	InvokeUIScreen(Class'BehindTheCurtain');
 }
 
@@ -12727,7 +12963,7 @@ function TakeDamage(int Damage, Pawn instigatedBy, Vector hitlocation, Vector mo
 	
 	//MADDERS kit spending.
 	local bool bSelfEMP, bEMPImmunity, bProcDisarm, bPickupBlock;
-	local int i, TDamage, THand, TPos, TIndex, OldHealth, GateThresh;
+	local int i, TDamage, THand, TPos, TIndex, OldHealth, GateThresh, AugDamage;
 	local float ModMult, PickupMult, FDamage, BonusFDamage;
 	local DeusExWeapon IHDXW, DWP;
 	local Medkit Kit;
@@ -12896,16 +13132,22 @@ function TakeDamage(int Damage, Pawn instigatedBy, Vector hitlocation, Vector mo
 	//MADDERS: Holy fucking hack, batman!
 	if (DamageType == 'EMP' || DamageType == 'Shocked')
 	{
-		//MADDERS: Convert EMP and shocked damage to energy.
-		if ((ActualDamage < Damage) && (!VMP.bLastSplashWasDrone))
+		if (VMDBufferAugmentationManager(AugmentationSystem) != None)
 		{
-			if ((DamageType == 'EMP') && (Damage > 1999))
+			//MADDERS, 3/1/26: Stop restoring bio for shocked damage reduced by hazmat suits.
+			AugDamage = Damage * VMDBufferAugmentationManager(AugmentationSystem).VMDConfigureDamageMult(damageType, Damage, HitLocation);
+			
+			//MADDERS: Convert EMP and shocked damage to energy.
+			if ((AugDamage < Damage) && (!VMP.bLastSplashWasDrone))
 			{
-				Energy = FClamp(Energy + FMin(25.0, (Damage-ActualDamage) / 2), 0, EnergyMax);
-			}
-			else
-			{
-				Energy = FClamp(Energy + ((Damage-ActualDamage) / 2), 0, EnergyMax);
+				if ((DamageType == 'EMP') && (Damage > 1999))
+				{
+					Energy = FClamp(Energy + FMin(25.0, (Damage-AugDamage) / 2), 0, EnergyMax);
+				}
+				else
+				{
+					Energy = FClamp(Energy + ((Damage-AugDamage) / 2), 0, EnergyMax);
+				}
 			}
 		}
 		
@@ -15323,6 +15565,11 @@ exec function SetHUDBorderTranslucency(bool bNewTranslucency)
 
 function bool GetHUDBorderTranslucency()
 {
+	if (FlagBase.GetBool('VMDTutorialFlag1'))
+	{
+		return false;
+	}
+	
 	return bHUDBordersTranslucent;
 }
 
@@ -15341,6 +15588,11 @@ exec function SetHUDBackgroundTranslucency(bool bNewTranslucency)
 
 function bool GetHUDBackgroundTranslucency()
 {
+	if (FlagBase.GetBool('VMDTutorialFlag1'))
+	{
+		return false;
+	}
+	
 	return bHUDBackgroundTranslucent;
 }
 
@@ -15359,6 +15611,11 @@ exec function SetMenuTranslucency(bool bNewTranslucency)
 
 function bool GetMenuTranslucency()
 {
+	if (FlagBase.GetBool('VMDTutorialFlag1'))
+	{
+		return false;
+	}
+	
 	return bMenusTranslucent;
 }
 
