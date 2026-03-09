@@ -129,7 +129,7 @@ function CreateDescriptionWindow()
 	winDescription.SetSize( 557, 121 );
 	winDescription.SetPos( 7, 239 );
 	winDescription.SetTextMargins(5, 5);
-	winDescription.SetFont(Font'FontMenuHeaders');
+	winDescription.SetFont(Font'DXRFontMenuHeaders');
 	winDescription.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winDescription.SetTextColor(colDesc);
 }
@@ -163,8 +163,8 @@ function CreateItemListWindow()
 	lstItems.SetColumnWidth(2, 0);
 	lstItems.SetColumnAlignment(1, HALIGN_Left);
 	
-	lstItems.SetColumnFont(0, Font'FontMenuHeaders');
-	lstItems.SetColumnFont(1, Font'FontMenuHeaders');
+	lstItems.SetColumnFont(0, Font'DXRFontMenuHeaders');
+	lstItems.SetColumnFont(1, Font'DXRFontMenuHeaders');
 	
 	SetFocusWindow(lstItems);
 }
