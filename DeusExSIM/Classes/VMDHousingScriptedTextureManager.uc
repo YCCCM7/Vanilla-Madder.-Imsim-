@@ -19,9 +19,17 @@ var() ScriptedTexture TargetScriptedTexture;
 var config string SavedTexture; //, SavedPalette;
 var config byte SavedR, SavedG, SavedB;
 
+var string CurTexture;
+var byte CurR, CurG, CurB;
+
 simulated function BeginPlay()
 {
 	Super.BeginPlay();
+	
+	CurR = SavedR;
+	CurG = SavedG;
+	CurB = SavedB;
+	CurTexture = SavedTexture;
 	
 	InitTextureBullshit();
 }
@@ -33,8 +41,6 @@ function InitTextureBullshit()
 	if (TargetScriptedTexture != None)
 	{
 		TargetScriptedTexture.NotifyActor = Self;
-		
-		//CurDynamicPalette = new(None,'',RF_Transient) Class'ScriptedMonochromeTexture';
 		
 		StrName = string(Class.Name);
 		TrimChunk = Right(StrName, (3-(25-Len(StrName))));
@@ -49,9 +55,9 @@ function InitTextureBullshit()
 			
 			if (SavedR > 0 || SavedG > 0 || SavedB > 0)
 			{
-				CurDynamicPalette.MonochromeColor.R = SavedR;
-				CurDynamicPalette.MonochromeColor.G = SavedG;
-				CurDynamicPalette.MonochromeColor.B = SavedB;
+				CurDynamicPalette.MonochromeColor.R = CurR;
+				CurDynamicPalette.MonochromeColor.G = CurG;
+				CurDynamicPalette.MonochromeColor.B = CurB;
 			}
 			else
 			{
@@ -90,7 +96,7 @@ simulated event RenderTexture(ScriptedTexture Tex)
 			UseTex.ReplaceTexture(TexTar.CurLoadedTexture);
 			UseTex.Palette = TexTar.CurLoadedTexture.Palette;
 		}
-		//if (TexTar.CurLoadedPalette != None)
+		
 		if ((CurDynamicPalette != None) && (CurDynamicPalette != UseTex.MacroTexture))
 		{
 			UseTex.MacroTexture = CurDynamicPalette;
@@ -107,7 +113,7 @@ function PostBeginPlay()
 	Super.PostBeginPlay();
 	
 	//Part 1: Load texture.
-	TLoad = Texture(DynamicLoadObject(SavedTexture, class'Texture', True));
+	TLoad = Texture(DynamicLoadObject(CurTexture, class'Texture', True));
 	if (TLoad == None)
 	{
 		TLoad = Texture(DynamicLoadObject(DefaultTexture, class'Texture', False));
