@@ -6,7 +6,7 @@ class SodaCan extends DeusExPickup;
 //MADDERS additions
 var localized string MsgDrinkUnderwater;
 
-var() travel int SkinIndices[10]; //1-4.
+var() travel int SkinIndices[10]; //1-5.
 
 function VMDUpdatePropertiesHook()
 {
