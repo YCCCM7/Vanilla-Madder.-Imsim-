@@ -734,12 +734,20 @@ function AttemptSyringeRefund()
 
 function AttemptUnequip()
 {
-	if (Megh == None || !Megh.VMDMeghCanDropWeapon())
+	local int DropSlot;
+	
+	if (Megh == None)
 	{
 		return;
 	}
 	
-	if (Megh.VMDMeghDropWeapon())
+	DropSlot = Megh.VMDMeghCanDropWeapon();
+	if (DropSlot < 0)
+	{
+		return;
+	}
+	
+	if (Megh.VMDMeghDropWeapon(DropSlot))
 	{
 		Player.PlaySound(Sound'VMDMeghDropWeapon', SLOT_None,,, 512, MEGH.RandomPitch());
 	}
@@ -999,9 +1007,9 @@ defaultproperties
      RechargeButtonSize=(X=53,Y=15)
      
      HealthPos=(X=83,Y=207)
-     HealthSize=(X=117,Y=88)
+     HealthSize=(X=128,Y=88)
      EMPHealthPos=(X=286,Y=207)
-     EMPHealthSize=(X=117,Y=88)
+     EMPHealthSize=(X=128,Y=88)
      WeaponNamePos=(X=226,Y=77)
      WeaponNameSize=(X=124,Y=12)
      MagCountPos=(X=324,Y=102)
