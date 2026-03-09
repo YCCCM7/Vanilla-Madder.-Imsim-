@@ -69,6 +69,7 @@ var ElectronicDevices ED;
 var FlagTrigger FT;
 var OrdersTrigger OTrig;
 var SkillAwardTrigger SAT;
+var Teleporter Tele;
 var VMDCabinetCampActor TCamp;
 var VMDNGPlusPortal NGPortal;
 var WeaponBaton Bat;
@@ -165,6 +166,21 @@ static function FixConversationGiveItem(Conversation c, string fromName, Class<I
             		t.giveObject = to;
         	}
     	}
+}
+
+function FixDroneControlDoodad(Actor A, class<Mover> TClass, int TargetSeed)
+{
+	local Vector TDiff, MagicOffset, WorldCord;
+	local Mover TMover;
+	
+	if (A == None || TClass == None) return;
+	
+	TMover = Mover(FindActorBySeed(TClass, TargetSeed));
+	if (DeusExMover(TMover) != None)
+	{
+		DeusExMover(TMover).MinDamageThreshold = 60;
+		DeusExMover(TMover).bBulletImmune = True; //MADDERS, 11/10/25: Hack for sniper rifle breaking shit.
+	}
 }
 
 function Tick(float DT)
@@ -265,20 +281,6 @@ function Actor AddBSPPlug(vector SpawnLoc, float Radius, float Height)
 	}
 	
 	return A;
-}
-
-function Actor CreateHallucination(vector SpawnLoc, int UnlockIndex, bool bIsHidden)
-{
-	local VMDHallucination Hally;
-	
-	Hally = Spawn(class'VMDHallucination',,,SpawnLoc);
-	if (Hally != None)
-	{
-		Hally.UnlockIndex = UnlockIndex;
-		Hally.bHidden = bIsHidden;
-	}
-	
-	return Hally;
 }
 
 function bool GetFlagBool(name FlagName)
