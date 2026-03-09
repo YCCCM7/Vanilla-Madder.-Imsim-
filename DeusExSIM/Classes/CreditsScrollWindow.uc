@@ -640,8 +640,8 @@ defaultproperties
      blankLineHeight=15
      maxTileWidth=600
      maxTextWidth=550
-     fontHeader=Font'DeusExUI.FontConversationLargeBold'
-     fontText=Font'DeusExUI.FontConversationLarge'
+     fontHeader=Font'DXRFontConversationLargeBold'
+     fontText=Font'DXRFontConversationLarge'
      colHeader=(R=255,G=255,B=255)
      colText=(R=200,G=200,B=200)
      ScreenType=ST_Credits

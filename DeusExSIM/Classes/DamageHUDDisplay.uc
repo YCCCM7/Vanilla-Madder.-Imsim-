@@ -224,7 +224,7 @@ function DrawWindow(GC gc)
 		col.B = 0;
 		gc.EnableTranslucentText(True);
 		gc.SetTextColor(col);
-		gc.SetFont(Font'TechSmall');
+		gc.SetFont(Font'DXRTechSmallFix');
 		strInfo = Sprintf(msgAbsorbed, Int(absorptionPercent * 100.0));
 		gc.GetTextExtent(0, strW, strH, strInfo);
 		strX = (width - strW) / 2;
