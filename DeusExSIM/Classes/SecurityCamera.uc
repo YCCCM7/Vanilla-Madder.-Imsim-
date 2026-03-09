@@ -179,7 +179,7 @@ function TriggerEvent(bool bTrigger)
 		class'VMDStaticFunctions'.Static.EndStasisInAOE(Self, Location, 25*(SoundRadius+1));
 		AIStartEvent('Alarm', EAITYPE_Audio, SoundVolume/255.0, 25*(SoundRadius+1));
 		
-		VMP = VMDBufferPlayer(GetPlayerPawn());
+		VMP = GetLastVMP();
 		if (VMP != None)
 		{
 			VMP.VMDAttemptAddOwedInfamy(5, 'Alarm');
@@ -363,8 +363,8 @@ function Destroyed()
 	
 	Super.Destroyed();
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
-	if ((VMP != None) && (VMP.bCameraKillAlarm))
+	VMP = GetLastVMP();
+	if ((VMP != None) && (VMP.bCameraKillAlarm) && (bActive))
 	{
 		forEach AllActors(class'AlarmUnit', TAlarm)
 		{
@@ -495,7 +495,7 @@ function Tick(float deltaTime)
 				MultiSkins[2] = Texture'RedLightTex';
 				PlaySound(Sound'Beep6',,,, 1280, GSpeed);
 				
-				VMP = VMDBufferPlayer(GetPlayerPawn());
+				VMP = GetLastVMP();
 				if (VMP != None) DXRW = DeusExRootWindow(VMP.RootWindow);
 				if ((DXRW != None) && (VMP.HasSkillAugment('LockpickStealthBar')) && (DXRW.HUD != None) && (DXRW.HUD.LightGem != None))
 				{
