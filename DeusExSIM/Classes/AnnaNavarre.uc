@@ -16,6 +16,7 @@ function Carcass SpawnCarcass()
 		return Super.SpawnCarcass();
 	}
 	
+	DumpItemInventory();
 	Explode();
 
 	return None;
@@ -157,7 +158,6 @@ defaultproperties
      InitialInventory(0)=(Inventory=Class'DeusEx.WeaponAssaultGun')
      InitialInventory(1)=(Inventory=Class'DeusEx.Ammo762mm',Count=12)
      InitialInventory(2)=(Inventory=Class'DeusEx.WeaponCombatKnife')
-     BurnPeriod=5.000000
      bHasCloak=False
      CloakThreshold=100
      walkAnimMult=1.000000
