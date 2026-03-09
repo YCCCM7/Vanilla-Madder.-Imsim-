@@ -86,7 +86,7 @@ defaultproperties
      colBackgroundColor=(R=192,G=192,B=192)
      colTextDisabledBack=(R=255,G=255,B=255)
      colTextDisabledFore=(R=128,G=128,B=128)
-     fontText=Font'DeusExUI.FontSansSerif_8'
+     fontText=Font'DXRFontSansSerif_8'
      fontBaseLine=1
      fontAcceleratorLineHeight=1
 }

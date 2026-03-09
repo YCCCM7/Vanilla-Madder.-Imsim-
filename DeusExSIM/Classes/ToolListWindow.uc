@@ -60,5 +60,5 @@ defaultproperties
      colBackground=(R=255,G=255,B=255)
      colTextHighlight=(R=255,G=255,B=255)
      colHighlight=(B=128)
-     fontText=Font'DeusExUI.FontSansSerif_8'
+     fontText=Font'DXRFontSansSerif_8'
 }

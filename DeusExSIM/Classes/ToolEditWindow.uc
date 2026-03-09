@@ -97,5 +97,5 @@ defaultproperties
      colTextSelected=(R=255,G=255,B=255)
      colHighlight=(B=128)
      textureInsert=Texture'DeusExUI.UserInterface.ToolInsertCursor'
-     fontText=Font'DeusExUI.FontSansSerif_8'
+     fontText=Font'DXRFontSansSerif_8'
 }

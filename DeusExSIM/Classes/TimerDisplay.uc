@@ -48,7 +48,7 @@ event DrawWindow(GC gc)
 	Super.DrawWindow(gc);
 	
 	// Draw the timer
-	gc.SetFont(Font'FontComputer8x20_B');
+	gc.SetFont(Font'DXRFontComputer8x20_B');
 	gc.SetAlignments(HALIGN_Center, VALIGN_Bottom);
 	gc.EnableWordWrap(False);
 	
@@ -114,7 +114,7 @@ event DrawWindow(GC gc)
 	gc.DrawText(0, 0, width, height, str);
 	
 	// draw title
-	gc.SetFont(Font'TechSmall');
+	gc.SetFont(Font'DXRTechSmallFix');
 	gc.SetAlignments(HALIGN_Left, VALIGN_Top);
 	gc.DrawText(2, 2, width-2, height-2, message);
 }

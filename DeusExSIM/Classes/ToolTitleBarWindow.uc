@@ -101,6 +101,6 @@ defaultproperties
      colTitleBarInactive=(R=128,G=128,B=128)
      colTitleBarTextActive=(R=255,G=255,B=255)
      colTitleBarTextInactive=(R=192,G=192,B=192)
-     fontTitleBar=Font'DeusExUI.FontSansSerif_8_Bold'
+     fontTitleBar=Font'DXRFontSansSerif_8_Bold'
      textureAppIcon=Texture'DeusExUI.UserInterface.DeusExSmallIcon'
 }

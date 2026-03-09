@@ -220,5 +220,5 @@ function PostResult( int buttonNumber )
 
 defaultproperties
 {
-     fontMessageText=Font'DeusExUI.FontSansSerif_8'
+     fontMessageText=Font'DXRFontSansSerif_8'
 }

@@ -34,7 +34,7 @@ event InitWindow()
 
 defaultproperties
 {
-     fontText=Font'DeusExUI.FontSansSerif_8'
+     fontText=Font'DXRFontSansSerif_8'
      fontBaseLine=1
      fontAcceleratorLineHeight=1
 }

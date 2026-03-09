@@ -368,7 +368,7 @@ function ToolCheckboxWindow CreateToolCheckbox(int posX, int posY, String label,
 defaultproperties
 {
      colBackgroundColor=(R=192,G=192,B=192)
-     fontText=Font'DeusExUI.FontSansSerif_8'
+     fontText=Font'DXRFontSansSerif_8'
      textureMouse=Texture'DeusExUI.UserInterface.ToolWindowCursor'
      ScreenType=ST_Tool
 }
