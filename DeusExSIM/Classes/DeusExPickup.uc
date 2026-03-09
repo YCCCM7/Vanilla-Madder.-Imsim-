@@ -226,6 +226,12 @@ function bool VMDHasDropObjection()
 	return false;
 }
 
+//MADDERS, 11/24/25: New function based on false received item messages being an issue.
+function bool VMDHasPickupObjection(Actor Frobber)
+{
+	return false;
+}
+
 // MADDERS, 8/7/23: Turn off bBlockActors because it results in item clogging. Setting this in DeusExCarcass isn't nice, and also doesn't stop player exploits.
 function BecomePickup()
 {
@@ -276,7 +282,7 @@ function bool HandlePickupQuery( inventory Item )
 	local DeusExPlayer player;
 	local Inventory anItem;
 	
-	if ( Item.Class == Class )
+	if ( Item.Class == Class)
 	{
 		player = DeusExPlayer(Owner);
 		bResult = False;
@@ -518,6 +524,46 @@ singular function BaseChange()
 
 auto state Pickup
 {
+	singular function ZoneChange( ZoneInfo NewZone )
+	{
+		local float splashsize;
+		local actor splash;
+		local Vector TLoc;
+		local VMDWaterLevelActor TAct;
+		
+		if ((WaterZone(NewZone) != None) && (WaterZone(NewZone).OwningTrigger != None))
+		{
+			TAct = WaterZone(NewZone).OwningTrigger.WaterLevelActor;
+		}
+		
+		if ((NewZone.bWaterZone) && (!Region.Zone.bWaterZone)) 
+		{
+			splashSize = 0.000025 * Mass * (250 - 0.5 * Velocity.Z);
+			if (NewZone.EntrySound != None)
+			{
+				PlaySound(NewZone.EntrySound, SLOT_Interact, splashSize);
+			}
+			
+			if (NewZone.EntryActor != None)
+			{
+				TLoc = Location;
+				if (TAct != None)
+				{
+					TLoc.Z = TAct.Location.Z;
+				}
+				splash = Spawn(NewZone.EntryActor,,, TLoc); 
+				if (splash != None)
+				{
+					splash.DrawScale = 2 * splashSize;
+					if (TAct != None)
+					{
+						Splash.SetBase(TAct);
+					}
+				}
+			}
+		}
+	}
+	
 	// if we hit the ground fast enough, break it, smash it!!!
 	function Landed(Vector HitNormal)
 	{
@@ -589,6 +635,7 @@ auto state Pickup
 				Pickup(Copy).PickupFunction(Pawn(Other));
 			}
 			
+			SetLocation(Pawn(Other).Location);
 			SetPhysics(PHYS_Interpolating);
 			Velocity = vect(0,0,0);	// Prevent items with momentum from falling out of world.
 		}
@@ -613,7 +660,7 @@ simulated function bool UpdateInfo(Object winObject)
 	if (winInfo == None)
 		return False;
 	
-	winInfo.SetTitle(itemName);
+	winInfo.SetTitle(VMDGetItemName());
 	winInfo.SetText(Description $ winInfo.CR() $ winInfo.CR());
 	
 	if ((bCanHaveMultipleCopies) && (NumCopies > 0))
