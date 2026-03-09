@@ -241,6 +241,7 @@ function UpdateInfo()
 
 function EquipCurrentItem()
 {
+	local int DropSlot;
 	local DeusExWeapon OldDXW, DXW, DroppedWeapon;
 	local DeusExAmmo OldDXA, DXA;
 	local VMDMenuMEGHWeaponTile TarTile;
@@ -250,9 +251,10 @@ function EquipCurrentItem()
 	if ((VMP != None) && (Megh != None) && (TarTile != None) && (TarTile.CurItem != None))
 	{
 		DroppedWeapon = Megh.FirstWeapon();
-		if (Megh.VMDMeghCanDropWeapon())
+		DropSlot = Megh.VMDMeghCanDropWeapon();
+		if (DropSlot > -1)
 		{
-			if (Megh.VMDMeghDropWeapon())
+			if (Megh.VMDMeghDropWeapon(DropSlot))
 			{
 				//MADDERS, 8/7/23: Redundant because 
 				//Player.PlaySound(Sound'VMDMeghDropWeapon', SLOT_None,,, 512, MEGH.RandomPitch());
@@ -422,11 +424,21 @@ function EquipCurrentItem()
 
 function UnequipCurrentItem()
 {
-	if ((Megh != None) && (Megh.VMDMeghCanDropWeapon()))
+	local int DropSlot;
+	
+	if (Megh != None)
 	{
-		if (Megh.VMDMeghDropWeapon())
+		DropSlot = Megh.VMDMeghCanDropWeapon();
+		if (DropSlot > -1)
 		{
-			Player.PlaySound(Sound'VMDMeghDropWeapon', SLOT_None,,, 512, MEGH.RandomPitch());
+			if (Megh.VMDMeghDropWeapon(DropSlot))
+			{
+				Player.PlaySound(Sound'VMDMeghDropWeapon', SLOT_None,,, 512, MEGH.RandomPitch());
+			}
+			else
+			{
+				return;
+			}
 		}
 		else
 		{
