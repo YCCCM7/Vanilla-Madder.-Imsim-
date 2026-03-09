@@ -95,7 +95,7 @@ function CreateImagesList()
 	lstImages.SetColumnWidth(0, 150);
 	lstImages.SetColumnWidth(1, 34);
 	lstImages.SetColumnType(2, COLTYPE_Float);
-	lstImages.SetColumnFont(1, Font'FontHUDWingDings');
+	lstImages.SetColumnFont(1, Font'DXRFontHUDWingDings');
 }
 
 // ----------------------------------------------------------------------
