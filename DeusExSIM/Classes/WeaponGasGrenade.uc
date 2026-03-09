@@ -157,7 +157,7 @@ defaultproperties
      SelectSound=Sound'DeusExSounds.Weapons.GasGrenadeSelect'
      InventoryGroup=21
      bNameCaseSensitive=False
-     ItemName="Gas Grenade"
+     ItemName="Tear Gas Grenade"
      PlayerViewOffset=(X=28.000000,Y=-13.000000,Z=-19.000000)
      PlayerViewMesh=LodMesh'DeusExItems.GasGrenade'
      LeftPlayerViewMesh=LodMesh'GasGrenadeLeft'
