@@ -237,7 +237,7 @@ function UpdateHighlightedPos()
 					DMult = Player.CombatDifficulty;
 				}
 				
-				if (Player.HealthTorso <= (Player.PoisonDamage * 2.0 * DMult) * 2.0)
+				if (Player.HealthTorso <= (Player.PoisonDamage * 2.0 * DMult) * 4.0)
 				{
 					TStr = StrUrgent[1];
 				}
