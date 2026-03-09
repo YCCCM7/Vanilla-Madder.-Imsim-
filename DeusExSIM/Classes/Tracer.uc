@@ -4,7 +4,7 @@
 class Tracer extends DeusExProjectile;
 
 var int TracePos;
-var Vector TracerEndPoints[10];
+var Vector TracerEndPoints[11];
 
 function int Sign(float InVal)
 {
@@ -56,7 +56,7 @@ simulated function Tick(float deltaTime)
 	
 	Super.Tick(deltaTime);
 	
-	//MADDRES, 6/24/23: Projectiles = scary. True story.
+	//MADDERS, 6/24/23: Projectiles = scary. True story.
 	if (!bSpentStress)
 	{
 		if (bStuck || DeusExPlayer(Owner) != None)
@@ -98,7 +98,7 @@ simulated function Tick(float deltaTime)
 	
 	if (TracerEndPoints[0] != HackVect)
 	{
-		if (ComplexSign(Location - TracerEndPoints[TracePos]) == ComplexSign(Velocity))
+		if (ComplexSign(Location - TracerEndPoints[TracePos]) == ComplexSign(Velocity) || VSize(Velocity) < 1)
 		{
 			TracePos += 1;
 			if (TracePos >= ArrayCount(TracerEndPoints) || TracerEndPoints[TracePos] == HackVect)
