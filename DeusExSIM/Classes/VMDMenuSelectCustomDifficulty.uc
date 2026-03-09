@@ -130,7 +130,7 @@ event InitWindow()
 	
 	LoadPreset(2);
 	
-	AddTimer(0.1, false,, 'GiveStartTip');
+	//AddTimer(0.1, false,, 'GiveStartTip');
 }
 
 function CreateLabelWindow()
@@ -240,9 +240,11 @@ function CreatePresetButtons()
 
 function LoadPreset(int PresetIndex)
 {
+	local bool bDXRando;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Player);
+	bDXRando = class'VMDStaticFunctions'.Static.UsingDXRando(VMP);
 	
 	//All health and timers match (EDIT: Except condemned), but HP slider is always 1... Except for Condemned.
 	DamageSlider.SetValue(PresetIndex);
@@ -285,8 +287,11 @@ function LoadPreset(int PresetIndex)
 			SetRowVariable(VMDGetSettingIndex("Infamy Mercenaries"), 1); //Bounty hunters enabled.
 			SetRowVariable(VMDGetSettingIndex("Infamy Mercenary Limit"), 0); //Bounty hunter quantity of 1. Nightmare baby mode.
 			SetRowVariable(VMDGetSettingIndex("Loot Swapping"), 1); //Reduce loot.
-			SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction"), 1); //Reduce naked solutions by 25%.
-			SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 13); //All missions applicable.
+			if (!bDXRando)
+			{
+				SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction"), 1); //Reduce naked solutions by 25%.
+				SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 13); //All missions applicable.
+			}
 			SetRowVariable(VMDGetSettingIndex("Enemy Damage Gate"), 1); //Enemy damage gate enabled.
 			SetRowVariable(VMDGetSettingIndex("Advanced Limb Damage"), 1); //Advanced limb damage enabled.
 			SetRowVariable(VMDGetSettingIndex("Computer Visibility"), 1); //Enable computer visibility. It's at least realistic.
@@ -321,8 +326,11 @@ function LoadPreset(int PresetIndex)
 			SetRowVariable(VMDGetSettingIndex("Loot Swap Severity"), 1); //Reduce to degree 2.
 			SetRowVariable(VMDGetSettingIndex("Enemy Damage Gate"), 1); //Enemy damage gate enabled.
 			SetRowVariable(VMDGetSettingIndex("Damage Gate Threshold"), 2); //-100 gate break threshold.
-			SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction"), 2); //Reduce naked solutions by 50%.
-			SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 13); //All missions applicable.
+			if (!bDXRando)
+			{
+				SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction"), 2); //Reduce naked solutions by 50%.
+				SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 13); //All missions applicable.
+			}
 			SetRowVariable(VMDGetSettingIndex("Advanced Limb Damage"), 1); //Advanced limb damage enabled.
 			SetRowVariable(VMDGetSettingIndex("Boss Deathmatch"), 1); //Boss deathmatch enabled.
 			SetRowVariable(VMDGetSettingIndex("M04 Mortality"), 1); //Paul mortality enabled.
@@ -356,15 +364,20 @@ function LoadPreset(int PresetIndex)
 			SetRowVariable(VMDGetSettingIndex("Infamy Forgiveness"), 0); //Infamy forgiveness 0 points. Good luck.
 			SetRowVariable(VMDGetSettingIndex("Infamy Mercenaries"), 1); //Bounty hunters enabled.
 			SetRowVariable(VMDGetSettingIndex("Infamy Mercenary Limit"), 2); //Bounty hunter quantity of 3. Gallows and Condemned exclusive.
-			SetRowVariable(VMDGetSettingIndex("Infamy Mines"), 1); //Infamy places extra mines at various spots. Yikes.
+			//MADDERS, 11/22/25: Stop using infamy mines, it's too redundant vs NSR.
+			//SetRowVariable(VMDGetSettingIndex("Infamy Mines"), 1); //Infamy places extra mines at various spots. Yikes.
 			//MADDERS, 2/24/25: Don't reduce ammo. We don't need it.
 			//SetRowVariable(VMDGetSettingIndex("Ammo Reduction"), 1); //Ammo reduction enabled.
 			SetRowVariable(VMDGetSettingIndex("Loot Swapping"), 2); //DELETE loot.
 			SetRowVariable(VMDGetSettingIndex("Loot Swap Severity"), 1); //Reduce to degree 2.
 			SetRowVariable(VMDGetSettingIndex("Enemy Damage Gate"), 1); //Enemy damage gate enabled.
 			SetRowVariable(VMDGetSettingIndex("Damage Gate Threshold"), 2); //-100 gate break threshold.
-			SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction"), 3); //Reduce naked solutions by 75%.
-			SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 6); //M08 end duration, which is all missions until infamy grenades will probably set in.
+			if (!bDXRando)
+			{
+				SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction"), 3); //Reduce naked solutions by 75%.
+				//SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 6); //M08 end duration, which is all missions until infamy grenades will probably set in.
+				SetRowVariable(VMDGetSettingIndex("Naked Solution Reduction Duration"), 13); //UPDATE: Just keep going with it.
+			}
 			SetRowVariable(VMDGetSettingIndex("Advanced Limb Damage"), 1); //Advanced limb damage enabled.
 			SetRowVariable(VMDGetSettingIndex("Boss Deathmatch"), 1); //Boss deathmatch enabled.
 			SetRowVariable(VMDGetSettingIndex("M04 Mortality"), 1); //Paul mortality enabled.
@@ -472,7 +485,7 @@ function CreateDescriptionWindow()
 	winDescription.SetSize( WinDescriptionSize.X, WinDescriptionSize.Y );
 	winDescription.SetPos( WinDescriptionPos.X, WinDescriptionPos.Y );
 	winDescription.SetTextMargins(5, 5);
-	winDescription.SetFont(Font'FontMenuHeaders');
+	winDescription.SetFont(Font'DXRFontMenuHeaders');
 	winDescription.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 	winDescription.SetTextColor(colDesc);
 }
@@ -495,8 +508,8 @@ function CreateItemListWindow()
 	lstItems.SetColumnWidth(2, 0);
 	lstItems.SetColumnAlignment(1, HALIGN_Left);
 	
-	lstItems.SetColumnFont(0, Font'FontMenuHeaders');
-	lstItems.SetColumnFont(1, Font'FontMenuHeaders');
+	lstItems.SetColumnFont(0, Font'DXRFontMenuHeaders');
+	lstItems.SetColumnFont(1, Font'DXRFontMenuHeaders');
 	//lstItems.SetSortColumn(0, False);
 	//lstItems.EnableAutoSort(True);
 	
@@ -890,14 +903,14 @@ function bool ButtonActivated( Window buttonPressed )
 
 function GiveStartTip()
 {
-	if ((VMDBufferPlayer(Player) == None) || (!VMDBufferPlayer(Player).bGaveNewGameTips))
+	/*if ((VMDBufferPlayer(Player) == None) || (!VMDBufferPlayer(Player).bGaveNewGameTips))
 	{
 		root.MessageBox(PlayerGuideTipHeader, PlayerGuideTipText, 1, False, Self);
 	}
 	else
-	{
+	{*/
 		bGavePlayerGuideTip = true;
-	}
+	//}
 }
 
 function GiveTargetedTip(int TarArray)
