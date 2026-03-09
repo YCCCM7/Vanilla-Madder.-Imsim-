@@ -17,4 +17,10 @@ defaultproperties
      colNoteTextNormal=(R=50,G=50)
      colNoteTextFocus=(R=0,G=0)
      colNoteBackground=(R=32,G=32)
+     
+     RelatedMapURL="09_NYC_ShipBelow"
+     RevisionImageTextureLoadIDs(0)="RevDataVaultImages.Revision_Image09_NYC_Ship_Bttm_1"
+     RevisionImageTextureLoadIDs(1)="RevDataVaultImages.Revision_Image09_NYC_Ship_Bttm_2"
+     RevisionImageTextureLoadIDs(2)="RevDataVaultImages.Revision_Image09_NYC_Ship_Bttm_3"
+     RevisionImageTextureLoadIDs(3)="RevDataVaultImages.Revision_Image09_NYC_Ship_Bttm_4"
 }

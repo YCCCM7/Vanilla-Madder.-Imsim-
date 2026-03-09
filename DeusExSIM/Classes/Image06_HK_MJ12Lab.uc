@@ -16,4 +16,10 @@ defaultproperties
      colNoteTextNormal=(R=50,G=50)
      colNoteTextFocus=(R=0,G=0)
      colNoteBackground=(R=32,G=32)
+     
+     RelatedMapURL="06_HongKong_MJ12Lab"
+     RevisionImageTextureLoadIDs(0)="RevDataVaultImages.Revision_Image06_HK_MJ12Lab_1"
+     RevisionImageTextureLoadIDs(1)="RevDataVaultImages.Revision_Image06_HK_MJ12Lab_2"
+     RevisionImageTextureLoadIDs(2)="RevDataVaultImages.Revision_Image06_HK_MJ12Lab_3"
+     RevisionImageTextureLoadIDs(3)="RevDataVaultImages.Revision_Image06_HK_MJ12Lab_4"
 }

@@ -30,4 +30,10 @@ defaultproperties
      colNoteTextNormal=(R=50,G=50)
      colNoteTextFocus=(R=0,G=0)
      colNoteBackground=(R=32,G=32)
+     
+     RelatedMapURL="11_Paris_Cathedral"
+     RevisionImageTextureLoadIDs(0)="RevDataVaultImages.Revision_Image11_Paris_Cathedral_1"
+     RevisionImageTextureLoadIDs(1)="RevDataVaultImages.Revision_Image11_Paris_Cathedral_2"
+     RevisionImageTextureLoadIDs(2)="RevDataVaultImages.Revision_Image11_Paris_Cathedral_3"
+     RevisionImageTextureLoadIDs(3)="RevDataVaultImages.Revision_Image11_Paris_Cathedral_4"
 }
