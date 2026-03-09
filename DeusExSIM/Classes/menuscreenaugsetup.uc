@@ -116,7 +116,7 @@ function CreateAugButtons()
          }
          btnAugChoice[iButtonIndex].SetWidth(163);
          btnAugChoice[iButtonIndex].SetHelpText(curAug.MPInfo);         
-         btnAugChoice[iButtonIndex].fontButtonText = font'FontMenuSmall';
+         btnAugChoice[iButtonIndex].fontButtonText = font'DXRFontMenuSmall';
 
          ChoiceNames[iButtonIndex] = String(CurAug.Class.Name);
       }
