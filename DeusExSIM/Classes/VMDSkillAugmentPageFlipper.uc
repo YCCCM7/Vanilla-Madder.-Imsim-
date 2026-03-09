@@ -67,7 +67,7 @@ defaultproperties
      DefBackward(1)=Texture'SkillAugmentPageBackward'
      DefForward(0)=Texture'SkillAugmentPageForwardHighlight'
      DefForward(1)=Texture'SkillAugmentPageForward'
-     fontButtonText=Font'DeusExUI.FontMenuTitle'
+     fontButtonText=Font'DXRFontMenuTitle'
      buttonHeight=80
      minimumButtonWidth=16
 }
