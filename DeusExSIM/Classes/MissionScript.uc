@@ -38,7 +38,7 @@ function PostPostBeginPlay()
 function InitStateMachine()
 {
 	local DeusExLevelInfo info;
-
+	
 	Player = DeusExPlayer(GetPlayerPawn());
 
 	foreach AllActors(class'DeusExLevelInfo', info)
@@ -149,32 +149,6 @@ function FirstFrame()
 		}
 	}
 	
-	// print the mission startup text only once per map
-	flagName = Player.rootWindow.StringToName("M"$Caps(dxInfo.mapName)$"_StartupText");
-	if (!flags.GetBool(flagName) && (dxInfo.startupMessage[0] != ""))
-	{
-		for (i=0; i<ArrayCount(dxInfo.startupMessage); i++)
-			DeusExRootWindow(Player.rootWindow).hud.startDisplay.AddMessage(dxInfo.startupMessage[i]);
-		DeusExRootWindow(Player.rootWindow).hud.startDisplay.StartMessage();
-		flags.SetBool(flagName, True);
-	}
-	
-	if (DXInfo.MissionNumber >= 0)
-	{
-		flagName = Player.rootWindow.StringToName("M"$dxInfo.MissionNumber$"MissionStart");
-		if (!flags.GetBool(flagName))
-		{
-			// Remove completed Primary goals and all Secondary goals
-			Player.ResetGoals();
-			
-			// Remove any Conversation History.
-			Player.ResetConversationHistory();
-			
-			// Set this flag so we only get in here once per mission.
-			flags.SetBool(flagName, True);
-		}
-	}
-	
 	VMP = VMDBufferPlayer(Player);
 	if (VMP != None)
 	{
@@ -209,7 +183,7 @@ function Timer()
 	if (flags == None)
 	{
 		InitStateMachine();
-
+		
 		// Don't want to do this if the user just loaded a savegame
 		if ((player != None) && (flags.GetBool('PlayerTraveling')))
 			FirstFrame();
