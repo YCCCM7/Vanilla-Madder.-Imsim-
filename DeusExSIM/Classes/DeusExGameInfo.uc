@@ -4,8 +4,8 @@
 class DeusExGameInfo expands GameInfo
 	config;
 
-var Float PauseStartTime;
-var Float PauseEndTime;
+var Float PauseStartTime, PauseEndTime;
+var PlayerPawn LastPlayer;
 
 // ----------------------------------------------------------------------
 // Login()
@@ -47,6 +47,7 @@ event playerpawn Login
 	}
 	
 	player = DeusExPlayer(Super.Login(Portal, Options, Error, SpawnClass));
+	LastPlayer = Player;
 	
 	// If we're traveling across a map on the same mission, 
 	// nuke the player's crap and 
@@ -71,7 +72,7 @@ event playerpawn Login
 		}
 		else
 		{
-			InTeam    = GetIntOption( Options, "Team", 0 ); // Multiplayer now, defaults to Team_Unatco=0
+			InTeam = GetIntOption( Options, "Team", 0 ); // Multiplayer now, defaults to Team_Unatco=0
          		if (Level.NetMode == NM_Standalone)
 			{
             			StartSpot = FindPlayerStart( None, InTeam, Portal );
@@ -289,6 +290,27 @@ event DetailChange()
 	}
 }
 
+function bool IsRelevant( actor Other )
+{
+	//MADDERS, 12/14/25: Let this be filtered by MS instead.
+	if ((ScriptedPawn(Other) != None) && (!ScriptedPawn(Other).bNetSpecial))
+	{
+		return true;
+	}
+	
+	//MADDERS, 2/24/26: Let this be handled by probabilities instead.
+	if (Decoration(Other) != None)
+	{
+		return true;
+	}
+	if (Inventory(Other) != None)
+	{
+		return true;
+	}
+	
+	return Super.IsRelevant(Other);
+}
+
 event InitGame( string Options, out string Error )
 {
 	local string InOpt;
@@ -304,11 +326,11 @@ event InitGame( string Options, out string Error )
 
 	if (TempDifficulty < 1.5)
 		Difficulty = 0;
-	else if (TempDifficulty < 4.0)
+	else if (TempDifficulty < 2.0)
 		Difficulty = 1;
-	else if (TempDifficulty <= 4.0)
+	else if (TempDifficulty < 4.0)
 		Difficulty = 2;
-	else if (TempDifficulty > 4.0)
+	else if (TempDifficulty >= 4.0)
 		Difficulty = 3;
 }
 
@@ -358,14 +380,14 @@ function bool IsCassandraLevel()
 function SendPlayer( PlayerPawn aPlayer, string URL )
 {
 	//MADDERS, 8/8/25: This needs to be a map fix for this map, but Revision's maps aren't ours to ship... Gah.
-	if ((URL ~= "12_VANDENBERG_CMD") && (Level.TimeSeconds < 1.0))
+	//MADDERS, 11/10/25: This is now redundant with fast map fixer. Thank god.
+	/*if ((URL ~= "12_VANDENBERG_CMD") && (Level.TimeSeconds < 1.0))
 	{
 		return;
-	}
+	}*/
 	
 	if ((DeusExPlayer(APlayer) != None) && (DeusExPlayer(APlayer).FlagBase != None) && (DeusExPlayer(APlayer).FlagBase.GetBool('VMDPlayerTraveling')))
 	{
-		Log("STILL TRAVELING! CANCELING!");
 		return;
 	}
 	
@@ -376,6 +398,66 @@ function SendPlayer( PlayerPawn aPlayer, string URL )
 
 static function SetupMusic(DeusExPlayer player)
 {
+}
+
+function NavigationPoint FindPlayerStart( Pawn Player, optional byte InTeam, optional string incomingName )
+{
+	local DeusExLevelInfo DXInfo;
+	local PlayerStart Dest;
+	local Teleporter Tel;
+	local VMDBufferPlayer VMP;
+	
+	foreach AllActors(class'DeusExLevelInfo', DXInfo)
+	{
+		break;
+	}
+	
+	VMP = VMDBufferPlayer(LastPlayer);
+	if (DXInfo == None || !(DXInfo.MapName ~= "00_VMDTraining") || VMP == None)
+	{
+		return Super.FindPlayerStart(Player, InTeam, IncomingName);
+	}
+	else
+	{
+		if ((VMP.Phase2TrainingFlags & 1) == 0)
+		{
+			return Super.FindPlayerStart(Player, InTeam, IncomingName);
+		}
+		else
+		{
+			if (incomingName != "")
+			{
+				foreach AllActors(class'Teleporter', Tel)
+				{
+					if (string(Tel.Tag) ~= incomingName)
+					{
+						return Tel;
+					}
+				}
+			}
+			
+			foreach AllActors(class 'PlayerStart', Dest)
+			{
+				if ((Dest.bSinglePlayerStart) && (!Dest.bEnabled))
+				{
+					return Dest;
+				}
+			}
+			
+			// if none, check for any that aren't enabled
+			log("WARNING: All single player starts were disabled - picking one anyway!");
+			foreach AllActors(class 'PlayerStart', Dest)
+			{
+				if (Dest.bSinglePlayerStart)
+				{
+					return Dest;
+				}
+			}
+			log("No single player start found");
+		}
+	}
+	
+	return None;
 }
 
 defaultproperties
