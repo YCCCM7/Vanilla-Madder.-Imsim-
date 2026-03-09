@@ -3,7 +3,7 @@
 //=============================================================================
 class VialAmbrosia extends DeusExPickup;
 
-var localized String msgNoEffect;
+var localized String MsgNoEffect, MsgActualEffect;
 
 state Activated
 {
@@ -14,14 +14,40 @@ state Activated
 
 	function BeginState()
 	{
+		local float GSpeed;
 		local DeusExPlayer player;
+		local VMDBufferPlayer VMP;
 		
 		Super.BeginState();
-
+		
 		player = DeusExPlayer(Owner);
-		//if (player != None)
-		//	player.ClientMessage(msgNoEffect);
-
+		VMP = VMDBufferPlayer(Player);
+		if (player != None)
+		{
+			if (VMP == None || !VMP.bKillswitchEngaged)
+			{
+				Player.ClientMessage(MsgNoEffect);
+			}
+			else
+			{
+				if ((Level != None) && (Level.Game != None))
+				{
+					GSpeed = Level.Game.GameSpeed;
+				}
+				
+				if (VMP.HeadRegion.Zone.bWaterZone)
+				{
+					VMP.PlaySound(sound'CloakUp', SLOT_None,,, 256, GSpeed);
+				}
+				else
+				{
+					VMP.PlaySound(sound'CloakUp', SLOT_None,,, 256, 1.3 * GSpeed);
+				}
+				Player.ClientMessage(MsgActualEffect);
+				
+				VMP.VMDGiveBuffType(class'AmbrosiaBuffAura', class'AmbrosiaBuffAura'.Default.Charge);
+			}
+		}
 		UseOnce();
 	}
 Begin:
@@ -29,10 +55,11 @@ Begin:
 
 defaultproperties
 {
-     M_Activated="You drink the %s... strange... nothing happens"
+     M_Activated="You drink the %s..."
      MsgCopiesAdded="You found %d %ss"
      
-     msgNoEffect="Strange... nothing happens..."
+     MsgNoEffect="Strange... nothing happens..."
+     MsgActualEffect="...What? You feel your augs come back to life..."
      maxCopies=10
      bCanHaveMultipleCopies=True
      bActivatable=True
