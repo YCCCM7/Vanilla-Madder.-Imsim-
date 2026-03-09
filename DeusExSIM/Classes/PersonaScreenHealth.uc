@@ -42,7 +42,7 @@ var localized string ShowHealthInfoLabel, ShowStatInfoLabel,
 			StrHungerDesc[3],
 			StrBloodSmellDesc[4], StrFoodSmellDesc[6], StrZymeSmellDesc[2], StrSmokeSmellDesc[4],
 			StrAddictionDesc[4], StrWithdrawalDesc[5], StrSubstanceNames[6],
-			StrCombatStimDesc[3], StrMedigelDesc[2], StrPharmacistDesc[2], StrSodaBuffDesc[2], StrCandyBuffDesc[2], StrCigarettesBuffDesc[2], StrZymeBuffDesc[2],
+			StrCombatStimDesc[3], StrMedigelDesc[2], StrPharmacistDesc[2], StrSodaBuffDesc[2], StrCandyBuffDesc[2], StrCigarettesBuffDesc[2], StrZymeBuffDesc[2], StrAmbrosiaBuffDesc[2],
 			StrAdaptiveArmorDesc[2], StrBallisticArmorDesc[2], StrHazmatSuitDesc[2], StrRebreatherDesc[2], StrTechGogglesDesc[2],
 			StrInebriationDesc[2],
 			StrRollCooldownDesc[2], StrDodgeRollCooldownDesc[2],
@@ -51,14 +51,14 @@ var localized string ShowHealthInfoLabel, ShowStatInfoLabel,
 var Window LastOverdoseIcons[3], LastPoisonIcon, LastFireIcon, LastNanoVirusIcon, LastDeathNegateIcon,
 		LastKillswitchIcon, LastMayhemIcon, LastMedkitReductionIcon, LastHungerIcon,
 		LastSmellIcons[4], LastAddictionIcons[5], LastCombatStimIcon, LastMedigelIcon,
-		LastPharmacistIcon, LastSodaIcon, LastCandyIcon, LastCigarettesIcon, LastZymeIcon, LastDrunkIcon,
+		LastPharmacistIcon, LastSodaIcon, LastCandyIcon, LastCigarettesIcon, LastZymeIcon, LastDrunkIcon, LastAmbrosiaIcon,
 		LastBallisticIcon, LastHazmatIcon, LastTechGogglesIcon, LastRebreatherIcon, LastAdaptiveArmorIcon,
 		LastRollIcon, LastDodgeRollIcon, LastStressIcon;
 
 var PersonaNormalTextWindow LastOverdoseStatuses[3], LastPoisonStatus, LastFireStatus, LastNanoVirusStatus, LastDeathNegateStatus,
 				LastKillswitchStatus, LastMayhemStatus, LastMedkitReductionStatus, LastHungerStatus,
 				LastSmellStatuses[4], LastAddictionStatuses[5], LastCombatStimStatus, LastMedigelStatus,
-				LastPharmacistStatus, LastSodaStatus, LastCandyStatus, LastCigarettesStatus, LastZymeStatus, LastDrunkStatus,
+				LastPharmacistStatus, LastSodaStatus, LastCandyStatus, LastCigarettesStatus, LastZymeStatus, LastDrunkStatus, LastAmbrosiaStatus,
 				LastBallisticStatus, LastHazmatStatus, LastTechGogglesStatus, LastRebreatherStatus, LastAdaptiveArmorStatus,
 				LastRollStatus, LastDodgeRollStatus, LastStressStatus;
 var int LastStatusCount, CurStatusCount;
@@ -905,7 +905,7 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 	local float OverdoseWeight, BurnTime, KSTime, KSTimeLeft, HungerTimeLeft, HungerPercent, SmellMults[2], DMult, DMult2, SkillValue, SkillValue2, TMath;
 	local string TStr[2], KSBarfStr[2], StressBarfStr;
 	local VMDBufferPlayer VMP;
-	local VMDFakeBuffAura Auras[6];
+	local VMDFakeBuffAura Auras[7];
 	local MedigelAura GelAura;
 	local ChargedPickup TPickup;
 	
@@ -1168,6 +1168,17 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 			TStr[1] = TStr[1]$CR()$StrKillswitchDesc[2]@KSBarfStr[1];
 		}
 		AddStatusListing(bUpdateOnly, LastKillswitchIcon, LastKillswitchStatus, Texture'StatusIconKillswitch', TStr[0]$CR()$TStr[1]);
+	}
+	
+	//6b. Ambrosia buff.
+	Auras[6] = VMDFakeBuffAura(VMP.FindInventoryType(class'AmbrosiaBuffAura'));
+	if (Auras[6] != None)
+	{
+		TStr[0] = StrAmbrosiaBuffDesc[0];
+		TStr[1] = SprintF(StrAmbrosiaBuffDesc[1], int((float(Auras[6].Charge) / 40.0) + 0.5));
+		
+		//BARF! We are filler.
+		AddStatusListing(bUpdateOnly, LastAmbrosiaIcon, LastAmbrosiaStatus, Texture'StatusIconVialAmbrosia', TStr[0]$CR()$TStr[1]);
 	}
 	
 	//7. Infamy active? On nightmare plus, it will be.
@@ -1615,7 +1626,7 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 	}
 	
 	//17. Stress system and modifiers.
-	if (VMP.bStressEnabled)
+	if (VMP.bStressEnabled > 0)
 	{
 		StressBarfStr = GetStressBarfStr(VMP);
 		if (VMP.ActiveStress > 80)
@@ -2111,12 +2122,14 @@ defaultproperties
      StrCigarettesBuffDesc(1)="You have continuously reduced stress but take 2x damage from toxins for %d second(s)."
      StrZymeBuffDesc(0)="You are blitzed via zyme"
      StrZymeBuffDesc(1)="Lord only knows what all is happening to you, but it'll continue for another %d second(s)."
+     StrAmbrosiaBuffDesc(0)="You have taken a dose of ambrosia"
+     StrAmbrosiaBuffDesc(1)="It is counteracting your kilswitch's effects for %d more second(s)."
      StrAdaptiveArmorDesc(0)="You are wearing thermoptic camo"
      StrAdaptiveArmorDesc(1)="This hides your visual signature to humans, robots, and lasers. It has %d second(s) more power left in its reserves."
      StrBallisticArmorDesc(0)="You are wearing ballistic armor"
      StrBallisticArmorDesc(1)="This reduces bullet/melee damage by %d%% and armor piercing/explosive damage by %d%%. It has %d%% power remaining."
      StrHazmatSuitDesc(0)="You are wearing a hazmat suit"
-     StrHazmatSuitDesc(1)="This reduces damage from radiation/gas damage by %d%% and burning/electric damage by %d%%. It also grants immunity to aerosol based damage. It has %d%% power remaining."
+     StrHazmatSuitDesc(1)="This reduces radiation/gas/poison application damage by %d%% and burning/electric damage by %d%%. It also grants immunity to aerosol based damage. It has %d%% power remaining."
      StrRebreatherDesc(0)="You are inhaling via a rebreather"
      StrRebreatherDesc(1)="This allows your oxygen level to stabilize, even while underwater. They have %d second(s) more power left in them."
      StrTechGogglesDesc(0)="You are wearing tech goggles"
