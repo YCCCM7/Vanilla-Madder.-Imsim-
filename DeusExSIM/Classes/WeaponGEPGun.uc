@@ -72,10 +72,16 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 {
 	if (AmmoRocketEMP(AmmoType) != None)
 	{
+     		MoverDamageMult = 1.0;
 		bCanTrack = false;
+	}
+	else if (AmmoRocketWP(AmmoType) != None)
+	{
+     		MoverDamageMult = 0.1;
 	}
 	else
 	{
+     		MoverDamageMult = 1.0;
 		bCanTrack = true;
 	}
 	ShotTime = Default.ShotTime;
@@ -95,6 +101,12 @@ function float VMDGetCorrectHitDamage( float In )
 
 defaultproperties
 {
+     MsgModBaseAccuracy="Durable Rifling (Accuracy)"
+     MsgModAccurateRange="Nonpolar Coating (Range)"
+     MsgModRecoilStrength="Harmonic Stabilizer (Recoil)"
+     MsgModReloadTime="Lubricated Chamber (Reload)"
+     
+     bStationaryFiringOnly=True
      DrawAnimFrames=10
      DrawAnimRate=10.000000
      HolsterAnimFrames=10
