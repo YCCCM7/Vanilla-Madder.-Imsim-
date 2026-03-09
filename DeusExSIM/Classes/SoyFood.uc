@@ -29,7 +29,7 @@ function Texture ObtainSoyLoadTex(String LoadID)
  	Ret = Texture(DynamicLoadObject(LoadID, class'Texture', false));
  	if (Ret == None)
  	{
-  		Ret = Texture'SoyFoodTex1';
+  		Ret = Texture'SoyFoodTex1Fixed';
  	}
  	return Ret;
 }
@@ -42,7 +42,7 @@ function Texture GetSoyTexture(int TInd)
  	{
   		//See these starting M01
   		//case 1:
-  		//case 2: return Texture'SoyFoodTex1'; break;
+  		//case 2: return Texture'SoyFoodTex1Fixed'; break;
   		//case 2: return Texture'VendMachine_C'; break;
   		
   		//See these starting M05
@@ -68,10 +68,10 @@ function Texture GetSoyTexture(int TInd)
   		case 23: return ObtainSoyLoadTex("RS2020_Textures.RS-TMGLogo01b"); break;
   		
   		//Everything else.
-  		default: return Texture'SoyFoodTex1'; break;
+  		default: return Texture'SoyFoodTex1Fixed'; break;
  	}
  	
- 	return Texture'SoyFoodTex1';
+ 	return Texture'SoyFoodTex1Fixed';
 }
 
 function int GetRandIndex( int MN )
@@ -203,7 +203,7 @@ state Activated
 		if (player != None)
 		{
 			//There is literally nothing addicting about soyfood.
-			player.HealPlayer(5, False);
+			player.HealPlayer(10, False);
 			if (VMDBufferPlayer(Player) != None)
 			{
 				FoodSeed = GetFoodSeed(17);
