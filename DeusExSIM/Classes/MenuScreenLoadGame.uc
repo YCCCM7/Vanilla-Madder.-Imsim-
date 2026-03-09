@@ -249,7 +249,7 @@ function CreateConfirmCheckbox()
 
 	chkConfirmDelete.SetPos(389+138, 256);
 	chkConfirmDelete.SetText(ConfirmDeleteLabel);
-	chkConfirmDelete.SetFont(Font'FontMenuSmall');
+	chkConfirmDelete.SetFont(Font'DXRFontMenuSmall');
 	chkConfirmDelete.SetToggle(player.bConfirmSaveDeletes);
 }
 
@@ -261,7 +261,7 @@ function CreateSaveInfoWindow()
 {
 	winSaveInfo = MenuUILabelWindow(winClient.NewChild(Class'MenuUILabelWindow'));
 
-	winSaveInfo.SetFont(Font'FontMenuSmall');
+	winSaveInfo.SetFont(Font'DXRFontMenuSmall');
 	winSaveInfo.SetPos(390+138, 166);
 	winSaveInfo.SetSize(155, 60);
 	winSaveInfo.SetTextMargins(0, 0);
@@ -275,7 +275,7 @@ function CreateSaveInfoWindow()
 function CreateFreeSpaceWindow()
 {
 	winFreeSpace = MenuUILabelWindow(winClient.NewChild(Class'MenuUILabelWindow'));
-	winFreeSpace.SetFont(Font'FontMenuSmall');
+	winFreeSpace.SetFont(Font'DXRFontMenuSmall');
 	winFreeSpace.SetPos(390+138, 228);
 	winFreeSpace.SetSize(155, 12);
 	winFreeSpace.SetTextMargins(0, 0);
@@ -310,7 +310,7 @@ function CreateGamesList()
 	lstGames.SetColumnType(0, COLTYPE_String);
 	lstGames.SetColumnWidth(1, 131);
 	lstGames.SetColumnType(1, COLTYPE_String);
-	lstGames.SetColumnFont(1, Font'FontFixedWidthSmall');
+	lstGames.SetColumnFont(1, Font'DXRFontFixedWidthSmall');
 	
 	//MADDERS, 12/14/20: Shout out to RF gang for this one.
 	//lstGames.SetColumnType(2, COLTYPE_Float);
@@ -456,17 +456,26 @@ function PopulateGames()
 
 function AddSaveRow(DeusExSaveInfo saveInfo, int saveIndex)
 {
-	local string TStr, JS;
+	local string TStr, SC;
 	
-	JS = ";";
+	SC = ";";
 	if (saveInfo != None)
 	{
-		TStr = SaveInfo.Description$JS$BuildTimeStringFromInfo(saveInfo);
+		TStr = SaveInfo.Description$SC$
+			BuildTimeStringFromInfo(saveInfo);
 		
 		//MADDERS: Also from RF gang.
-		//TStr = TStr$JS$BuildTimeJulian(saveInfo);
+		//TStr = TStr$SC$BuildTimeJulian(saveInfo);
 		
-		TStr = TStr$JS$BuildTimeJulianInt(saveInfo)$JS$BuildTimeStringFromInfo(saveInfo)$JS$String(saveInfo.DirectoryIndex);
+		TStr = TStr$SC$
+			BuildTimeJulianInt(saveInfo)$SC$
+			BuildTimeStringFromInfo(saveInfo)$SC$
+			String(saveInfo.DirectoryIndex);
+		
+		/*TStr = TStr$SC$
+			BuildTimeStringFromInfo(saveInfo)$TwoDigits(saveInfo.Second)$SC$
+			BuildTimeStringFromInfo(saveInfo)$SC$
+			string(saveInfo.DirectoryIndex);*/
 		
 		lstGames.AddRow(TStr);
 	}
