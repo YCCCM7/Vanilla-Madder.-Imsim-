@@ -793,7 +793,7 @@ simulated function ContinueMsg( GC gc, float screenWidth, float screenHeight )
 	str = t $ NewMapSecondsString;
 
 	gc.SetTextColor( WhiteColor );
-	gc.SetFont(Font'FontMenuTitle');
+	gc.SetFont(Font'DXRFontMenuTitle');
 	gc.GetTextExtent( 0, w, h, str );
 	x = (screenWidth * 0.5) - (w * 0.5);
 	y = screenHeight * FireContY;
