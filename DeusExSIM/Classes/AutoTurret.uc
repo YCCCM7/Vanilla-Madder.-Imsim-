@@ -792,6 +792,11 @@ simulated function Timer()
 
 function AlarmHeard(Name event, EAIEventState state, XAIParams params)
 {
+	if (bDisabled || bTrackPawnsOnly)
+	{
+		return;
+	}
+	
 	if (state == EAISTATE_Begin)
 	{
 		if (!bActive)
@@ -829,6 +834,10 @@ function PreBeginPlay()
 	
 	if (gun != None)
 	{
+		//MADDERS, 3/5/26: Match this for tut turrets.
+		Gun.ScaleGlow = ScaleGlow;
+		Gun.bUnlit = bUnlit;
+		
 		v1.X = 0;
 		v1.Y = 0;
 		v1.Z = CollisionHeight + gun.Default.CollisionHeight;
@@ -867,7 +876,7 @@ function string VMDGetItemName()
 	
 	Ret = ItemName;
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	if ((VMP != None) && (VMP.HasSkillAugment('TagTeamMiniTurret')))
 	{
 		Ret = Ret@"("$AmmoAmount$")";
