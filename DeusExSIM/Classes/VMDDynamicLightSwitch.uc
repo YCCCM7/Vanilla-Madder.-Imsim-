@@ -35,7 +35,7 @@ function ToggleLights()
 		}
 	}
 	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
+	VMP = GetLastVMP();
 	if ((Count > 0) && (GetPlayerPawn() != None))
 	{
 		//Flush GCache.
