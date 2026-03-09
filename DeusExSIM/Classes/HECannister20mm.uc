@@ -53,6 +53,12 @@ simulated function Destroyed()
 	Super.Destroyed();
 }
 
+//MADDERS, 2/2/26: Grenades fly out like shit. Thanks, I hate it.
+function VMDProjectileRotationHook()
+{
+	SetRotation(Rotation + Rot(-16384, 0, 0));
+}
+
 defaultproperties
 {
      bExplodes=True
