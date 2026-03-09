@@ -14,12 +14,12 @@ struct S_KeyDisplayItem
 	var localized String DisplayName;
 };
 
-var localized string	FunctionText[69];
-var string				MenuValues1[69];
-var string				MenuValues2[69];
-var string				AliasNames[69];
+var localized string			FunctionText[70];
+var string				MenuValues1[70];
+var string				MenuValues2[70];
+var string				AliasNames[70];
 var string				PendingCommands[100];
-var localized S_KeyDisplayItem    keyDisplayNames[71];
+var localized S_KeyDisplayItem    keyDisplayNames[73];
 var localized string			  NoneText;
 var int					Pending;
 var int					selection;		
@@ -106,6 +106,8 @@ event bool RawMouseButtonPressed(float pointX, float pointY,
 		case IK_LeftMouse:
 		case IK_RightMouse:
 		case IK_MiddleMouse:
+		case IK_UnknownC1: // IK_Mouse4.
+		case IK_UnknownC2: // IK_Mouse5.
 			ProcessKeySelection( button, mid(string(GetEnum(enum'EInputKey',button)),3), GetKeyDisplayName(button ));
 			WaitingForInput(False);
 			break;
@@ -174,6 +176,12 @@ function WaitingForInput(bool bWaiting)
 function SaveSettings()
 {
 	ProcessPending();
+	
+	//MADDERS, 11/24/25: Update keybinds here.
+	if (VMDBufferPlayer(Player) != None)
+	{
+		VMDBufferPlayer(Player).UpdateDodgeKeys();
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -618,17 +626,18 @@ defaultproperties
      FunctionText(55)="Augmentation Slot F11"
      FunctionText(56)="Augmentation Slot F12"
      FunctionText(57)="Toggle Firing Mode"
-     FunctionText(58)="Issue Drone Order"
-     FunctionText(59)="Controller-Friendly Aug Menu"
-     FunctionText(60)="Controller-Friendly Health Menu"
-     FunctionText(61)="Quick Hardware Crafting Menu"
-     FunctionText(62)="Quick Medicine Crafting Menu"
-     FunctionText(63)="(Mutations) Show Level Map"
-     FunctionText(64)="Show Multiplayer Scores"
-     FunctionText(65)="Send Message To Team"
-     FunctionText(66)="Send Message To All"
-     FunctionText(67)="Activate Multiplayer Skill Menu"
-     FunctionText(68)="Show Multiplayer Kill Details"
+     FunctionText(58)="Dodge Roll (Hold)"
+     FunctionText(59)="Issue Drone Order"
+     FunctionText(60)="Controller-Friendly Aug Menu"
+     FunctionText(61)="Controller-Friendly Health Menu"
+     FunctionText(62)="Quick Hardware Crafting Menu"
+     FunctionText(63)="Quick Medicine Crafting Menu"
+     FunctionText(64)="(Mutations) Show Level Map"
+     FunctionText(65)="Show Multiplayer Scores"
+     FunctionText(66)="Send Message To Team"
+     FunctionText(67)="Send Message To All"
+     FunctionText(68)="Activate Multiplayer Skill Menu"
+     FunctionText(69)="Show Multiplayer Kill Details"
      AliasNames(0)="ParseLeftClick|Fire"
      AliasNames(1)="ParseRightClick"
      AliasNames(2)="DropItem"
@@ -687,17 +696,18 @@ defaultproperties
      AliasNames(55)="DualMapF11"
      AliasNames(56)="DualMapF12"
      AliasNames(57)="ToggleFiringMode"
-     AliasNames(58)="IssueDroneOrder"
-     AliasNames(59)="OpenControllerAugWindow"
-     AliasNames(60)="OpenControllerHealthWindow"
-     AliasNames(61)="OpenMechanicalCraftingWindow"
-     AliasNames(62)="OpenMedicalCraftingWindow"
-     AliasNames(63)="ShowMap"
-     AliasNames(64)="ShowScores"
-     AliasNames(65)="TeamTalk"
-     AliasNames(66)="Talk"
-     AliasNames(67)="BuySkills"
-     AliasNames(68)="KillerProfile"
+     AliasNames(58)="HoldPlayerDodge"
+     AliasNames(59)="IssueDroneOrder"
+     AliasNames(60)="OpenControllerAugWindow"
+     AliasNames(61)="OpenControllerHealthWindow"
+     AliasNames(62)="OpenMechanicalCraftingWindow"
+     AliasNames(63)="OpenMedicalCraftingWindow"
+     AliasNames(64)="ShowMap"
+     AliasNames(65)="ShowScores"
+     AliasNames(66)="TeamTalk"
+     AliasNames(67)="Talk"
+     AliasNames(68)="BuySkills"
+     AliasNames(69)="KillerProfile"
      keyDisplayNames(0)=(inputKey=IK_LeftMouse,displayName="Left Mouse Button")
      keyDisplayNames(1)=(inputKey=IK_RightMouse,displayName="Right Mouse Button")
      keyDisplayNames(2)=(inputKey=IK_MiddleMouse,displayName="Middle Mouse Button")
@@ -769,6 +779,8 @@ defaultproperties
      keyDisplayNames(68)=(inputKey=IK_Backspace,displayName="Backspace")
      keyDisplayNames(69)=(inputKey=IK_Shift,displayName="Shift")
      keyDisplayNames(70)=(inputKey=IK_Space,displayName="Space")
+     KeyDisplayNames(71)=(inputKey=IK_UnknownC1,displayName="Mouse Button 4")
+     KeyDisplayNames(72)=(inputKey=IK_UnknownC2,displayName="Mouse Button 5")
      NoneText="[None]"
      strHeaderActionLabel="Action"
      strHeaderAssignedLabel="Assigned Key/Button"
