@@ -13,10 +13,11 @@ var int ScreenHeight; //used for calculating the window size and location
 
 var transient HUDSharedBorderWindow winTile; // Window to display the information in
 var transient TextWindow winText;				// Last text window we added
-var transient TextWindow winTextTitle;         //This makes multiple lines in the text.
 var() Bool bAddToDataVault;					// Do we need to add this text to the DataVault?
 var DeusExPlayer aReader;				// who is reading this?
 var() String msgNoText; //If there is no text on the device, let the player know.
+
+var int TargetHeight, TargetWidth, TextMarginX, TextMarginY;
 
 // ----------------------------------------------------------------------
 // Destroyed()
@@ -41,7 +42,7 @@ function DestroyWindow()
 	// restore the crosshairs and the other hud elements
 	if (aReader != None)
 	{
-		DeusExRootWindow(aReader.rootWindow).hud.cross.SetCrosshair(aReader.bCrosshairVisible);
+		DeusExRootWindow(aReader.rootWindow).hud.cross.SetCrosshair(aReader.bCrosshairVisible && (VMDBufferPlayer(aReader) == None || VMDBufferPlayer(aReader).bHUDVisible));
 		DeusExRootWindow(aReader.rootWindow).hud.frobDisplay.Show();
 	}
 	
@@ -50,8 +51,6 @@ function DestroyWindow()
 	
     	winTile = None;
 	winText.SetText("");
-	winTextTitle.SetText("");
-	winTextTitle = None;
 	winText = None;
 	aReader = None;
 }
@@ -108,13 +107,23 @@ function Frob(Actor Frobber, Inventory frobWith)
 
 function CreateInfoWindow()
 {
+	local int StartX, StartY, UIScale, RootWidth, RootHeight;
+	local string GetReso, ConStr;
 	local DeusExRootWindow rootWindow;
     	
+	ConStr = "|p1"$TextHeader$"|n"$"|cdfdfdf"$text;
+	TargetHeight = 14 + (1 + int(float(Len(ConStr)) / 55.0)) * 14;
+	
+	RootWidth = aReader.RootWindow.WinClipRect.ClipWidth;
+	RootHeight = aReader.RootWindow.WinClipRect.ClipHeight;
+	
+	StartX = ((RootWidth * 0.5) - (TargetWidth * 0.5));
+	StartY = ((RootHeight * 0.5) - (TargetHeight * 0.5));
+	
     	rootWindow = DeusExRootWindow(areader.rootWindow);
     	
-    	winText = TextWindow(rootWindow.NewChild(class'TextWindow', True));
-    	winTextTitle = TextWindow(rootWindow.NewChild(class'TextWindow', True));
     	winTile = HUDSharedBorderWindow(rootWindow.NewChild(class'HUDSharedBorderWindow',True));
+    	winText = TextWindow(rootWindow.NewChild(class'TextWindow', True));
     	
      	if (winTile != None)
       	{
@@ -123,26 +132,15 @@ function CreateInfoWindow()
      		if (winText != None)
      		{
       			winText.InitWindow();
-      			winText.SetText("|p1"$textheader$WinText.CR()$"|cdfdfdf"$text);
+      			winText.SetText(ConStr);
       			winText.SetTextAlignments(HALIGN_Center,VALIGN_Center);
+      			winText.SetSize(TargetWidth - TextMarginX, TargetHeight - TextMarginY);
       			winText.SetWordWrap(True);
-      			winText.SetFont(Font'FontMenuSmall_DS');
-      			winText.SetLines(1,3);
-      			winText.SetPos(610,270);
-     		}      
+      			winText.SetFont(Font'DXRFontMenuSmall_DS');
+      			winText.SetLines(1, 3);
+      			winText.SetPos(StartX + TextMarginX, StartY + TextMarginY);
+     		}
      		
-     		if (winTextTitle != None)
-     		{
-      			winTextTitle.InitWindow();
-      			winTextTitle.SetText(""); //$TextHeader
-      			winTextTitle.SetTextAlignments(HALIGN_Center,VALIGN_Center);
-      			winText.SetSize(200,350);
-      			winTextTitle.SetWordWrap(true);
-			//winTextTitle.SetFont(Font'FontMenuSmall_DS');
-      			winTextTitle.SetLines(1,10);
-      			winTextTitle.SetPos(500,100);
-     		} 
-       		
      		if (bAddToDataVault)
       		{
        			bAddToDataVault = False;
@@ -151,32 +149,18 @@ function CreateInfoWindow()
 			DeusExRootWindow(areader.rootWindow).hud.msgLog.PlayLogSound(Sound'LogNoteAdded');              
        		}      
 		
-		//Since the HUDSharedBorder Window is kinda screwy, I gotta do all these
-		//calculations to try and keep everything centered.
-    		
-    		if  (winText.GetTextLength() < 40 )
-        		screenHeight = 50; 
-        	
-    		if  (winText.GetTextLength() > 40 )
-        		screenHeight = 70;     
-		
-    		if  (winText.GetTextLength() > 80 )
-        		screenHeight = 90;
-   		
-    		if  (winText.GetTextLength() > 120 )
-        		screenHeight = 120;                              
-            	
-    		winTile.SetSize(300,screenHeight); 
-    		
-   		if  (winText.GetTextLength() < 119 )
-       			winTile.SetPos(555,415);  
-   		else
-       			winTile.SetPos(555,385);                       
+    		winTile.SetSize(TargetWidth, TargetHeight); 
+       		winTile.SetPos(StartX, StartY);                         
       	}
 }
 
 defaultproperties
 {
+     TargetHeight=0
+     TargetWidth=300
+     TextMarginX=10
+     TextMarginY=10
+     
      bInvincible=True
      bPushable=False
 }
