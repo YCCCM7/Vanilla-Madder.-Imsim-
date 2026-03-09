@@ -60,6 +60,7 @@ function VMDDestroyOnFinishHook()
 
 defaultproperties
 {
+     bStationaryFiringOnly=True
      DrawAnimFrames=10
      DrawAnimRate=7.000000
      HolsterAnimFrames=10
