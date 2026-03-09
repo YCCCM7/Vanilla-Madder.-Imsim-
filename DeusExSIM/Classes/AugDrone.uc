@@ -113,6 +113,11 @@ function Deactivate()
 		
 		Player.bSpyDroneActive = False;
 		Player.bBehindView = False; // To make the camera reset if using the alternate mode.
+		if ((Player.ADrone != None) && (Player.ADrone.AmbientSound != None))
+		{
+			Player.ADrone.TakeDamage(100, None, Player.ADrone.Location, vect(0,0,0), 'EMP');
+		}
+		Player.aDrone = None;
 	}
 }
 
