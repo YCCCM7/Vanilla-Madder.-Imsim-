@@ -358,7 +358,7 @@ function CreateControls()
 		{
  			PageLabels[i] = CreateMenuHeader(PageLabelPos[i].X, PageLabelPos[i].Y, string(i+1), Self);
 			PageLabels[i].SetSize(48, 48);
- 			PageLabels[i].SetFont(Font'FontMenuHeaders_DS');
+ 			PageLabels[i].SetFont(Font'DXRFontMenuHeaders_DS');
  			PageLabels[i].SetTextAlignments(HALIGN_Left, VALIGN_Top);
  			PageLabels[i].SetWindowAlignments(HALIGN_Center, VALIGN_Full, 0, 0, 0, 0);
 			PageLabels[i].SetPos(PageLabelPos[i].X, PageLabelPos[i].Y);
