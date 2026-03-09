@@ -308,7 +308,7 @@ function UpdateInfo()
 		if ((TarTile != None) && (TarTile.CurItem != None))
 		{
 			TarItem = TarTile.CurItem;
-			TarItemOwned = CountNumThings(TarItem);
+			TarItemOwned = VMP.CountNumThings(TarItem);
 			
 			QuanMult = QuantitySlider.GetValue();
 			
@@ -327,15 +327,15 @@ function UpdateInfo()
 				QuanReqC = CF.GetMedicalItemQuanReq(TarItem, 2);
 				if (ItemReqA != None)
 				{
-					ItemOwnedA = CountNumThings(ItemReqA);
+					ItemOwnedA = VMP.CountNumThings(ItemReqA);
 				}
 				if (ItemReqB != None)
 				{
-					ItemOwnedB = CountNumThings(ItemReqB);
+					ItemOwnedB = VMP.CountNumThings(ItemReqB);
 				}
 				if (ItemReqC != None)
 				{
-					ItemOwnedC = CountNumThings(ItemReqC);
+					ItemOwnedC = VMP.CountNumThings(ItemReqC);
 				}
 				
 				CraftCostTweak = CF.GetCraftSkillMult(SkillLevel, bHasTalent);
@@ -781,7 +781,7 @@ function CraftCurrentItem()
 	if ((bCanCraft) && (CF != None) && (SelectedTile != None) && (SelectedTile.CurItem != None) && (VMP.SkillSystem != None))
 	{
 		TarItem = SelectedTile.CurItem;
-		TarItemOwned = CountNumThings(TarItem);
+		TarItemOwned = VMP.CountNumThings(TarItem);
 		
 		QuanMult = QuantitySlider.GetValue();
 		
@@ -910,6 +910,12 @@ function BreakdownCurrentItem()
 					}
 				}
 			}
+			
+			if (VMP.CraftingManager != None)
+			{
+				VMP.CraftingManager.UpdateFatigue(SelectedTile.CurItem, QuanMult, True);
+			}
+			
 			VMP.PlaySound(Sound'MedicalCraftingMini', SLOT_None,,, 1024, RandomPitch());
 			VMP.AddChemicals(ModifiedChemicalsGain*QuanMult, false);
 			RefreshItemTiles();
@@ -1022,7 +1028,7 @@ function bool ExpendResource(class<Inventory> TarResource, int UseQuan, bool bFa
 				TAmmo = DeusExAmmo(DXW.AmmoType);
 				if (AmmoNone(TAmmo) != None || !DXW.bHandToHand)
 				{
-					if (CountNumWeapons(DXW.Class, VMP.Inventory) >= UseQuan)
+					if (VMP.CountNumWeapons(DXW.Class, VMP.Inventory) >= UseQuan)
 					{
 						if (!bFakeTest)
 						{
@@ -1097,7 +1103,7 @@ function bool ExpendResource(class<Inventory> TarResource, int UseQuan, bool bFa
 		}
 		else
 		{
-			if (CountNumPickups(DXP.Class, VMP.Inventory) >= UseQuan)
+			if (VMP.CountNumPickups(DXP.Class, VMP.Inventory) >= UseQuan)
 			{
 				if (!bFakeTest)
 				{
@@ -1125,81 +1131,6 @@ function bool ExpendResource(class<Inventory> TarResource, int UseQuan, bool bFa
 	}
 	
 	return true;
-}
-
-function int CountNumThings(class<Inventory> CheckClass)
-{
-	local Inventory TInv;
-	local DeusExAmmo DXA;
-	local DeusExWeapon DXW;
-	local DeusExPickup DXP;
-	
-	if (VMP != None)
-	{
-		TInv = VMP.FindInventoryType(CheckClass);
-		DXA = DeusExAmmo(TInv);
-		DXP = DeusExPickup(TInv);
-		DXW = DeusExWeapon(TInv);
-		
-		if (DXA != None)
-		{
-			return DXA.AmmoAmount;
-		}
-		if (DXP != None)
-		{
-			if (DXP.bCanHaveMultipleCopies)
-			{
-				return DXP.NumCopies;
-			}
-			else
-			{
-				return CountNumPickups(DXP.Class, VMP.Inventory);
-			}
-		}
-		if (DXW != None)
-		{
-			if ((DXW.bHandToHand) && (DXW.AmmoType != None) && (AmmoNone(DXW.AmmoType) == None))
-			{
-				return DXW.AmmoType.AmmoAmount;
-			}
-			else
-			{
-				return CountNumWeapons(DXW.Class, VMP.Inventory);
-			}
-		}
-	}
-	
-	return 0;
-}
-
-function int CountNumPickups(class<DeusExPickup> CheckClass, Inventory StartInv)
-{
-	local int Ret;
-	local Inventory CurInv;
-	
-	for(CurInv = StartInv; CurInv != None; CurInv = CurInv.Inventory)
-	{
-		if (CurInv.Class == CheckClass)
-		{
-			Ret++;
-		}
-	}
-	return Ret;
-}
-
-function int CountNumWeapons(class<DeusExWeapon> CheckClass, Inventory StartInv)
-{
-	local int Ret;
-	local Inventory CurInv;
-	
-	for(CurInv = StartInv; CurInv != None; CurInv = CurInv.Inventory)
-	{
-		if (CurInv.Class == CheckClass)
-		{
-			Ret++;
-		}
-	}
-	return Ret;
 }
 
 function RefreshItemTiles()
