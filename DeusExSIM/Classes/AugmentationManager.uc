@@ -311,7 +311,7 @@ function ActivateAll()
 	local Augmentation anAug;
 	
 	//MADDERS: 6/6/23: Can activate augs while dead or traveing? Oops.
-	if ((Player != None) && (Player.IsInState('Paralyzed') || Player.IsInState('Dying') || IsInState('TrulyParalyzed')))
+	if ((Player != None) && (Player.IsInState('Paralyzed') || Player.IsInState('Interpolating') || Player.IsInState('Dying') || IsInState('TrulyParalyzed')))
 	{
 		return;
 	}
@@ -735,7 +735,7 @@ function bool ActivateAugByKey(int keyNum)
 	bActivated = False;
 
 	//MADDERS: 12/14/20: Can activate augs while dead? Oops.
-	if ((Player != None) && (Player.IsInState('Paralyzed') || Player.IsInState('Dying') || IsInState('TrulyParalyzed')))
+	if ((Player != None) && (Player.IsInState('Paralyzed') || Player.IsInState('Interpolating') || Player.IsInState('Dying') || IsInState('TrulyParalyzed')))
 	{
 		return false;
 	}
