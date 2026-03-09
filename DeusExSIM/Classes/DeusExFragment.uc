@@ -77,10 +77,17 @@ simulated function HitWall (vector HitNormal, actor HitWall)
 	if ((speed < 60 && HitNormal.Z > 0.7) || speed == 0)
 	{
 		SetPhysics(PHYS_none, HitWall);
-		if ((Physics == PHYS_None) && (ShouldDoFade()))
+		if (Physics == PHYS_None)
 		{
 			bBounce = false;
-			GoToState('Dying');
+			if (ShouldDoFade())
+			{
+				GoToState('Dying');
+			}
+			else
+			{
+				Disable('Tick');
+			}
 		}
 	}
 	
