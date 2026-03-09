@@ -21,7 +21,7 @@ var Color ColAugEnabled, ColAugDisabled;
 function DrawHotKey(GC gc)
 {
 	gc.SetAlignments(HALIGN_Right, VALIGN_Top);
-	gc.SetFont(Font'FontTiny');
+	gc.SetFont(Font'DXRFontTiny');
 	
 	// Draw Dropshadow
 	gc.SetTextColor(colBlack);
