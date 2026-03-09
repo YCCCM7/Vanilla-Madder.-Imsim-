@@ -38,7 +38,15 @@ function VMDUpdateRevisionLootPawns()
 	
 	forEach AllActors(class'DeusExDecoration', TDeco)
 	{
-		TProb = (float(TDeco.bDifficulty0) + float(TDeco.bDifficulty1) + float(TDeco.bDifficulty2) + float(TDeco.bDifficulty3)) * 0.25;
+		//MADDERS, 2/19/26: Infamy can leverage new seats nicely, and it sucks to create wanderers from a pawn with no chair.
+		if (Seat(TDeco) != None)
+		{
+			continue;
+		}
+		else
+		{
+			TProb = (float(TDeco.bDifficulty0) + float(TDeco.bDifficulty1) + float(TDeco.bDifficulty2) + float(TDeco.bDifficulty3)) * 0.25;
+		}
 		if (Containers(TDeco) != None) TProb = Sqrt(TProb);
 		
 		if (FakeFRand() > TProb)
@@ -80,7 +88,11 @@ function VMDUpdateRevisionLootPawns()
 		
 		if (FakeFRand() > TProb)
 		{
-			SP.Destroy();
+			//MADDERS, 12/14/25: Filter NG+ enemies differently, thanks.
+			if (SP.bNetSpecial)
+			{
+				SP.Destroy();
+			}
 		}
 		else if (!bFemale)
 		{
@@ -116,8 +128,11 @@ function Tick(float DT)
 			InitRandData(VMDBufferPlayer(Owner));
 			VMDUpdateRevisionLootPawns();
 			
-			if (!class'VMDStaticFunctions'.Static.VMDUseDifficultyModifier(Self, "Mayhem")) return;
-			
+			if (!class'VMDStaticFunctions'.Static.VMDUseDifficultyModifier(Self, "Mayhem"))
+			{
+				bRanTweaks = True;
+				return;
+			}
 			CommitMayhemBuffing();
 	 	}
 	}
@@ -252,7 +267,7 @@ function CommitMayhemBuffing()
 
 function bool CanReinforcePawn(VMDBufferPawn SP)
 {
-	if (SP == None)
+	if (SP == None || SP.bInsignificant)
 	{
 		return false;
 	}
@@ -290,34 +305,167 @@ function bool CanReinforcePawn(VMDBufferPawn SP)
 				return true;
 			}
 		break;
-		//MADDERS, 9/17/22: Reinforce UNATCO troops anyways on 04_NSFHQ.
-		case "04_NYC_NSFHQ":
-			if (SP.IsA('UNATCOTroop'))
+		case "04_NYC_STREET":
+			if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 			{
 				if (bRevisionMapSet)
 				{
-					//MADDERS, 8/9/25: Wowee, turns out this guy is the same in Revision maps. Start of a trend?
-					if (class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP) == 2)
+					//Equivalent to thug 2.
+					if (IsApproximateLocation(SP, Vect(4332, -2682, -456), true))
 					{
 						return false;
+					}
+					
+					//Equivalent to thug 3.
+					if (IsApproximateLocation(SP, Vect(4332, -2682, -456), true))
+					{
+						return false;
+					}
+				}
+			}
+			else if (SP.IsA('ThugMale2'))
+			{
+				if (bRevisionMapSet)
+				{
+					//MADDERS, 11/30/25: Don't do this. Reinforced guy spawns inside an inaccessible room. Ugly.
+					if (class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP) == 3)
+					{
+						return false;
+					}
+				}
+			}
+			else if (SP.IsA('ThugMale3'))
+			{
+				if (bRevisionMapSet)
+				{
+					//MADDERS, 11/30/25: Don't do this. Reinforced guy spawns inside an inaccessible room. Ugly.
+					if (class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP) == 4)
+					{
+						return false;
+					}
+				}
+			}
+		break;
+		//MADDERS, 9/17/22: Reinforce UNATCO troops anyways on 04_NSFHQ.
+		case "04_NYC_NSFHQ":
+			if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
+			{
+				if (IsApproximateLocation(SP, Vect(738, -71, 64), true))
+				{
+					return false;
+				}
+				
+				return true;
+			}
+			else if (SP.IsA('UNATCOTroop'))
+			{
+				if (bRevisionMapSet)
+				{
+					switch(class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP))
+					{
+						//MADDERS, 8/9/25: Wowee, turns out this guy is the same in Revision maps. Start of a trend?
+						case 2:
+						//MADDERS, 12/14/25: Bad chair spawn attempt on these guys, stop reinforcing as an easy fix.
+						case 9:
+						case 10:
+							return false;
+						break;
 					}
 				}
 				else
 				{
 					//MADDERS, 11/4/22: Except this guy. Blocks the doors.
-					if (class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP) == 2)
+					switch(class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP))
 					{
-						return false;
+						case 2:
+						//MADDERS, 12/14/25: Mirror exceptions on map sets for run consistency sake.
+						case 9:
+						case 10:
+							return false;
+						break;
 					}
 				}
+				
 				return true;
 			}
 		break;
 		//MADDERS, 11/4/22: Don't reinforce the ones that are a MAJOR dick move for completion of the level.
 		//Rest is fair game.
 		case "05_NYC_UNATCOMJ12LAB":
-			if (SP.IsA('MJ12Troop'))
+			if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 			{
+				if (bRevisionMapSet)
+				{
+					//Equivalent to seed 7.
+					if (IsApproximateLocation(SP, Vect(1610, 1166, -144), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 12.
+					if (IsApproximateLocation(SP, Vect(-2261, 1273, -128), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 13.
+					if (IsApproximateLocation(SP, Vect(-3324,1966,-64), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 11.
+					if (IsApproximateLocation(SP, Vect(-5234,2322,-64), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 22.
+					if (IsApproximateLocation(SP, Vect(-5091, 2267, -385), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 9.
+					if (IsApproximateLocation(SP, Vect(-4274, 1298, -385), true))
+					{
+						return false;
+					}
+				}
+				else
+				{
+					//Equivalent to seed 7.
+					if (IsApproximateLocation(SP, Vect(1610,1166,-144), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 11.
+					if (IsApproximateLocation(SP, Vect(-5215,1960,-385), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 12.
+					if (IsApproximateLocation(SP, Vect(-2138,1144,-128), true))
+					{
+						return false;
+					}
+					
+					//Equivalent to seed 13.
+					if (IsApproximateLocation(SP, Vect(-3332,1970,-64), true))
+					{
+						return false;
+					}
+				}
+			}
+			else if (SP.IsA('MJ12Troop'))
+			{
+				if (SP.Tag == 'ArmoryMJ12Troop')
+				{
+					return false;
+				}
+				
 				if (bRevisionMapSet)
 				{
 					switch(class'VMDStaticFunctions'.Static.StripBaseActorSeed(SP))
@@ -404,28 +552,69 @@ function bool CanReinforcePawn(VMDBufferPawn SP)
 
 function int DeriveSpawnWeight(VMDBufferPawn SP)
 {
+	local bool bDXRando;
+	
+	//MADDERS, 1/10/26: For Rando usage, increase reinforcement weight by 100%.
+	bDXRando = class'VMDStaticFunctions'.Static.UsingDXRando(SP);
+	
 	if (SP.IsA('MJ12Commando'))
 	{
-		return 3;
+		if (bDXRando)
+		{
+			return 6;
+		}
+		else
+		{
+			return 3;
+		}
 	}
 	if (SP.IsA('MIB') || SP.IsA('WIB'))
 	{
-		return 4;
-	}
-	if (SP.IsA('MilitaryBot'))
-	{
-		return 10;
-	}
-	if (SP.IsA('Robot'))
-	{
-		return 5;
+		if (bDXRando)
+		{
+			return 8;
+		}
+		else
+		{
+			return 4;
+		}
 	}
 	if (SP.IsA('MJ12Troop'))
 	{
-		return 2;
+		if (bDXRando)
+		{
+			return 4;
+		}
+		else
+		{
+			return 2;
+		}
 	}
 	
-	return 2;
+	if (bDXRando)
+	{
+		return 4;
+	}
+	else
+	{
+		return 2;
+	}
+}
+
+function bool IsJumpsuitMesh(VMDBufferPawn TP)
+{
+	switch(TP.Mesh.Name)
+	{
+		case 'GM_Jumpsuit':
+		case 'MP_Jumpsuit':
+		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
+		case 'VMDMP_Jumpsuit':
+			return true;
+		break;
+	}
+	
+	return false;
 }
 
 function bool ReinforcePawn(VMDBufferPawn SP, int TWeight, int TMayhem)
@@ -597,7 +786,8 @@ function bool ReinforcePawn(VMDBufferPawn SP, int TWeight, int TMayhem)
 		{
 			if ((i >= InvStart) && (SP.bItemUnnatural[i] == 0))
 			{
-				if (class<WeaponMod>(SP.InitialInventory[i].Inventory) != None)
+				//MADDERS, 11/27/25: Stop cloning randomly gained items.
+				if (class<WeaponMod>(SP.InitialInventory[i].Inventory) != None || SP.bItemUnnatural[i] > 0)
 				{
 					continue;
 				}
@@ -1097,7 +1287,7 @@ function class<Inventory> ObtainLowLevelPickup(VMDBufferPawn TP)
 			Ret = class'BallisticArmor';
 		break;
 		case 2:
-			if (!TP.IsA('HumanCivilian') && !TP.IsA('Cop'))
+			if (!TP.IsA('HumanCivilian') && !TP.IsA('Cop') && IsJumpsuitMesh(TP))
 			{
 				Ret = class'TechGoggles';
 			}
@@ -1266,6 +1456,7 @@ function bool ExactPawnCanBeDuped(VMDBufferPawn SP, out Seat OutSeat)
 			case 'TransGM_Trench':
 			case 'TransGM_Trench_F':
 			case 'TransGM_Jumpsuit':
+			case 'VMDTransGM_Jumpsuit':
 			case 'TransGFM_SuitSkirt':
 			case 'TransGFM_SuitSkirt_F':
 			case 'TransGFM_Dress':
@@ -1426,7 +1617,7 @@ function int SpawnMapSpecificGrenades(int TMayhem)
 	GRand[1] = -1;
 	
 	//MADDERS, 12/15/23: Used only for testing all grenade spawns for accuracy at once.
-	//bSpawnAll = true;
+	bSpawnAll = true;
 	
 	TMap = VMDGetMapName();
 	TMission = VMDGetMissionNumber();
@@ -1903,6 +2094,418 @@ function int SpawnMapSpecificGrenades(int TMayhem)
 				TLocs[7] = vect(2356, -3536.5, -1867.5);
 				TRots[7] = rot(0, 16383, 0);
 				TMovers[7] = PinpointMover(LoadClass, 70);
+			break;
+		}
+	}
+	else
+	{
+		switch(TMap)
+		{
+			//1111111111111111111111111111111111111111
+			case "01_NYC_UNATCOISLAND":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Hidey area near robot patrol. Devious.
+				TLocs[1] = vect(-2538.5, 221.8, -139.5);
+				TRots[1] = rot(16383, 65208, 32768);
+				
+				//Side of crate near the laser site spawn. Oh my god, how evil.
+				TLocs[2] = vect(6699, -3294.5, -427.4);
+				TRots[2] = rot(0, -32767, 0);
+				
+				//Medbot crate #2.
+				TLocs[3] = vect(7717.4, 737.4, -112.3);
+				TRots[3] = rot(0, 0, 0);
+				TMovers[3] = PinpointMover(class'DeusExMover', 2);
+				
+				//Last of 4 entryways towards staircases, near the 2 mixed guards and other gas grenades.
+				TLocs[4] = vect(2974.5, -417, 1044.4);
+				TRots[4] = rot(16383, 16398, 32768);
+				
+				//Stairwell going up to the 2 mixed guards and other grenades. Mostly a problem going down, not up.
+				TLocs[5] = vect(2877.2, 261, 932.4);
+				TRots[5] = rot(0, 16384, 0);
+				
+				//Vent towards gunther.
+				TLocs[6] = vect(2667.2, -691.6, -158.5);
+				TRots[6] = rot(19109, 32590, 32768);
+				
+				//Late entry: Docks near loot crates.
+				TLocs[7] = vect(2697, -7781, -276.7);
+				TRots[7] = rot(0, -16383, 0);
+			break;
+			//2222222222222222222222222222222222222222
+			case "02_NYC_BATTERYPARK":
+				MissionGrenadeSize[0] = 10;
+				MissionGrenadeSize[1] = 10;
+				
+				//Stairwell down to alt route in castle clinton tunnels.
+				TLocs[0] = vect(-709, -3266.5, 114.6);
+				TRots[0] = rot(0, 32767, 0);
+				
+				//Most popular vent to circumvent flamethrower guy and other dude completely in castle clinton tunnels.
+				TLocs[1] = vect(-661, -1828.5, -401.6);
+				TRots[1] = rot(0, 32767, 0);
+				
+				//Door to aug can in castle clinton tunnels start.
+				TLocs[2] = vect(804.4, -877, -167);
+				TRots[2] = rot(0, 0, 0);
+				TMovers[2] = PinpointMover(class'DeusExMover', 19);
+				
+				//Main alt route towards main subway entrance, through vents.
+				TLocs[3] = vect(-4303, 2420.3, 12.4);
+				TRots[3] = rot(16384, 16618, 32768);
+			break;
+			case "02_NYC_UNDERGROUND":
+				MissionGrenadeSize[0] = 10;
+				MissionGrenadeSize[1] = 10;
+				
+				//Easy way into sewers, approaching the spinning grate junction.
+				TLocs[4] = vect(-66.3, -836, -379.5);
+				TRots[4] = rot(16384, -15721, 32768);
+				
+				//MJ12 armory.
+				TLocs[5] = vect(-2981.2, 1306.9, -944.9);
+				TRots[5] = rot(0, -16383, 0);
+			break;
+			case "02_NYC_WAREHOUSE":
+				MissionGrenadeSize[0] = 10;
+				MissionGrenadeSize[1] = 10;
+				
+				//Dark area in abandoned building, next to medkit and biocell.
+				TLocs[6] = vect(643.9, 1104.8, 969);
+				TRots[6] = rot(0, 0, 0);
+				
+				//Near the switch to the swimming route to the basement.
+				TLocs[7] = vect(-1237, 830.7, -261);
+				TRots[7] = rot(0, 32767, 0);
+				
+				//Mirror entry to computer. Too easy.
+				TLocs[8] = vect(1606.7, -1138.4, 320.7);
+				TRots[8] = rot(0, -16383, 0);
+				TMovers[8] = PinpointMover(class'DeusExMover', 69);
+				
+				//Ramp towards bonus aug. It's a very nice aug, after all.
+				TLocs[9] = vect(326.9, -1264.6, -154.4);
+				TRots[9] = rot(10747, 16383, 0);
+			break;
+			//3333333333333333333333333333333333333333
+			case "03_NYC_AIRFIELDHELIBASE":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//The one pipe set you can naked solution around (easily).
+				TLocs[0] = vect(-9626, 3293.7, 52.4);
+				TRots[0] = rot(16383, 3389, 32768);
+				
+				//Vent around lasers and stuff.
+				TLocs[1] = vect(-6604.9, 3383, 166.2);
+				TRots[1] = rot(0, 32767, 0);
+				
+				//Route around robots. Possibly of use?
+				TLocs[2] = vect(-1300.8, 3167.2, 53.3);
+				TRots[2] = rot(0, 27931, 0);
+				
+				//Easy route to escape roof area.
+				TLocs[3] = vect(-1365, 841.9, 250.1);
+				TRots[3] = rot(0, 32767, 0);
+				
+				//Bonus aug can area. It's got a ton of shit, in fairness.
+				TLocs[4] = vect(-1253.8, 498.4, 245.2);
+				TRots[4] = rot(0, 16383, 0);
+				TMovers[4] = PinpointMover(class'DeusExMover', 18);
+				
+				//Water escape route. So close, but not quite.
+				TLocs[5] = vect(-3499.5, -577.4, 10.7);
+				TRots[5] = rot(0, -24575, 0);
+			break;
+			case "03_NYC_AIRFIELD":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Corner where you can hide from flamethrower guy. A bit mean.
+				TLocs[6] = vect(-1943.1, 1860.8, 51.8);
+				TRots[6] = rot(0, 16383, 0);
+				
+				//Route to high ground, behind weapon mod crate. Devious.
+				TLocs[7] = vect(587.1, 3025.9, 328.4);
+				TRots[7] = rot(16383, -65458, 32768);
+			break;
+			//4444444444444444444444444444444444444444
+			case "04_NYC_NSFHQ":
+				MissionGrenadeSize[0] = 2;
+				MissionGrenadeSize[1] = 2;
+			
+				//Next to computer in sub-basement. Makes progression easy AF.
+				TLocs[0] = vect(-230, 175, -190.8);
+				TRots[0] = rot(0, -16383, 0);
+				
+				//Stairwell down, in case we tried to skip sublevel entirely.
+				TLocs[1] = vect(1901.8, 1400.9, -123.6);
+				TRots[1] = rot(16383, 31897, 32768);
+			break;
+			//8888888888888888888888888888888888888888
+			case "08_NYC_STREET":
+				MissionGrenadeSize[0] = 4;
+				MissionGrenadeSize[1] = 4;
+				
+				//Mine going into free clinic. Brutal.
+				TLocs[0] = vect(-1778.8, 895.9, -443.6);
+				TRots[0] = rot(16383, 31978, 32768);
+			break;
+			case "08_NYC_HOTEL":
+				MissionGrenadeSize[0] = 4;
+				MissionGrenadeSize[1] = 4;
+				
+				//Painting near paul's stuff.
+				TLocs[1] = vect(-133, -3408.6, 119.6);
+				TRots[1] = rot(0, 0, 0);
+			break;
+			case "08_NYC_UNDERGROUND":
+				MissionGrenadeSize[0] = 4;
+				MissionGrenadeSize[1] = 4;
+				
+				//Way into water area, easy route.
+				TLocs[2] = vect(-62.7, -962.3, -361.2);
+				TRots[2] = rot(13027, 16383, 0);
+			break;
+			case "08_NYC_SMUG":
+				MissionGrenadeSize[0] = 4;
+				MissionGrenadeSize[1] = 4;
+				
+				//Guarding smuggler's goodies in the mirror. Not completely forced, as that would be a dick move.
+				TLocs[3] = vect(-578.2, 1681.4, 244.4);
+				TRots[3] = rot(16383, 48723, 32768);
+			break;
+			//9999999999999999999999999999999999999999
+			case "09_NYC_DOCKYARD":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Slip-between on buildings on outskirt. Too easy to stealth.
+				TLocs[0] = vect(2235.8, 1659, 45.3);
+				TRots[0] = rot(0, -16383, 0);
+				
+				//Elevator up to crane, skipping past everything. Again, too meta.
+				TLocs[1] = vect(4532.9, 5832.8, 53.4);
+				TRots[1] = rot(0, 0, 0);
+			break;
+			case "09_NYC_SHIP":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Button to move metal girder thing. Makes route too easy.
+				TLocs[2] = vect(3252.1, -1236.4, 1213.6);
+				TRots[2] = rot(-2047, -16383, 0);
+				
+				//Aug can. If you use the TNT wallbang trick, the journey isn't over yet.
+				TLocs[3] = vect(2997.2, 252.2, 518.4);
+				TRots[3] = rot(16383, 32299, 32768);
+				
+				//Vents that can bypass all top floor security.
+				TLocs[4] = vect(2737.2, -274.1, 676.4);
+				TRots[4] = rot(16383, 19308, 32768);
+			break;
+			case "09_NYC_SHIPBELOW":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Deck to top with sailors and security console. Also guards some ammo.
+				TLocs[5] = vect(-435.1, -486.6, -173.1);
+				TRots[5] = rot(0, 0, 0);
+				
+				//Door to GEP gun, aug can, and scrambler.
+				TLocs[6] = vect(-4321.1, -414.4, -188);
+				TRots[6] = rot(0, -16383, 0);
+				TMovers[6] = PinpointMover(class'DeusExMover', 7);
+				
+				//Vent to chopper area. Again, too powerful.
+				TLocs[7] = vect(-5908.9, 570.7, -569.7);
+				TRots[7] = rot(0, 32767, 0);
+			break;
+			//1010101010101010101010101010101010101010
+			case "10_PARIS_ENTRANCE":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Tunnels to dodge most of radiation damage.
+				TLocs[0] = vect(108.8, 2148.9, 46);
+				TRots[0] = rot(0, 16383, 0);
+			break;
+			case "10_PARIS_CATACOMBS_METRO":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Vent to medbot.
+				TLocs[1] = vect(1163, -2223.8, -609.9);
+				TRots[1] = rot(0, 0, 0);
+			break;
+			case "10_PARIS_CATACOMBS_TUNNELS":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Vent used to dodge most guys on way to good guy bunker.
+				TLocs[2] = vect(-3294, -356.9, -8.7);
+				TRots[2] = rot(0, -16383, 0);
+				
+				//Tunnel used to dodge lasers and such on way in. Brutal, but our options are limited.
+				TLocs[3] = vect(-535.1, -1034.9, -238.2);
+				TRots[3] = rot(0, 16383, 0);
+			break;
+			case "10_PARIS_METRO":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Rear door to club.
+				TLocs[5] = vect(4353.5, 3881.6, 251.7);
+				TRots[5] = rot(0, 32767, 0);
+				TMovers[5] = PinpointMover(class'DeusExMover', 9);
+			break;
+			//1111111111111111111111111111111111111111
+			case "11_PARIS_CATHEDRAL":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Beam up to alt route around gate.
+				TLocs[0] = vect(-4742, -2563.1, 349.9);
+				TRots[0] = rot(0, 16383, 0);
+				
+				//Well coming into cathedral. You can see this underwater, so it's very defusable with good swimming + demo.
+				TLocs[2] = vect(5307, -2034.6, 190.7);
+				TRots[2] = rot(0, 32767, 0);
+				LocWater[2] = 1;
+				
+				//Door towards secret passage towards computer.
+				TLocs[3] = vect(5356.4, -2357.6, 785.3);
+				TRots[3] = rot(0, 16383, 0);
+				TMovers[3] = PinpointMover(class'DeusExMover', 10);
+				
+				//Trellis up to roof. I know I didn't pioneer this, but with >50 new grenades being placed in world, I can't always be first.
+				TLocs[4] = vect(5249.6, -775, 259);
+				TRots[4] = rot(0, 16383, 0);
+				
+				//Computer securing the gold reserve area. Risky.
+				TLocs[5] = vect(5824.1, -5243, -120.3);
+				TRots[5] = rot(0, 16383, 0);
+			break;
+			//1212121212121212121212121212121212121212
+			case "12_VANDENBERG_CMD":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Top of elevator circumvention.
+				TLocs[0] = vect(969.5, 1323.8, -1188.3);
+				TRots[0] = rot(0, 16383, 0);
+				
+				//We won't stop the player getting milbots, but the LAWs are under watch sometimes.
+				TLocs[1] = vect(-1456.7, 1047.7, -1531.5);
+				TRots[1] = rot(16383, 17017, 32768);
+				
+				//One to circumvent lobby security and get to medbot. Not a total stopper, but it will make you go loud somewhat.
+				TLocs[2] = vect(-1027.7, 1719, -1787.6);
+				TRots[2] = rot(16383, 62964, 18866);
+			break;
+			case "12_VANDENBERG_TUNNELS":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Underwater, way to aug upgrade.
+				TLocs[3] = vect(-2857, 3553.8, -3205.1);
+				TRots[3] = rot(0, 0, 0);
+				LocWater[3] = 1;
+			break;
+			case "12_VANDENBERG_GAS":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Ropes up to side entrance. Too quick, maybe?
+				TLocs[4] = vect(-157, -1893.7, -1039.2);
+				TRots[4] = rot(12927, 0, -16383);
+				
+				//Vent to roof. Again, too simple. You can take the other vent, if you're a legend.
+				TLocs[5] = vect(833.5, 1291, -779);
+				TRots[5] = rot(0, 0, 0);
+			break;
+			//1414141414141414141414141414141414141414
+			case "14_VANDENBERG_SUB":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Way up stairs is easier than the alternative route, for once.  Acknowledge it.
+				TLocs[0] = vect(2307.3, 3487.6, -412.3);
+				TRots[0] = rot(0, 24575, 0);
+				
+				//Vent sneaking around most of lab.
+				TLocs[1] = vect(2916.9, 3794.1, 275.4);
+				TRots[1] = rot(0, 0, 0);
+				
+				//Computer to disarm a lot of security. Rough it.
+				TLocs[2] = vect(3882.9, 26.9, -1720.4);
+				TRots[2] = rot(0, -32767, 0);
+			break;
+			case "14_OCEANLAB_LAB":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Floor into bonus armory.
+				TLocs[3] = vect(942.8, 81.7, -1627.6);
+				TRots[3] = rot(16383, 65345, 32768);
+				
+				//Water subversion route. Sorry swimmers.
+				TLocs[4] = vect(1009.1, -108.2, -1835.7);
+				TRots[4] = rot(16383, 62924, 32768);
+				LocWater[4] = 1;
+			break;
+			case "14_OCEANLAB_SILO":
+				MissionGrenadeSize[0] = 8;
+				MissionGrenadeSize[1] = 8;
+				
+				//Attic with free shit. Might be able to juke this one.
+				TLocs[5] = vect(-2022.9, -6322.5, 1788.2);
+				TRots[5] = rot(16383, 56976, 32768);
+				
+				//Alt route that goes to vent around main door/elevator.
+				TLocs[6] = vect(647.9, -4081.8, 1430.4);
+				TRots[6] = rot(16383, 15667, 32768);
+				
+				//Escape route from main ambush. I'm sorry, this one sucks.
+				TLocs[7] = vect(18.7, -4099, 410.9);
+				TRots[7] = rot(0, 16383, 0);
+			break;
+			//1515151515151515151515151515151515151515
+			case "15_AREA51_BUNKER":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Fan to circumvent main area.
+				TLocs[0] = vect(696.4, -2745.8, -527.5);
+				TRots[0] = rot(16383, 32768, 197198);
+				
+				//Pickable door around spiderbots. It's a stretch, frankly.
+				TLocs[1] = vect(4087.5, 3593.6, -908.1);
+				TRots[1] = rot(0, 32767, 0);
+			break;
+			case "15_AREA51_ENTRANCE":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Aug can for the second legendary aug. Work for it, baby.
+				TLocs[2] = vect(2485, 797.8, -162.6);
+				TRots[2] = rot(0, 0, 0);
+			break;
+			case "15_AREA51_FINAL":
+				MissionGrenadeSize[0] = 6;
+				MissionGrenadeSize[1] = 6;
+				
+				//Water route with code. Just plain brutal.
+				TLocs[4] = vect(-4563, -3961.6, -1387.5);
+				TRots[4] = rot(0, 0, 0);
+				
+				//Route through hatch, to bypass commandos.
+				TLocs[5] = vect(-4875, -730.4, -998.5);
+				TRots[5] = rot(16383, 15585, 32768);
+			break;
 		}
 	}
 	
@@ -2023,6 +2626,24 @@ function ThrownProjectile MayhemPlaceGrenade(class<ThrownProjectile> PlaceClass,
 		{
 			Ret.SetBase(PlaceMover);
 		}
+	}
+}
+
+//MADDERS: Use this for finding actors at locations.
+function bool IsApproximateLocation(Actor A, Vector TestLoc, optional bool bBroadWindow)
+{
+	local Vector ALoc;
+	
+	if (A == None) return false;
+	
+	ALoc = A.Location;
+	if (bBroadWindow)
+	{
+		return ((ALoc.X < TestLoc.X + 10) && (ALoc.X > TestLoc.X - 10) && (ALoc.Y < TestLoc.Y + 10) && (ALoc.Y > TestLoc.Y - 10) && (ALoc.Z < TestLoc.Z + 30) && (ALoc.Z > TestLoc.Z - 30));
+	}
+	else
+	{
+		return ((ALoc.X < TestLoc.X + 3) && (ALoc.X > TestLoc.X - 3) && (ALoc.Y < TestLoc.Y + 3) && (ALoc.Y > TestLoc.Y - 3) && (ALoc.Z < TestLoc.Z + 10) && (ALoc.Z > TestLoc.Z - 10));
 	}
 }
 
