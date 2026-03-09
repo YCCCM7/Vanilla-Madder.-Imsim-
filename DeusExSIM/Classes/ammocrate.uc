@@ -6,8 +6,11 @@ class AmmoCrate extends Containers;
 var localized String AmmoReceived;
 
 //MADDERS vars
+var() bool bGiveAltAmmos;
+var() float PickupCooldownMax, AmmoGivenMult;
+
 var localized string AmmoCooldown, MsgCooldownTime;
-var float PickupCooldown, PickupCooldownMax, SavedScaleGlow;
+var float PickupCooldown, SavedScaleGlow;
 
 // ----------------------------------------------------------------------
 // Frob()
@@ -50,6 +53,7 @@ function Frob(Actor Frobber, Inventory frobWith)
 
 function RestockWeapon(DeusExPlayer Player, DeusExWeapon WeaponToStock)
 {
+	local int i;
    	local Ammo AmmoType;
 	
  	if (WeaponToStock.AmmoType != None)
@@ -69,7 +73,35 @@ function RestockWeapon(DeusExPlayer Player, DeusExWeapon WeaponToStock)
 		//MADDERS: SP support, because why not?
 		else
 		{
-			WeaponToStock.AmmoType.AddAmmo(WeaponToStock.AmmoType.Default.AmmoAmount);
+			if ((bGiveAltAmmos) && (WeaponToStock.AmmoNames[0] != None))
+			{
+				for (i=0; i<ArrayCount(WeaponToStock.AmmoNames); i++)
+				{
+					AmmoType = Ammo(Player.FindInventoryType(WeaponToStock.AmmoNames[i]));
+					if (AmmoType == None)
+					{
+						AmmoType = Spawn(WeaponToStock.AmmoNames[i]);
+						if (AmmoType != None)
+						{
+							Player.FrobTarget = AmmoType;
+							Player.ParseRightClick();
+							if (AmmoType.Owner == None)
+							{
+								AmmoType.Destroy();
+							}
+						}
+					}
+					AmmoType.AddAmmo(AmmoType.Default.AmmoAmount * AmmoGivenMult);
+				}
+			}
+			else
+			{
+				AmmoType = WeaponToStock.AmmoType;
+				if (AmmoType != None)
+				{
+					AmmoType.AddAmmo(AmmoType.Default.AmmoAmount * AmmoGivenMult);
+				}
+			}
 		}
 	}
 }
@@ -108,6 +140,7 @@ defaultproperties
 {
      MsgCooldownTime="(%d sec. until restock)"
      AmmoReceived="Ammo restocked"
+     AmmoGivenMult=1.000000
      PickupCooldownMax=60.000000
      AmmoCooldown="Restocking... %d seconds left..."
      HitPoints=4000
