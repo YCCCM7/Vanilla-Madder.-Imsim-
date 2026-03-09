@@ -210,6 +210,16 @@ function FinishRebuild()
 				}
 			}
 		}
+		else if (MoverCollider(TAct) != None && MoverCollider(TAct).MoverTag != '')
+		{
+			foreach AllActors(class'Actor', A, MoverCollider(TAct).MoverTag)
+			{
+				if (Mover(A) != None)
+				{
+					TAct.SetBase(A);
+				}
+			}
+		}
 	}
 	
 	forEach AllObjects(class'VMDConsole', VC)
