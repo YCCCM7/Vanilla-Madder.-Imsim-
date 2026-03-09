@@ -69,7 +69,7 @@ function AddAmmoCheckbox(bool bChecked)
 	local PersonaCheckboxWindow winCheck;
 
 	winCheck = PersonaCheckboxWindow(winTile.NewChild(Class'PersonaCheckboxWindow'));
-	winCheck.SetFont(Font'FontMenuSmall');
+	winCheck.SetFont(Font'DXRFontMenuSmall');
 	winCheck.SetText(ShowAmmoDescriptionsLabel);
 	winCheck.SetToggle(bChecked);
 }
@@ -274,7 +274,7 @@ function PersonaCheckboxWindow AddMechanicalCheckbox(bool bChecked)
 	local PersonaCheckboxWindow winCheck;
 	
 	winCheck = PersonaCheckboxWindow(winTile.NewChild(Class'PersonaCheckboxWindow'));
-	winCheck.SetFont(Font'FontMenuSmall');
+	winCheck.SetFont(Font'DXRFontMenuSmall');
 	winCheck.SetText(ShowOnlyOwnedItemsLabel);
 	winCheck.SetToggle(bChecked);
 	
@@ -469,7 +469,7 @@ function PersonaCheckboxWindow AddMedicalCheckbox(bool bChecked)
 	local PersonaCheckboxWindow winCheck;
 	
 	winCheck = PersonaCheckboxWindow(winTile.NewChild(Class'PersonaCheckboxWindow'));
-	winCheck.SetFont(Font'FontMenuSmall');
+	winCheck.SetFont(Font'DXRFontMenuSmall');
 	winCheck.SetText(ShowOnlyOwnedItemsLabel);
 	winCheck.SetToggle(bChecked);
 	
@@ -676,7 +676,7 @@ function AddCraftingDescCheckbox(bool bChecked)
 	local PersonaCheckboxWindow winCheck;
 
 	winCheck = PersonaCheckboxWindow(winTile.NewChild(Class'PersonaCheckboxWindow'));
-	winCheck.SetFont(Font'FontMenuSmall');
+	winCheck.SetFont(Font'DXRFontMenuSmall');
 	winCheck.SetText(ShowCraftingDescriptionsLabel);
 	winCheck.SetToggle(bChecked);
 }

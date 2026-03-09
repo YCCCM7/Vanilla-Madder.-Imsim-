@@ -44,7 +44,7 @@ function CreateControls()
 	//winTitle.EnableEditing(False);
 	//winTitle.EnableSingleLineEditing(False);
 	//winTitle.SetMaxSize(40);
-	//winTitle.SetFont(Font'DeusExUI.FontMenuHeaders');
+	//winTitle.SetFont(Font'DXRFontMenuHeaders');
 	
 	winScroll = PersonaScrollAreaWindow(NewChild(Class'PersonaScrollAreaWindow'));
 	

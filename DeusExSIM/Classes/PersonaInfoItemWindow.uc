@@ -101,6 +101,6 @@ event StyleChanged()
 
 defaultproperties
 {
-     fontText=Font'DeusExUI.FontMenuSmall'
-     fontTextHighlight=Font'DeusExUI.FontMenuHeaders'
+     fontText=Font'DXRFontMenuSmall'
+     fontTextHighlight=Font'DXRFontMenuHeaders'
 }
