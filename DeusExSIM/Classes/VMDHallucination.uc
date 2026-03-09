@@ -14,7 +14,28 @@ var bool bFatnessIn;
 var byte FatnessMin, FatnessMax;
 var float CurFatness, FatnessChangeRate;
 
-var int UnlockIndex;
+var bool bLODShiftingIn, bLODShiftingOut;
+var int LODChangePoint;
+var float LODChangeRate;
+
+// Toggle in-world status, so we can be talked to.
+function Trigger(Actor Other, Pawn Instigator)
+{
+	PutInWorld(!bInWorld);
+}
+
+function PutInWorld(bool NewInWorld)
+{
+	Super.PutInWorld(NewInWorld);
+	
+	if (NewInWorld)
+	{
+		bLODShiftingIn = True;
+		LODBias = 0.001000;
+		DrawScale = Sqrt(LODBias);
+		LODChangeRate = 0.0;
+	}
+}
 
 function ApplySpecialStats()
 {
@@ -25,6 +46,23 @@ function ApplySpecialStats()
 }
 
 function Tick(float DT)
+{
+	HalliTickHook(DT);
+	
+	Super.Tick(DT);
+}
+
+state Conversation
+{
+	event Tick(float deltaTime)
+	{
+		Super.Tick(DeltaTime);
+		
+		HalliTickHook(DeltaTime);
+	}
+}
+
+function HalliTickHook(float DT)
 {
 	local Rotator R;
 	local Vector V;
@@ -100,11 +138,63 @@ function Tick(float DT)
 		}
 	}
 	
-	Super.Tick(DT);
-}
+	if (bLODShiftingIn)
+	{
+		if (LODBias < 1.0)
+		{
+			if (LODBias <= 0.0)
+			{
+				PlaySound(Sound'VMDPortalOpen');
+			}
+			
+			LODChangeRate += DT * 0.25;
+			
+			UseRate = Sqrt(LODChangeRate);
+			
+			LODBias += UseRate * 0.016 * 0.25;
+			DrawScale = Sqrt(LODBias);
+		}
+		else
+		{
+			bLODShiftingIn = False;
+			LODChangeRate = 0.0;
+			LODBias = 1.0;
+			DrawScale = 1.0;
+		}
+	}
+	else if (bLODShiftingOut)
+	{
+		if (LODBias > 0)
+		{
+			if (LODBias >= 1.0)
+			{
+				PlaySound(Sound'VMDPortalClose');
+			}
+			
+			LODChangeRate += DT * 0.5;
+			
+			UseRate = Sqrt(LODChangeRate);
+			
+			LODBias -= UseRate * 0.016 * 0.5;
+			DrawScale = LODBias * LODBias;
+		}
+		else
+		{
+			bLODShiftingOut = False;
+			LODChangeRate = 0.0;
+			LODBias = 0.0;
+			DrawScale = 0.0;
+			PutInWorld(False);
+		}
+	}
+}	
 
 defaultproperties
 {
+     bLODShiftingIn=False
+     bLODShiftingOut=False
+     
+     BindName=VMDHallucination
      FatnessMin=40
      FatnessMax=216
      FatnessChangeRate=240.000000
@@ -112,19 +202,21 @@ defaultproperties
      SpinRate=24576
      BobRate=18.000000
      BobHeight=3.000000
-     DrawScale=0.500000
      Physics=PHYS_None
      bInvincible=True
      bCanBeBase=False
      bPushable=False
      Style=STY_Masked
+     FamiliarName="The Shepherd"
+     UnfamiliarName="???"
      ItemName="Hallucination[?]"
      Mesh=LodMesh'VMDHallucination'
-     CollisionRadius=4.000000
-     CollisionHeight=4.000000
+     CollisionRadius=10.000000
+     CollisionHeight=10.000000
      Mass=2.000000
      Buoyancy=3.000000
      ScaleGlow=1.500000
+     DrawScale=1.2500000
      //Texture=FireTexture'VMDDrugFX.Effects.ZymeDrugEffect'
      Texture=Texture'ZymeBaseTexture'
 }
