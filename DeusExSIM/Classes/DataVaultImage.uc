@@ -20,6 +20,10 @@ var Color			colNoteTextNormal;
 var Color			colNoteTextFocus;
 var Color			colNoteBackground;
 
+//MADDERS, 11/14/25: Revision alternate image identities
+var Texture RevisionImageTextures[4];
+var string RelatedMapURL, RevisionImageTextureLoadIDs[4];
+
 // ----------------------------------------------------------------------
 // UnloadTextures()
 //
@@ -120,6 +124,38 @@ auto state Pickup
 
 // ----------------------------------------------------------------------
 // ----------------------------------------------------------------------
+
+function PostBeginPlay()
+{
+	Super.PostBeginPlay();
+	
+	LoadRevisionImageData();
+}
+
+function TravelPostAccept()
+{
+	Super.TravelPostAccept();
+	
+	LoadRevisionImageData();
+}
+
+function LoadRevisionImageData()
+{
+	local int i;
+	local Texture TTex;
+	
+	//Leave these null if this isn't our map style, or we're non-Revisionable.
+	if (RelatedMapURL == "" || class'VMDStaticFunctions'.Static.GetIntendedMapStyleFromName(Self, RelatedMapURL) != 1)
+	{
+		return;
+	}
+	
+	for(i=0; i<ArrayCount(RevisionImageTextureLoadIDs); i++)
+	{
+		TTex = Texture(DynamicLoadObject(RevisionImageTextureLoadIDs[i], class'Texture', False));
+		RevisionImageTextures[i] = TTex;
+	}
+}
 
 defaultproperties
 {
