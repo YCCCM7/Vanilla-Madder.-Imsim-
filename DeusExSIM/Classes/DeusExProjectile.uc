@@ -63,12 +63,21 @@ var Rotator StuckToRotation, StickRotation;
 
 var Actor StuckTo;
 
+var bool bDidSetup; //MADDERS, 2/7/26: Need this here now, too. Yay.
+
 // network replication
 replication
 {
    	//server to client
    	reliable if (Role == ROLE_Authority)
       		bTracking, Target, bAggressiveExploded, bHasNetworkTarget, NetworkTargetLoc;
+}
+
+function ProcessVMDChanges()
+{
+	if (bDidSetup) return;
+	
+	bDidSetup = True;
 }
 
 //--------------------
@@ -350,6 +359,14 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 								VMDBufferPawn(Victims).bClosedSystemHit = bClosedSystemHit;
 							}
 						}
+						else if (VMDDamageTestDummy(Victims) != None)
+						{
+							VMDDamageTestDummy(Victims).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
+							if (bClosedSystemHit)
+							{
+								VMDDamageTestDummy(Victims).bClosedSystemHit = bClosedSystemHit;
+							}
+						}
 						else if (VMDBufferPlayer(Victims) != None)
 						{
 							VMDBufferPlayer(Victims).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
@@ -447,6 +464,14 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 							if (bClosedSystemHit)
 							{
 								VMDBufferPawn(Victims).bClosedSystemHit = bClosedSystemHit;
+							}
+						}
+						else if (VMDDamageTestDummy(Victims) != None)
+						{
+							VMDDamageTestDummy(Victims).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
+							if (bClosedSystemHit)
+							{
+								VMDDamageTestDummy(Victims).bClosedSystemHit = bClosedSystemHit;
 							}
 						}
 						else if (VMDBufferPlayer(Victims) != None)
@@ -598,6 +623,11 @@ simulated function Tick(float deltaTime)
    	local vector TargetLocation, vel, NormalHeading, NormalDesiredHeading, zerovec;
 	local VMDBufferPlayer VMP;
 	
+	if (!bDidSetup)
+	{
+		ProcessVMDChanges();
+	}
+	
 	if (bStuck)
 	{
 		return;
@@ -619,7 +649,7 @@ simulated function Tick(float deltaTime)
 	
 	Super.Tick(deltaTime);
 	
-	//MADDRES, 6/24/23: Projectiles = scary. True story.
+	//MADDERS, 6/24/23: Projectiles = scary. True story.
 	if (!bSpentStress)
 	{
 		if (bStuck || DeusExPlayer(Owner) != None)
@@ -712,6 +742,7 @@ simulated function Tick(float deltaTime)
    	{
       		// make the rotation match the velocity direction
 		SetRotation(Rotator(Velocity));
+		VMDProjectileRotationHook();
    	}
 	
 	dist = Abs(VSize(initLoc - Location));
@@ -1082,6 +1113,11 @@ auto simulated state Flying
 					}
 					if (bClosedSystemHit) VMDBufferPawn(Other).bClosedSystemHit = bClosedSystemHit;
 				}
+				else if (VMDDamageTestDummy(Other) != None)
+				{
+					VMDDamageTestDummy(Other).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
+					if (bClosedSystemHit) VMDDamageTestDummy(Other).bClosedSystemHit = bClosedSystemHit;
+				}
 				
 				damagee = Other;
 				Explode(HitLocation, Normal(HitLocation-damagee.Location));
@@ -1350,6 +1386,15 @@ function CheckIfHitFakeBackDrop()
 
 //MADDERS, 12/22/22: Recommendations from Han on missing functions. These might resolve crashes.
 function DamageRing();
+
+//MADDERS, 2/2/26: Necessary for nihilum grenades. Ugh.
+function VMDProjectileRotationHook()
+{
+	if (IsA('EMPCannister20mm'))
+	{
+		SetRotation(Rotation + Rot(-16384, 0, 0));
+	}
+}
 
 defaultproperties
 {
