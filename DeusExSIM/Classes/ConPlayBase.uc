@@ -319,7 +319,6 @@ function InterruptConversation()
 function SetPlayedFlag()
 {
 	local Name flagName;
-	
 	local string TFlagBarf, TSearch;
 
 	if (con != None)
@@ -328,7 +327,7 @@ function SetPlayedFlag()
 		con.lastPlayedTime = player.Level.TimeSeconds;
 
 		flagName = player.rootWindow.StringToName( con.conName $ "_Played" );
-
+		
 		// Only set the Played flag if it doesn't already exist 
 		// (some conversations set this intentionally with a longer expiration
 		// date so they can be relied up on in future missions)
@@ -343,16 +342,31 @@ function SetPlayedFlag()
 		TSearch = "FemJC";
 		
 		//MADDERS, 10/29/21: Mark male equivalent convos as done when female convos are done.
-		if ((Player.FlagBase.GetBool('LDDPJCIsFemale')) && (Left(Con.ConName, Len(TSearch)) ~= TSearch))
+		if (Player.FlagBase.GetBool('LDDPJCIsFemale'))
 		{
-			TFlagBarf = con.conName $ "_Played";
-			TFlagBarf = Right(TFlagBarf, Len(TFlagBarf)-Len(TSearch));
-			
-			flagName = player.rootWindow.StringToName( TFlagBarf );
-			if (!player.flagBase.GetBool(flagName))
+			if (Left(Con.ConName, Len(TSearch)) ~= TSearch)
 			{
-				// Add a flag noting that we've finished this conversation.  
-				player.flagBase.SetBool(flagName, True);
+				TFlagBarf = con.conName $ "_Played";
+				TFlagBarf = Right(TFlagBarf, Len(TFlagBarf)-Len(TSearch));
+				
+				flagName = player.rootWindow.StringToName( TFlagBarf );
+				if (!player.flagBase.GetBool(flagName))
+				{
+					// Add a flag noting that we've finished this conversation.  
+					player.flagBase.SetBool(flagName, True);
+				}
+			}
+			//MADDERS, 11/10/25: All this time later, also mark the female version as done, for revision compatibility reasons.
+			else
+			{
+				TFlagBarf = "FemJC" $ con.conName $ "_Played";
+				
+				flagName = player.rootWindow.StringToName( TFlagBarf );
+				if (!player.flagBase.GetBool(flagName))
+				{
+					// Add a flag noting that we've finished this conversation.  
+					player.flagBase.SetBool(flagName, True);
+				}
 			}
 		}
 		
@@ -569,7 +583,7 @@ function EEventAction SetupEventCheckObject( ConEventCheckObject event, out Stri
 function EEventAction SetupEventTransferObject( ConEventTransferObject event, out String nextLabel )
 {
 	local bool bSpawnedItem, bSplitItem;
-	local int itemsTransferred;
+	local int itemsTransferred, TargetAmmo, AmmoAddable;
 	local ammo AmmoType;
 	local DeusExWeapon DXW;
 	local EEventAction nextAction;
@@ -720,30 +734,75 @@ function EEventAction SetupEventTransferObject( ConEventTransferObject event, ou
 			}
 			
 			itemsTransferred = Ammo(invItemTo).AmmoAmount - itemsTransferred; //== Subtract what we had from what we have and we will get the correct amount transferred
-
-			if(itemsTransferred <= 0) itemsTransferred = Ammo(invItemFrom).AmmoAmount; //== Just in case though...
+			
+			if (itemsTransferred <= 0)
+			{
+				itemsTransferred = Ammo(invItemFrom).AmmoAmount; //== Just in case though...
+			}
+			
+			//MADDERS, 2/18/26: Remember to reduce excess ammo, though... Oops.
+			if ((ItemsTransferred > 0) && (DeusExAmmo(InvItemFrom) != None))
+			{
+				DeusExAmmo(InvItemFrom).AmmoAmount -= ItemsTransferred;
+			}
+			
+			//MADDERS, 12/19/25: Don't destroy excess ammo, we might want this.
 			// Destroy our From item
-			invItemFrom.Destroy();		
+			if (DeusExPlayer(Event.ToActor) == None || (DeusExAmmo(InvItemFrom) != None && DeusExAmmo(InvItemFrom).AmmoAmount <= 0))
+			{
+				invItemFrom.Destroy();
+			}
 		}
 		
 		// Pawn cannot have multiple weapons, but we do want to give the 
 		// player any ammo from the weapon
-		else if ((invItemTo.IsA('Weapon')) && (DeusExPlayer(event.ToActor) != None))
+		else if ((invItemTo.IsA('DeusExWeapon')) && (DeusExPlayer(event.ToActor) != None))
 		{
 			AmmoType = Ammo(DeusExPlayer(event.ToActor).FindInventoryType(Weapon(invItemTo).Default.AmmoName));
 			
 			if ( AmmoType != None )
 			{
 				// Special case for Grenades and LAMs.  Blah.
-				if ((AmmoType.IsA('AmmoEMPGrenade')) || 
+				/*if ((AmmoType.IsA('AmmoEMPGrenade')) || 
 				    (AmmoType.IsA('AmmoGasGrenade')) || 
 					(AmmoType.IsA('AmmoNanoVirusGrenade')) ||
-					(AmmoType.IsA('AmmoLAM')))
+					(AmmoType.IsA('AmmoLAM')))*/
+				if (DeusExWeapon(InvItemFrom).VMDIsThrownWeapon())
 				{
-					if (!AmmoType.AddAmmo(event.TransferCount))
+					if (DeusExAmmo(InvItemTo) != None)
+					{
+						AmmoAddable = DeusExAmmo(AmmoType).VMDConfigureMaxAmmo() - DeusExAmmo(AmmoType).AmmoAmount;
+					}
+					else
+					{
+						AmmoAddable = AmmoType.MaxAmmo - AmmoType.AmmoAmount;
+					}
+					
+					TargetAmmo = DeusExWeapon(invItemFrom).Default.PickupAmmoCount * Event.TransferCount;
+					DeusExWeapon(InvItemFrom).PickupAmmoCount = TargetAmmo;
+					
+					if (TargetAmmo > AmmoAddable)
+					{
+						DeusExWeapon(InvItemFrom).DropFrom(Event.ToActor.Location);
+						DeusExWeapon(InvItemFrom).PickupAmmoCount = TargetAmmo - AmmoAddable;
+						AmmoType.AddAmmo(AmmoAddable);
+					}
+					else
+					{
+						AmmoType.AddAmmo(TargetAmmo);
+						DeusExWeapon(InvItemFrom).Destroy();
+					}
+					
+					if (AmmoAddable <= 0)
 					{
 						invItemFrom.Destroy();
 						return nextAction;
+					}
+					
+					//MADDERS, 2/19/26: 
+					if (DeusExPlayer(Event.ToActor) == None)
+					{
+						invItemFrom.Destroy();
 					}
 				}
 				else
@@ -758,10 +817,10 @@ function EEventAction SetupEventTransferObject( ConEventTransferObject event, ou
 					
 					itemsTransferred = event.TransferCount;
 				}
-
+				
 				if (event.ToActor.IsA('DeusExPlayer'))
 					DeusExPlayer(event.ToActor).UpdateAmmoBeltText(AmmoType);
-
+				
 				// Tell the player he just received some ammo!
 				invItemTo = AmmoType;
 			}
@@ -771,8 +830,9 @@ function EEventAction SetupEventTransferObject( ConEventTransferObject event, ou
 				invItemTo = None;
 			}
 			
+			//MADDERS, 12/19/25: Don't destroy excess weapons, we might want these.
 			// Destroy our From item
-			invItemFrom.Destroy();
+			//invItemFrom.Destroy();
 			invItemFrom = None;
 		}
 
@@ -786,11 +846,11 @@ function EEventAction SetupEventTransferObject( ConEventTransferObject event, ou
 			// no more of these items can be stacked, so abort.
 			/*if (itemsTransferred == 0)
 				return nextAction;*/
-
+			
 			// Now destroy the originating object (which we either spawned
 			// or is sitting in the giver's inventory), but check to see if this 
 			// item still has any copies left first
-
+			
 			if (((invItemFrom.IsA('DeusExPickup')) && (DeusExPickup(invItemFrom).bCanHaveMultipleCopies) && (DeusExPickup(invItemFrom).NumCopies <= 0)) ||
 			   ((invItemFrom.IsA('DeusExPickup')) && (!DeusExPickup(invItemFrom).bCanHaveMultipleCopies)) ||
 			   (!invItemFrom.IsA('DeusExPickup')))
@@ -1047,7 +1107,6 @@ log("  event.transferCount = " $ event.transferCount);
 	{
 		// If the item was spawned, then it will already have a copy count of 1, so we
 		// only want to add to that if it was specified to transfer > 1 items.
-
 		if (bSpawned)
 		{
 			itemsTransferred = event.transferCount;
@@ -1061,12 +1120,20 @@ log("  event.transferCount = " $ event.transferCount);
 					itemsTransferred = DeusExPickup(invItemTo).VMDConfigureMaxCopies();
 					DeusExPickup(invItemTo).NumCopies = DeusExPickup(invItemTo).VMDConfigureMaxCopies();
 				}
+				
+				if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemTo) != None))
+				{
+					DeusExPickup(InvItemTo).VMDSignalCopiesAdded(DeusExPickup(InvItemTo), DeusExPickup(InvItemFrom));
+				}
+				if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemFrom).NumCopies > 0))
+				{
+					DeusExPickup(InvItemFrom).VMDSignalCopiesRemoved();
+				}
 			}
 		}
 
 		// Wasn't spawned, so add the appropriate amount (if transferCount
 		// isn't specified, just add one).
-
 		else
 		{
 			if (event.transferCount > 0)
@@ -1078,11 +1145,19 @@ log("  event.transferCount = " $ event.transferCount);
 				itemsTransferred = DeusExPickup(invItemTo).VMDConfigureMaxCopies() - DeusExPickup(invItemTo).NumCopies;
 
 			DeusExPickup(invItemTo).NumCopies += itemsTransferred;
+			if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemTo) != None))
+			{
+				DeusExPickup(InvItemTo).VMDSignalCopiesAdded(DeusExPickup(InvItemTo), DeusExPickup(InvItemFrom));
+			}
 			DeusExPickup(InvItemTo).UpdateBeltText();
-
+			
 			if ((DeusExPickup(invItemFrom) != None) && (invItemFrom != InvItemTo))
 			{
 				DeusExPickup(invItemFrom).NumCopies -= itemsTransferred;
+				if ((DeusExPickup(InvItemFrom) != None) && (DeusExPickup(InvItemFrom).NumCopies > 0))
+				{
+					DeusExPickup(InvItemFrom).VMDSignalCopiesRemoved();
+				}
 				DeusExPickup(InvItemFrom).UpdateBeltText();
 			}
 		}
