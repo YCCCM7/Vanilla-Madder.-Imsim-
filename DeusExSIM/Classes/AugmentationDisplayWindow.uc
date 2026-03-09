@@ -443,7 +443,7 @@ function PostDrawWindow(GC gc)
    	// draw IFF and accuracy information all the time, return False if target aug is not active
 	DrawTargetAugmentation(gc);
 	
-   	gc.SetFont(Font'FontMenuSmall_DS');
+   	gc.SetFont(Font'DXRFontMenuSmall_DS');
 	gc.SetTextColor(colHeaderText);
 	gc.SetStyle(DSTY_Normal);
 	gc.SetTileColor(colBorder);
@@ -579,7 +579,7 @@ function float TopCentralMessage( GC gc, String str, color textColor )
 {
 	local float x, y, w, h;
 
-	gc.SetFont(Font'FontMenuTitle');
+	gc.SetFont(Font'DXRFontMenuTitle');
 	gc.GetTextExtent( 0, w, h, str );
 	gc.SetTextColor( textColor );
 	x = (width * 0.5) - (w * 0.5);
@@ -757,7 +757,7 @@ function DrawMiscStatusMessages( GC gc )
 	}
 	if ( Player.Level.Timeseconds < targetPlayerTime )
 	{
-		gc.SetFont(Font'FontMenuSmall');
+		gc.SetFont(Font'DXRFontMenuSmall');
 		gc.GetTextExtent(0, w, h, targetPlayerName $ targetPlayerHealthString $ targetPlayerLocationString);
 		gc.SetTextColor(targetPlayerColor);
 		x = width * targetPlayerXMul - (w*0.5);
@@ -787,7 +787,7 @@ function DrawMiscStatusMessages( GC gc )
 		{
 			if ( Player.Level.Timeseconds < OutOfAmmoTime )
 			{
-				gc.SetFont(Font'FontMenuTitle');
+				gc.SetFont(Font'DXRFontMenuTitle');
 				gc.GetTextExtent( 0, w, h, OutOfAmmoString );
 				gc.SetTextColor(colRed);
 				x = (width*0.5) - (w*0.5);
@@ -1046,7 +1046,7 @@ function DrawTargetAugmentation(GC gc)
 	{
 		GetTargetReticleColor(target, crossColor);
 		
-		if ((Root != None) && (Root.HUD != None) && (Root.HUD.DroneInd != None) && (VMP != None) && (VMP.bDroneAllianceVisible))
+		if ((Root != None) && (Root.HUD != None) && (Root.HUD.DroneInd != None) && (VMP != None) && (VMP.bDroneAllianceVisible) && (VMP.bHUDVisible))
 		{
 			forEach VMP.AllActors(class'Robot', TRobot)
 			{
@@ -1115,7 +1115,7 @@ function DrawTargetAugmentation(GC gc)
 		
 		bShowFocuser = true;
 		if ((Root != None) && (Root.HUD != None) && (!Root.HUD.IsVisible())) bShowFocuser = false;
-		else if ((VMDBufferPlayer(Player) != None) && (!VMDBufferPlayer(Player).bAimFocuserVisible)) bShowFocuser = false;
+		else if (VMDBufferPlayer(Player) != None && (!VMDBufferPlayer(Player).bAimFocuserVisible || !VMDBufferPlayer(Player).bHUDVisible)) bShowFocuser = false;
 		
 		if ((weapon != None) && (!weapon.bHandToHand) && (!bUseOldTarget) && (bShowFocuser))
 		{
@@ -1611,17 +1611,12 @@ function DrawTargetAugmentation(GC gc)
 
 function DrawVisionAugmentation(GC gc)
 {
-	local Vector loc;
-	local float boxCX, boxCY, boxTLX, boxTLY, boxBRX, boxBRY, boxW, boxH;
-	local float dist, x, y, w, h;
-   	local float BrightDot;
-	local Actor A;
-   	local float DrawGlow;
-   	local float RadianView;
-   	local float OldFlash, NewFlash;
-   	local vector OldFog, NewFog;
+	local bool FlagMPRelevant;
+	local float boxCX, boxCY, boxTLX, boxTLY, boxBRX, boxBRY, boxW, boxH, dist, x, y, w, h, BrightDot, DrawGlow, RadianView, OldFlash, NewFlash, TVision;
+	local Vector loc, OldFog, NewFog;
 	local Texture oldSkins[9];
-
+	local Actor A;
+	
 	boxW = width/2;
 	boxH = height/2;
 	boxCX = width/2;
@@ -1673,13 +1668,23 @@ function DrawVisionAugmentation(GC gc)
       		{
          		if (A.bVisionImportant)
          		{
-            			if (IsHeatSource(A) || ( (Player.Level.Netmode != NM_Standalone) && ((A.IsA('AutoTurret')) || (A.IsA('AutoTurretGun')) || (A.IsA('SecurityCamera')) ) ))
+				TVision = VisionLevelValue;
+				FlagMPRelevant = False;
+				if (Player.Level.Netmode != NM_Standalone)
+				{
+					TVision = VisionLevelvalue / 2;
+					if (A.IsA('AutoTurret') || A.IsA('AutoTurretGun') || A.IsA('SecurityCamera'))
+					{
+						FlagMPRelevant = true;
+					}
+				}
+				
+            			if (IsHeatSource(A) || FlagMPRelevant)
             			{
                				dist = VSize(A.Location - loc);
                				//If within range of vision aug bit
-               				if ( ( ((Player.Level.Netmode != NM_Standalone) && (dist <= (visionLevelvalue / 2))) ||
-                      				((Player.Level.Netmode == NM_Standalone) && (dist <= (visionLevelValue)))        ) && (IsHeatSource(A)))
-               				{           
+               				if ((dist <= TVision) && (IsHeatSource(A)))
+               				{
                   				VisionTargetStatus = GetVisionTargetStatus(A);               
                   				SetSkins(A, oldSkins);
                   				gc.DrawActor(A, False, False, True, 1.0, 2.0, None);
@@ -1689,7 +1694,7 @@ function DrawVisionAugmentation(GC gc)
                				{
                   				//DEUS_EX AMSD In multiplayer, if looking at a cloaked enemy player within range (greater than see through walls)
                   				//(If within walls radius he'd already have been seen.               
-                  				if ( (dist <= (visionLevelvalue)) && (Player.LineOfSightTo(A,true)) )
+                  				if ((dist <= TVision * 2) && (Player.LineOfSightTo(A,true)))
                   				{
                      					VisionTargetStatus = GetVisionTargetStatus(A);               
                      					SetSkins(A, oldSkins);
@@ -1702,7 +1707,7 @@ function DrawVisionAugmentation(GC gc)
                   				VisionTargetStatus = GetVisionTargetStatus(A);               
                   				SetSkins(A, oldSkins);
                   				
-                  				if ((Player.Level.NetMode == NM_Standalone) || (dist < VisionLevelValue * 1.5) || (VisionTargetStatus != VISIONENEMY))
+                  				if (Player.Level.NetMode == NM_Standalone || dist < VisionLevelValue * 1.5 || VisionTargetStatus != VISIONENEMY)
                   				{
                      					DrawGlow = 2.0;
                   				}
@@ -1719,7 +1724,7 @@ function DrawVisionAugmentation(GC gc)
                   				ResetSkins(A, oldSkins);
                				}
             			}
-            			else if ( (A != VisionBlinder) && (Player.Level.NetMode != NM_Standalone) && (A.IsA('ExplosionLight')) && (Player.LineOfSightTo(A,True)) )
+            			else if ((A != VisionBlinder) && (Player.Level.NetMode != NM_Standalone) && (A.IsA('ExplosionLight')) && (Player.LineOfSightTo(A,True)))
             			{
                				BrightDot = Normal(Vector(Player.ViewRotation)) dot Normal(A.Location - Player.Location);
                				dist = VSize(A.Location - Player.Location);
@@ -1729,7 +1734,7 @@ function DrawVisionAugmentation(GC gc)
                				else if (dist < 300)
                   				DrawGlow = 1;
                				else
-                  				DrawGlow = ( 3000 - dist ) / ( 3000 - 300 );
+                  				DrawGlow = (3000 - dist) / (3000 - 300);
                				
                				// Calculate view angle in radians.
                				RadianView = (Player.FovAngle / 180) * 3.141593;
