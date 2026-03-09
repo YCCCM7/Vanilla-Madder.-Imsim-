@@ -106,5 +106,5 @@ event StyleChanged()
 
 defaultproperties
 {
-     fontLabel=Font'DeusExUI.FontMenuSmall_DS'
+     fontLabel=Font'DXRFontMenuSmall_DS'
 }

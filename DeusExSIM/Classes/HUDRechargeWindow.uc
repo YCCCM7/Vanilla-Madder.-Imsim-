@@ -240,7 +240,7 @@ function CreateBioWindows()
 	winBioBarText.SetSize(140, 12);
 	winBioBarText.SetTextMargins(0, 0);
 	winBioBarText.SetTextAlignments(HALIGN_Center, VALIGN_Center);
-	winBioBarText.SetFont(Font'FontMenuSmall_DS');
+	winBioBarText.SetFont(Font'DXRFontMenuSmall_DS');
 	winBioBarText.SetTextColorRGB(255, 255, 255);
 
 	winBioInfoText = PersonaNormalTextWindow(NewChild(Class'PersonaNormalTextWindow'));
@@ -272,7 +272,7 @@ function CreateRepairbotWindows()
 	winRepairBotBarText.SetSize(140, 12);
 	winRepairBotBarText.SetTextMargins(0, 0);
 	winRepairBotBarText.SetTextAlignments(HALIGN_Center, VALIGN_Center);
-	winRepairBotBarText.SetFont(Font'FontMenuSmall_DS');
+	winRepairBotBarText.SetFont(Font'DXRFontMenuSmall_DS');
 	winRepairBotBarText.SetTextColorRGB(255, 255, 255);
 
 	winRepairBotInfoText = PersonaNormalTextWindow(NewChild(Class'PersonaNormalTextWindow'));
