@@ -66,7 +66,7 @@
 							InPos = mapName.InStr(TEXT("\\"));
 						}
 						
-						debugf(TEXT("DOING ANOTHER LAP! %s"), mapName);
+						//debugf(TEXT("DOING ANOTHER LAP! %s"), mapName);
 						return MyGetNextMissionNumber(mapName);
 					}
 					else
@@ -90,8 +90,8 @@
 		HMODULE hDeusEx = GetModuleHandleA(DEUS_EX_DLL);
 		HMODULE hVmdn = GetModuleHandleA(VMDN_DLL);
 
-		debugf(TEXT("hDeusEx=%p"), hDeusEx);
-		debugf(TEXT("hVmdn=%p"), hVmdn);
+		//debugf(TEXT("hDeusEx=%p"), hDeusEx);
+		//debugf(TEXT("hVmdn=%p"), hVmdn);
 
 		void* BrowsePtr = (void*)GetProcAddress(hDeusEx, DXGE_BROWSE);
 		void* MyGetNextMissionNumberPtr = (void*)GetProcAddress(hVmdn, VMDN_GET_NEXT_MISSION_NUMBER);
@@ -103,9 +103,9 @@
 			return;
 		}
 
-		debugf(TEXT("BrowsePtr=%p"), BrowsePtr);
-		debugf(TEXT("MyGetNextMissionNumberPtr=%p"), MyGetNextMissionNumberPtr);
-		debugf(TEXT("CavePtr=%p"), CavePtr);
+		//debugf(TEXT("BrowsePtr=%p"), BrowsePtr);
+		//debugf(TEXT("MyGetNextMissionNumberPtr=%p"), MyGetNextMissionNumberPtr);
+		//debugf(TEXT("CavePtr=%p"), CavePtr);
 
 		BYTE* BrowseCode = (BYTE*)BrowsePtr;
 
@@ -115,7 +115,7 @@
 		
 		INT NewDisplacement = (BYTE*)CavePtr - (GetNextMissionNumberCallPtr + 5);
 
-		debugf(TEXT("NewDisplacement=%p"), NewDisplacement);
+		//debugf(TEXT("NewDisplacement=%p"), NewDisplacement);
 
 		DWORD Flags;
 
@@ -138,10 +138,10 @@
 
 		for(INT I = 0; I < 6; I++)
 		{
-			debugf(TEXT("CavePayload[%d]=0x%02X"), I, CavePayload[I]);
-			debugf(TEXT("CaveBytes[%d]=0x%02X ->"), I, CaveBytes[I]);
+			//debugf(TEXT("CavePayload[%d]=0x%02X"), I, CavePayload[I]);
+			//debugf(TEXT("CaveBytes[%d]=0x%02X ->"), I, CaveBytes[I]);
 			CaveBytes[I] = CavePayload[I];
-			debugf(TEXT("CaveBytes[%d]=0x%02X"), I, CaveBytes[I]);
+			//debugf(TEXT("CaveBytes[%d]=0x%02X"), I, CaveBytes[I]);
 		}
 
 		check(VirtualProtect(CavePtr, 11, Flags, &Flags));

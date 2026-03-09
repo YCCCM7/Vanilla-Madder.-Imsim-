@@ -89,12 +89,23 @@ public:
     DECLARE_FUNCTION(execHexDumpScript);
     DECLARE_FUNCTION(execTargetScriptsAreEqual);
     DECLARE_FUNCTION(execSwapTargetScripts);
+    DECLARE_FUNCTION(execSetStatic);
     DECLARE_FUNCTION(execSetArrayPropertyText);
     DECLARE_FUNCTION(execGetArrayPropertyText);
+	DECLARE_FUNCTION(execUsingVanillaGNative1050);
     DECLARE_CLASS(AVMDGenericNativeFunctions,AActor,0)
     NO_DEFAULT_CONSTRUCTOR(AVMDGenericNativeFunctions)
 };
 
+
+class VMDNATIVE_API AVMDTraceTextureFixer : public AActor
+{
+public:
+    DECLARE_FUNCTION(execVMDFixedTraceTexture);
+    DECLARE_FUNCTION(execAssertTraceTextureHook);
+    DECLARE_CLASS(AVMDTraceTextureFixer,AActor,0)
+    NO_DEFAULT_CONSTRUCTOR(AVMDTraceTextureFixer)
+};
 
 class VMDNATIVE_API AVMDFileFinder : public AActor
 {
@@ -105,6 +116,7 @@ public:
     DECLARE_FUNCTION(execGetLatestSaveDir);
     DECLARE_FUNCTION(execFindNextFileAt);
     DECLARE_FUNCTION(execFindFileAt);
+	DECLARE_FUNCTION(execGetLauncherHash);
     DECLARE_CLASS(AVMDFileFinder,AActor,0)
     NO_DEFAULT_CONSTRUCTOR(AVMDFileFinder)
 };
@@ -149,14 +161,19 @@ AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execSwapGNative);
 AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execHexDumpScript);
 AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execTargetScriptsAreEqual);
 AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execSwapTargetScripts);
+AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execSetStatic);
 AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execSetArrayPropertyText);
 AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execGetArrayPropertyText);
+AUTOGENERATE_FUNCTION(AVMDGenericNativeFunctions,-1,execUsingVanillaGNative1050);
+AUTOGENERATE_FUNCTION(AVMDTraceTextureFixer,-1,execVMDFixedTraceTexture);
+AUTOGENERATE_FUNCTION(AVMDTraceTextureFixer,-1,execAssertTraceTextureHook);
 AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execGetFileLocation);
 AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execCreateFolderAt);
 AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execCopyFileFrom);
 AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execGetLatestSaveDir);
 AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execFindNextFileAt);
 AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execFindFileAt);
+AUTOGENERATE_FUNCTION(AVMDFileFinder,-1,execGetLauncherHash);
 
 #ifndef NAMES_ONLY
 #undef AUTOGENERATE_NAME

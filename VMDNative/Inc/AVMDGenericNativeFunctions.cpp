@@ -139,6 +139,17 @@ void AVMDGenericNativeFunctions::execSetArrayPropertyText(FFrame &Stack, void *R
 }
 
 
+void AVMDGenericNativeFunctions::execSetStatic(FFrame &Stack, void *Result)
+{
+    P_GET_OBJECT(AActor, RelevantActor);
+	P_GET_UBOOL(NewStatic);
+	P_FINISH;
+	
+    if (RelevantActor)
+	{
+		RelevantActor->bStatic = NewStatic;
+	}
+}
 
 void AVMDGenericNativeFunctions::execSwapTargetScripts(FFrame &Stack, void *Result)
 {
@@ -287,7 +298,7 @@ void AVMDGenericNativeFunctions::execHexDumpScript(FFrame &Stack, void *Result)
 				continue;
 			//}
 		}
-		//GLog->Logf(*HackLetter);
+		//GLog->SLogf(*HackLetter);
 
 		if (BadProps.FindItemIndex(Prop) == INDEX_NONE && Prop->GetOwnerClass() != ObjectRef)
 		{
@@ -316,11 +327,55 @@ void AVMDGenericNativeFunctions::execGNativeSwap0(FFrame &Stack, void *Result)
 	P_FINISH;
 }
 
+void AVMDGenericNativeFunctions::execUsingVanillaGNative1050( FFrame& Stack, RESULT_DECL )
+{
+	guard(AVMDGenericNativeFunctions::execUsingVanillaGNative1050);
+	P_FINISH;
+
+	union
+	{
+		Native Func;
+		void* OutputPtr;
+	} Convert;
+	union
+	{
+		Native Func;
+		void* OutputPtr;
+	} VMDConvert;
+	union
+	{
+		Native Func;
+		void* OutputPtr;
+	} VanillaConvert;
+
+
+	Convert.Func = GNatives[1050];
+	debugf(TEXT("ptr: %p"), Convert.OutputPtr);
+	VMDConvert.Func = reinterpret_cast<Native>(&UKentiesUIFix::execApplyScaling);
+	debugf(TEXT("vmd ptr: %p"), VMDConvert.OutputPtr);
+	VanillaConvert.Func = reinterpret_cast<Native>(&APlayerPawnExt::execPreRenderWindows);
+	debugf(TEXT("vanilla ptr: %p"), VanillaConvert.OutputPtr);
+	
+	//if (GNatives[1050] != reinterpret_cast<Native>(&UKentiesUIFix::execApplyScaling) && GNatives[1050] != reinterpret_cast<Native>(&APlayerPawnExt::execPreRenderWindows))
+	if (Convert.OutputPtr != VMDConvert.OutputPtr && Convert.OutputPtr != VanillaConvert.OutputPtr)
+	{
+		debugf(TEXT("WE ARE RUNNING KENTIE'S!"));
+		*(BOOL*)Result = false;
+	}
+	else
+	{
+		*(BOOL*)Result = true;
+	}
+	unguardexec;
+}
+
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execGetArrayPropertyText);
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execSetArrayPropertyText);
+IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execSetStatic);
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execSwapTargetScripts);
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execTargetScriptsAreEqual);
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execHexDumpScript);
 //IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execForceConBindEvents);
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execSwapGNative);
 IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execGNativeSwap0);
+IMPLEMENT_FUNCTION(AVMDGenericNativeFunctions,-1,execUsingVanillaGNative1050);
