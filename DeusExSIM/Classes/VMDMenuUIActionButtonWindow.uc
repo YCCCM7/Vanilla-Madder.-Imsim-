@@ -14,7 +14,7 @@ defaultproperties
      Right_Textures(1)=(Tex=Texture'DeusExUI.UserInterface.PersonaActionButtonPressed_Right',Width=8)
      Center_Textures(0)=(Tex=Texture'DeusExUI.UserInterface.PersonaActionButtonNormal_Center',Width=2)
      Center_Textures(1)=(Tex=Texture'DeusExUI.UserInterface.PersonaActionButtonPressed_Center',Width=2)
-     fontButtonText=Font'DeusExUI.FontMenuHeaders'
+     fontButtonText=Font'DXRFontMenuHeaders'
      TextLeftMargin=6
      buttonHeight=16
      minimumButtonWidth=20
