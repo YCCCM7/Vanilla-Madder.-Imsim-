@@ -39,10 +39,10 @@ simulated function PreBeginPlay()
 function float VMDConfigureDamageMult(name DT, int HitDamage, Vector HitLocation)
 {
 	//MADDERS, 12/27/23: Stop cheesy stuns with this aug sometimes.
-	if ((VMBP != None) && (DT == 'Stunned' || DT == 'Flamed'))
+	/*if ((VMBP != None) && (DT == 'Stunned' || DT == 'Flamed'))
 	{
 		return 0.0;
-	}
+	}*/
 	
  	switch(DT)
  	{
