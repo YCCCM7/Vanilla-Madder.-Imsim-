@@ -54,7 +54,7 @@ event InitWindow()
 	creditsWindow = TextWindow(NewChild(Class'TextWindow'));
 	// creditsWindow.SetBackground(conTexture);
 	creditsWindow.SetBackground(None);
-	creditsWindow.SetFont(Font'DeusExUI.FontConversation');
+	creditsWindow.SetFont(Font'DXRFontConversation');
 	creditsWindow.SetTextMargins(20,20);
 	
 	// Default, green
@@ -479,7 +479,7 @@ event bool VirtualKeyPressed(EInputKey key, bool bRepeat)
 	bHandled = True;
 
 	// Abort if we're restricting input
-	if (bRestrictInput)
+	if (bRestrictInput || VMDObjectToSkipping())
 		return True;
 
 	// Ignore keys in bForcePlay mode
