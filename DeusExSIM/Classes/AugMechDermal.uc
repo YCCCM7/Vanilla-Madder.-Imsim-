@@ -29,14 +29,14 @@ function float VMDConfigureDamageMult(name DT, int HitDamage, Vector HitLocation
 		
 		case 'Stunned':
 		case 'Flamed':
-			if (VMBP != None)
+			/*if (VMBP != None)
 			{
 				Ret = 0.0;
 			}
 			else
-			{
+			{*/
 				Ret = LevelValues[CurrentLevel];
-			}
+			//}
 		break;
 	}
 	
