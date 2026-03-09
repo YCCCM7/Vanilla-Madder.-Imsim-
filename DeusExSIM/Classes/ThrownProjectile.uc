@@ -26,6 +26,8 @@ var int	team;				// Keep track of team of owner
 var bool bSupportingBase;
 var float SupportedBaseTime;
 
+var bool bExplodeForAnything; //MADDERS, 2/7/26: We broke the tutorial again. Ah, shit.
+
 replication 
 {
 	reliable if ( Role == ROLE_Authority )
@@ -320,7 +322,7 @@ simulated function Tick(float deltaTime)
 							{
 								dist = P.Location - Location;
 								// only "heavy" pawns will set this off
-								if ((P != Owner) && (VMDMegh(P) == None) && (VMDSidd(P) == None) && (P.Mass >= 40) && (VSize(dist) < proxRadius) && (FastTrace(P.Location, Location)) && (P.GetAllianceType('Player') == ALLIANCE_Hostile))
+								if (P != Owner && VMDMegh(P) == None && VMDSidd(P) == None && P.Mass >= 40 && VSize(dist) < proxRadius && FastTrace(P.Location, Location) && (P.GetAllianceType('Player') == ALLIANCE_Hostile || bExplodeForAnything))
 								{
 									if ((VMDBufferPlayer(Owner) != None) && (VMDBufferPlayer(Owner).HasSkillAugment('DemolitionMineHandling')))
 									{
@@ -892,6 +894,24 @@ simulated function BeginPlay()
 		{
 			bIgnoresNanoDefense = true;
 		}
+	}
+}
+
+function ProcessVMDChanges()
+{
+	if (bDidSetup) return;
+	
+	Super.ProcessVMDChanges();
+	
+	switch(class'VMDStaticFunctions'.Static.VMDGetMapName(Self))
+	{
+		case "00_TRAININGCOMBAT":
+		case "00_VMDTRAINING":
+			bExplodeForAnything = True;
+		break;
+		default:
+			Log("MAP NAME FOR LAM?"@class'VMDStaticFunctions'.Static.VMDGetMapName(Self));
+		break;
 	}
 }
 
