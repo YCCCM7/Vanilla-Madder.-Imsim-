@@ -1106,8 +1106,8 @@ function EEventAction SetupEventSpeechPost( ConEventSpeech event, out String nex
 	// 1.  Player has bSubtitles flag on
 	// 2.  No speech audio exists for the speech
 
-	if ((player.bSubtitles) || (!bHaveSpeechAudio))
-	{			
+	if ((player.bSubtitles && (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bHUDVisible)) || !bHaveSpeechAudio)
+	{
 		if ( displayMode == DM_FirstPerson )
 			conWinFirst.Show();
 
@@ -1317,9 +1317,9 @@ defaultproperties
 {
      perCharDelay=0.100000
      minimumTextPause=3.000000
-     ConversationSpeechFonts(0)=Font'DeusExUI.FontConversation'
-     ConversationSpeechFonts(1)=Font'DeusExUI.FontConversationLarge'
-     ConversationNameFonts(0)=Font'DeusExUI.FontConversationBold'
-     ConversationNameFonts(1)=Font'DeusExUI.FontConversationLargeBold'
+     ConversationSpeechFonts(0)=Font'DXRFontConversation'
+     ConversationSpeechFonts(1)=Font'DXRFontConversationLarge'
+     ConversationNameFonts(0)=Font'DXRFontConversationBold'
+     ConversationNameFonts(1)=Font'DXRFontConversationLargeBold'
      bHidden=True
 }
