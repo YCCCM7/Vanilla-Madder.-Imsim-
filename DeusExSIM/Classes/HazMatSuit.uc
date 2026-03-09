@@ -4,6 +4,8 @@
 class HazMatSuit extends ChargedPickup;
 
 var localized string ReductionStr, ReductionStr2, ImmunityStr;
+var name LastDamageTypeTaken;
+var float LastPlayerHitTime;
 
 simulated function bool UpdateInfo(Object winObject)
 {
@@ -25,7 +27,7 @@ simulated function bool UpdateInfo(Object winObject)
 		if (Player.SkillSystem != None) TDrainRate *= Player.SkillSystem.GetSkillLevelValue(SkillNeeded);
 		
 		ReductionLevel = int((1.0 - VMDConfigurePickupDamageMult('Radiation', 1, Owner.Location)) * 100.0);
-		ReductionLevel2 = int((1.0 - VMDConfigurePickupDamageMult('Poison', 1, Owner.Location)) * 100.0);
+		ReductionLevel2 = int((1.0 - VMDConfigurePickupDamageMult('Burned', 1, Owner.Location)) * 100.0);
 		
 		//MADDERS, 1/8/21: Update charge stacks at all times.
 		ChargeStacks[NumCopies-1] = Charge;
@@ -96,10 +98,10 @@ function float VMDConfigurePickupDamageMult(name DT, int HitDamage, Vector HitLo
 			//Poison gas and radiation is classic hazmat realm of expertise. 50% at base, please.
 			case 'Radiation':
 			case 'PoisonGas':
-				SpecMult = 0.5;
-			break;
 			//case 'PoisonEffect':
 			case 'Poison':
+				SpecMult = 0.5;
+			break;
 			//MADDERS: Adding these to make the desc shut the fuck up.
 			//It was probably lost in translation, given how messy the old pickup processing was.
 			case 'EMP':
@@ -217,6 +219,9 @@ function VMDSignalDamageTaken(int Damage, name DamageType, vector HitLocation, b
 		break;
 	}
 	
+	LastDamageTypeTaken = DamageType;
+	LastPlayerHitTime = Level.TimeSeconds;
+	
 	//MADDERS: Simulate a player-esque usage, for visual feedback. The effect is handled in pawns.
 	if (PlayerPawn(Owner) == None)
 	{
@@ -295,6 +300,17 @@ function bool VMDHasActivationObjection()
 	return false;
 }
 
+function VMDUsedUpHook()
+{
+	if (VMDHasSkillAugment('EnviroCopyStacks'))
+	{
+		if (NumCopies > 0 && !bDeleteMe && (LastDamageTypeTaken != 'EMP' || Abs(LastPlayerHitTime - Level.TimeSeconds) >= 0.1))
+		{
+			Activate();
+		}
+	}
+}
+
 defaultproperties
 {
      //MADDERS: Scale charge as needed, so we only tank so much.
@@ -320,7 +336,7 @@ defaultproperties
      largeIconHeight=45
      Description="A standard hazardous materials suit that protects against a full range of environmental hazards including radiation, fire, biochemical toxins, electricity, and EMP. Hazmat suits contain an integrated bacterial oxygen scrubber that degrades over time and thus should not be reused."
      
-     ReductionStr="Reduces poison gas and radiation by %d%%."
+     ReductionStr="Reduces poison gas, radiation, and poison application damage by %d%%."
      ReductionStr2="Reduces other hazards by %d%%."
      ImmunityStr="Grants full immunity to blinding aerosols."
      
