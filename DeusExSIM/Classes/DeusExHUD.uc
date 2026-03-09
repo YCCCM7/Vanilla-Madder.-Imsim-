@@ -56,7 +56,7 @@ event InitWindow()
 	// Get a pointer to the player
 	player = DeusExPlayer(root.parentPawn);
 
-	SetFont(Font'TechMedium');
+	SetFont(Font'DXRTechMediumFix');
 	SetSensitivity(false);
 
 	ammo			= HUDAmmoDisplay(NewChild(Class'HUDAmmoDisplay'));
@@ -522,8 +522,16 @@ function ChildRequestedVisibilityChange(window child, bool bNewVisibility)
 
 function HUDInfoLinkDisplay CreateInfoLinkWindow()
 {
+	local VMDBufferPlayer VMP;
+	
 	if ( infolink != None )
 		return None;
+	
+	VMP = VMDBufferPlayer(GetPlayerPawn());
+	if (VMP != None && (!VMP.bDatalinkVisible || !VMP.bHUDVisible))
+	{
+		return None;
+	}
 
 	infolink = HUDInfoLinkDisplay(NewChild(Class'HUDInfoLinkDisplay'));
 
@@ -636,36 +644,60 @@ function UpdateSettings( DeusExPlayer player )
 {
 	local VMDBufferPlayer VMP;
 	
-	belt.SetVisibility(player.bObjectBeltVisible);
-	hit.SetVisibility(player.bHitDisplayVisible);
-	ammo.SetVisibility(player.bAmmoDisplayVisible);
-	activeItems.SetVisibility(player.bAugDisplayVisible);
-	damageDisplay.SetVisibility(player.bHitDisplayVisible);
-	compass.SetVisibility(player.bCompassVisible);
-	
-	//MADDERS, 8/29/22: Include hit indicator in whether crosshair is shown.
-	cross.SetCrosshair(player.bCrosshairVisible);
-	if (SecondaryAmmo != None)
-	{
-		SecondaryAmmo.SetVisibility(Player.bAmmoDisplayVisible);
-	}
-	if (HitInd != None)
-	{
-		HitInd.SetVisibility(Player.bCrosshairVisible);
-	}
-	
 	VMP = VMDBufferPlayer(Player);
-	if (VMP != None)
+	if ((VMP != None) && (!VMP.bHUDVisible))
 	{
-		//DroneInd.SetVisibility(Player.bDroneAllianceVisible);
-		Smell.SetVisibility(VMP.bSmellIndicatorVisible);
-		LightGem.SetVisibility(VMP.bLightGemVisible);
+		belt.SetVisibility(False);
+		hit.SetVisibility(False);
+		ammo.SetVisibility(False);
+		activeItems.SetVisibility(False);
+		damageDisplay.SetVisibility(False);
+		compass.SetVisibility(False);
+		
+		//MADDERS, 8/29/22: Include hit indicator in whether crosshair is shown.
+		cross.SetCrosshair(False);
+		if (SecondaryAmmo != None)
+		{
+			SecondaryAmmo.SetVisibility(False);
+		}
+		if (HitInd != None)
+		{
+			HitInd.SetVisibility(False);
+		}
+		
+		Smell.SetVisibility(False);
+		LightGem.SetVisibility(False);
 	}
 	else
 	{
-		//DroneInd.SetVisibility(false);
-		Smell.SetVisibility(false);
-		LightGem.SetVisibility(false);
+		belt.SetVisibility(player.bObjectBeltVisible);
+		hit.SetVisibility(player.bHitDisplayVisible);
+		ammo.SetVisibility(player.bAmmoDisplayVisible);
+		activeItems.SetVisibility(player.bAugDisplayVisible);
+		damageDisplay.SetVisibility(player.bHitDisplayVisible);
+		compass.SetVisibility(player.bCompassVisible);
+		
+		//MADDERS, 8/29/22: Include hit indicator in whether crosshair is shown.
+		cross.SetCrosshair(player.bCrosshairVisible);
+		if (SecondaryAmmo != None)
+		{
+			SecondaryAmmo.SetVisibility(Player.bAmmoDisplayVisible);
+		}
+		if (HitInd != None)
+		{
+			HitInd.SetVisibility(Player.bCrosshairVisible);
+		}
+		
+		if (VMP != None)
+		{
+			Smell.SetVisibility(VMP.bSmellIndicatorVisible);
+			LightGem.SetVisibility(VMP.bLightGemVisible);
+		}
+		else
+		{
+			Smell.SetVisibility(false);
+			LightGem.SetVisibility(false);
+		}
 	}
 	
 	if ((Player != None) && (InformationDevices(Player.FrobTarget) != None) && (InformationDevices(Player.FrobTarget).AReader == Player))
