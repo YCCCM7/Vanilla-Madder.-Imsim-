@@ -315,7 +315,7 @@ function SelectAugmentation(PersonaItemButton buttonPressed)
 		{
 			winInfo.Clear();
 			//winInfo.winTitle.SelectedAugmentation = selectedAug;
-			winInfo.SetTitle(selectedAug.AugmentationName);
+			winInfo.SetTitle(GetAugName(selectedAug));
 			winInfo.SetText(AlreadyHasItText);
 			
 			if (selectedAug.CurrentLevel < selectedAug.MaxLevel)
@@ -339,7 +339,7 @@ function SelectAugmentation(PersonaItemButton buttonPressed)
 		{
 			winInfo.Clear();
 			//winInfo.winTitle.SelectedAugmentation = selectedAug;
-			winInfo.SetTitle(selectedAug.AugmentationName);
+			winInfo.SetTitle(GetAugName(selectedAug));
 			
 			winInfo.SetText(SlotFullTextAlt);
 			
@@ -573,6 +573,23 @@ function Tick(float deltaTime)
 
 // ----------------------------------------------------------------------
 // ----------------------------------------------------------------------
+
+function string GetAugName(Augmentation TAug)
+{
+	local VMDBufferAugmentation VAug;
+	
+	if (TAug == None) return "";
+	
+	VAug = VMDBufferAugmentation(TAug);
+	if (VAug == None || !VAug.bPassive)
+	{
+		return TAug.AugmentationName;
+	}
+	else
+	{
+		return TAug.AugmentationName@VAug.StrPassive;
+	}
+}
 
 function InstallPendingAugmentationBarf()
 {
