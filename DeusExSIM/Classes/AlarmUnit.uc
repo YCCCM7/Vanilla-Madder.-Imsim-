@@ -38,7 +38,7 @@ function UpdateAIEvents()
 		class'VMDStaticFunctions'.Static.EndStasisInAOE(Self, Location, 25*(SoundRadius+1));
 		AIStartEvent('Alarm', EAITYPE_Audio, SoundVolume/255.0, 25*(SoundRadius+1));
 		
-		VMP = VMDBufferPlayer(GetPlayerPawn());
+		VMP = GetLastVMP();
 		if ((VMP != None) && (ActivatorHatedPlayer))
 		{
 			VMP.VMDAttemptAddOwedInfamy(5, 'Alarm');
