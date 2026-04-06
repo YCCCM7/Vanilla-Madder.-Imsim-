@@ -335,7 +335,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		case "06_HONGKONG_WANCHAI_STREET":
 			if (!bRevisionMapSet)
 			{
-				A = Spawn(class'Credits',,,vect(917.4, -1025.6, 135.7));
+				/*A = Spawn(class'Credits',,,vect(917.4, -1025.6, 135.7));
 				if (A != None)
 				{
 					TRot = rot(-12000,-16384,0);
@@ -347,7 +347,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					//Credits. Get it? Badum-Tss!
 					A.Multiskins[0] = Texture'BogieJokeCreditChit';
 					Credits(A).NumCredits = 42;
-				}
+				}*/
 				
 				TCamp = Spawn(class'VMDCabinetCampActor',,, Vect(-1442,-1169,2022));
 				if (TCamp != None)
