@@ -244,7 +244,7 @@ function PostDrawWindow(GC gc)
 		if (JCD == None) return;
 		
 		Dud = DuderoniPizza;
-		Dud.Mesh = LodMesh'GM_Trench';
+		Dud.Mesh = LodMesh'VMDGM_Trench';
 		Dud.MultiSkins[0] = Texture'JCDentonTex0';
 		Dud.MultiSkins[1] = Texture'JCDentonTex2';
 		Dud.MultiSkins[2] = Texture'JCDentonTex3';
