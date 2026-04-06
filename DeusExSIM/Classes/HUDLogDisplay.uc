@@ -125,7 +125,7 @@ event bool ChildRequestedReconfiguration(window childWin)
 
 event VisibilityChanged(bool bNewVisibility)
 {
-	if ((bNewVisibility) && (VMDBufferPlayer(Player) != None) && (!VMDBufferPlayer(Player).bLogVisible))
+	if ((bNewVisibility) && (!VMDShouldShow()))
 	{
 		bNewVisibility = false;
 	}
@@ -153,7 +153,14 @@ event VisibilityChanged(bool bNewVisibility)
 
 function Bool MessagesWaiting()
 {
-	return bMessagesWaiting;
+	if (!VMDShouldShow())
+	{
+		return false;
+	}
+	else
+	{
+		return bMessagesWaiting;
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -216,8 +223,8 @@ function AddLog(coerce String newLog, Color linecol)
 		// until we become visible again
 		//
 		// Don't show the log if a DataLink is playing
-
-		if ((GetParent().IsVisible()) && (root.hud.infolink == None || root.hud.width >= root.hud.infolink_and_logs_min_width) && (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bLogVisible))
+		
+		if (GetParent().IsVisible() && (root.hud.infolink == None || root.hud.width >= root.hud.infolink_and_logs_min_width) && VMDShouldShow())
 		{
 			Show();
 		}
@@ -297,13 +304,21 @@ event StyleChanged()
 // ----------------------------------------------------------------------
 // ----------------------------------------------------------------------
 
-//MADDERS, 2/27/26: Tick is being disabled, and then it's being shown anyways. No more mister nice guy.
-function ShitPantsVisibility()
+function bool VMDShouldShow()
 {
+	local bool FlagShouldBeVisible;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Player);
-	if (VMP != None && (!VMP.bLogVisible || !VMP.bHUDVisible))
+	FlagShouldBeVisible = (VMP == None || (VMP.bLogVisible && VMP.bHUDVisible));
+	
+	return FlagShouldBeVisible;
+}
+
+//MADDERS, 2/28/26: Tick is never enabled, and then it's being shown anyways. No more mister nice guy.
+function ShitPantsVisibility()
+{
+	if (!VMDShouldShow())
 	{
 		Show(False);
 	}
