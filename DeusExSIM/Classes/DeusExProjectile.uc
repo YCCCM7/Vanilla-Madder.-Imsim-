@@ -257,9 +257,10 @@ function float VMDGetExplosionDamageMult()
 //Let this be edited if needed.
 function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName, float Momentum, vector HitLocation, optional bool bIgnoreLOS )
 {
-	local actor Victims;
+	local bool bSawHit;
 	local float damageScale, dist;
-	local vector dir;
+	local vector dir, StartTrace;
+	local actor Victims;
 	local DeusExPlayer DXP;
 	local DeusExRootWindow DXRW;
 	
@@ -322,7 +323,7 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 				if (VMDBufferPawn(Victims) != None || VMDBufferPlayer(Victims) != None)
 				{
             				Victims.TakeDamage(
-               					damageScale * Default.Damage,
+               					damageScale * VMDGetDefaultDamage(),
                					Instigator, 
                					Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
                					(damageScale * Momentum * dir),
@@ -331,7 +332,7 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 				else if (Brush(Victims) != None)
 				{
             				Victims.TakeDamage(
-               					damageScale * MoverDamageMult * Default.Damage,
+               					damageScale * MoverDamageMult * VMDGetDefaultDamage(),
                					Instigator, 
                					Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
                					(damageScale * Momentum * dir),
@@ -349,7 +350,18 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 				
 				if ((DXP != None) && (Victims.IsA('DeusExDecoration') || Victims.IsA('Pawn')))
 				{
-					if ((FastTrace(DXP.Location+vect(0,0,1)*DXP.BaseEyeHeight, Victims.Location)) && ((VMDBufferPawn(Victims) == None) || (!VMDBufferPawn(Victims).bInsignificant)))
+					StartTrace = DXP.Location+vect(0,0,1)*DXP.BaseEyeHeight;
+					bSawHit = FastTrace(StartTrace, Victims.Location);
+					if (!bSawHit)
+					{
+						bSawHit = FastTrace(StartTrace, HitLocation);
+						if ((!bSawHit) && (Pawn(Victims) != None))
+						{
+							bSawHit = FastTrace(StartTrace, Victims.Location + Vect(0,0,1) * Pawn(Victims).BaseEyeHeight);
+						}
+					}
+					
+					if (bSawHit && (VMDBufferPawn(Victims) == None || !VMDBufferPawn(Victims).bInsignificant))
 					{
 						if (VMDBufferPawn(Victims) != None)
 						{
@@ -429,7 +441,7 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 				if (VMDBufferPawn(Victims) != None || VMDBufferPlayer(Victims) != None)
 				{
  	           			Victims.TakeDamage(
- 	              				damageScale * Default.Damage,
+ 	              				damageScale * VMDGetDefaultDamage(),
  	              				Instigator, 
  	              				Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
  	              				(damageScale * Momentum * dir),
@@ -438,7 +450,7 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 				else if (Brush(Victims) != None)
 				{
             				Victims.TakeDamage(
-               					damageScale * MoverDamageMult * Default.Damage,
+               					damageScale * MoverDamageMult * VMDGetDefaultDamage(),
                					Instigator, 
                					Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * dir,
                					(damageScale * Momentum * dir),
@@ -456,7 +468,18 @@ function HurtRadiusVMD( float DamageAmount, float DamageRadius, name DamageName,
 				
 				if ((DXP != None) && (Victims.IsA('DeusExDecoration') || Victims.IsA('Pawn')))
 				{
-					if ((FastTrace(DXP.Location+vect(0,0,1)*DXP.BaseEyeHeight, Victims.Location)) && ((VMDBufferPawn(Victims) == None) || (!VMDBufferPawn(Victims).bInsignificant)))
+					StartTrace = DXP.Location+vect(0,0,1)*DXP.BaseEyeHeight;
+					bSawHit = FastTrace(StartTrace, Victims.Location);
+					if (!bSawHit)
+					{
+						bSawHit = FastTrace(StartTrace, HitLocation);
+						if ((!bSawHit) && (Pawn(Victims) != None))
+						{
+							bSawHit = FastTrace(StartTrace, Victims.Location + Vect(0,0,1) * Pawn(Victims).BaseEyeHeight);
+						}
+					}
+					
+					if (bSawHit && (VMDBufferPawn(Victims) == None || !VMDBufferPawn(Victims).bInsignificant))
 					{
 						if (VMDBufferPawn(Victims) != None)
 						{
@@ -1123,10 +1146,12 @@ auto simulated state Flying
 				Explode(HitLocation, Normal(HitLocation-damagee.Location));
 				
          			// DEUS_EX AMSD Spawn blood server side only
-         			if (Role == ROLE_Authority)
+         			if ((Role == ROLE_Authority) && (Damagee != None))
 				{
-            				if (damagee.IsA('Pawn') && !damagee.IsA('Robot') && bBlood)
+            				if ((damagee.IsA('Pawn')) && (!damagee.IsA('Robot')) && (bBlood))
+					{
                					SpawnBlood(HitLocation, Normal(HitLocation-damagee.Location));
+					}
 				}
 			}
 		}
@@ -1170,12 +1195,15 @@ auto simulated state Flying
 	}
 	simulated function Explode(vector HitLocation, vector HitNormal)
 	{
-		local bool bDestroy;
+		local bool bDestroy, bSawHit;
 		local float rad, NoiseMult;
+		local Vector StartTrace;
 		
-		local Pawn OldInstigator;
 		local DeusExPlayer DXP;
 		local DeusExRootWindow DXRW;
+		local Pawn OldInstigator;
+		
+		HitLocation = VMDConfigureHitLocation(HitLocation, Damagee);
 		
       		// Reduce damage on nano exploded projectiles
       		if ((bAggressiveExploded) && (Level.NetMode != NM_Standalone))
@@ -1213,7 +1241,18 @@ auto simulated state Flying
 					DXP = DeusExPlayer(Owner);
 					if ((DXP != None) && (Damagee.IsA('DeusExDecoration') || Damagee.IsA('Pawn')))
 					{
-						if ((FastTrace(DXP.Location, Damagee.Location)) && ((VMDBufferPawn(Damagee) == None) || (!VMDBufferPawn(Damagee).bInsignificant)))
+						StartTrace = DXP.Location+vect(0,0,1)*DXP.BaseEyeHeight;
+						bSawHit = FastTrace(StartTrace, Damagee.Location);
+						if (!bSawHit)
+						{
+							bSawHit = FastTrace(StartTrace, HitLocation);
+							if ((!bSawHit) && (Pawn(Damagee) != None))
+							{
+								bSawHit = FastTrace(StartTrace, Damagee.Location + Vect(0,0,1) * Pawn(Damagee).BaseEyeHeight);
+							}
+						}
+						
+						if (bSawHit && (VMDBufferPawn(Damagee) == None || !VMDBufferPawn(Damagee).bInsignificant))
 						{
 					 		DXRW = DeusExRootWindow(DXP.RootWindow);
 					 		if (DXRW != None)
@@ -1225,13 +1264,21 @@ auto simulated state Flying
 					
 					if (VMDBufferPawn(Damagee) != None)
 					{
+						VMDSignalTargetHit(Damagee);
 						VMDBufferPawn(Damagee).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
-						damagee.TakeDamage(Default.Damage, Pawn(Owner), HitLocation, MomentumTransfer*Normal(Velocity), damageType);
+						damagee.TakeDamage(VMDGetDefaultDamage(), Pawn(Owner), HitLocation, MomentumTransfer*Normal(Velocity), damageType);
+					}
+					else if (VMDDamageTestDummy(Damagee) != None)
+					{
+						VMDSignalTargetHit(Damagee);
+						VMDDamageTestDummy(Damagee).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
+						damagee.TakeDamage(VMDGetDefaultDamage(), Pawn(Owner), HitLocation, MomentumTransfer*Normal(Velocity), damageType);
 					}
 					else if (VMDBufferPlayer(Damagee) != None)
 					{
+						VMDSignalTargetHit(Damagee);
 						VMDBufferPlayer(Damagee).LastWeaponDamageSkillMult = LastWeaponDamageSkillMult;
-						damagee.TakeDamage(Default.Damage, Pawn(Owner), HitLocation, MomentumTransfer*Normal(Velocity), damageType);
+						damagee.TakeDamage(VMDGetDefaultDamage(), Pawn(Owner), HitLocation, MomentumTransfer*Normal(Velocity), damageType);
 					}
 					else if (Mover(Damagee) != None)
 					{
@@ -1298,6 +1345,18 @@ auto simulated state Flying
 			StartSoundSnap = PlaySound(SpawnSound, SLOT_None,,,,VMDGetFirePitch());
 		}
 	}
+}
+
+function VMDSignalTargetHit(Actor Target);
+
+function int VMDGetDefaultDamage()
+{
+	return Default.Damage;
+}
+
+function Vector VMDConfigureHitLocation(Vector StartHit, Actor Target)
+{
+	return StartHit;
 }
 
 function float VMDOpenSpaceRadiusMult(optional bool bStrongScale)
