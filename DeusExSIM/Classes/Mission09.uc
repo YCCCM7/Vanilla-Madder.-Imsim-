@@ -90,6 +90,7 @@ function Timer()
 	local Pawn TPawn;
 	local ScriptedPawn SP;
 	local TimerDisplay TTimer;
+	local StaticHologramProjector TProj;
 	
 	Super.Timer();
 	
@@ -100,8 +101,11 @@ function Timer()
 			flags.GetBool('SummonSimons'))
 		{
 			foreach AllActors(class'WaltonSimons', Walton)
+			{
+				Walton.bHologramPhysicsHack = True;
 				Walton.EnterWorld();
-
+			}
+			
 			flags.SetBool('MS_SimonsAppeared', True,, 10);
 		}
 		
@@ -121,7 +125,7 @@ function Timer()
 				Walton.bLookingForInjury = false;
 				Walton.bLookingForIndirectInjury = false;
 			}
-
+			
 			flags.SetBool('M09SimonsDisappears', False,, 10);
 			flags.SetBool('MS_SimonsAppeared', False,, 10);
 			flags.SetBool('SummonSimons', False,, 10);
