@@ -3,7 +3,7 @@
 //=============================================================================
 class Mission10 extends MissionScript;
 
-var localized string StorageRoomHackStr;
+var localized string StorageRoomHackStr, ParisGoalPatchText;
 var Keypad BackroomKeypad;
 
 // ----------------------------------------------------------------------
@@ -14,12 +14,27 @@ var Keypad BackroomKeypad;
 
 function FirstFrame()
 {
-	local NicoletteDuClare Nicolette;
+	local DeusExGoal TGoal;
 	local BlackHelicopter chopper;
 	local JaimeReyes Jaime;
+	local NicoletteDuClare Nicolette;
 
 	Super.FirstFrame();
 
+	if (localURL == "10_PARIS_CATACOMBS")
+	{
+		// see if the greasels are dead
+		if (!flags.GetBool('VMDClearedFindSilhouette'))
+		{
+			TGoal = Player.FindGoal('FindSilhouette');
+			if (TGoal != None)
+			{
+				TGoal.SetText(ParisGoalPatchText);
+			}
+			
+			flags.SetBool('VMDClearedFindSilhouette', True,, 11);
+		}
+	}
 	if (localURL == "10_PARIS_METRO")
 	{
 		if (flags.GetBool('NicoletteLeftClub'))
@@ -256,5 +271,6 @@ function Keypad GetBackroomKeypad()
 
 defaultproperties
 {
+    ParisGoalPatchText="Find Silhouette's hideout in the catacombs and talk to their leader."
     StorageRoomHackStr="The code for the storage room in La Porte de l'Enfer is 1966"
 }
