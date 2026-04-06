@@ -29,8 +29,8 @@ defaultproperties
      bIgnoresNanoDefense=True //MADDERS: Used to be true.
      ItemName="Dart"
      ItemArticle="a"
-     speed=2000.000000
-     MaxSpeed=3000.000000
+     speed=3000.000000
+     MaxSpeed=4500.000000
      Damage=20.000000
      MomentumTransfer=1000
      ImpactSound=Sound'DeusExSounds.Generic.BulletHitFlesh'
