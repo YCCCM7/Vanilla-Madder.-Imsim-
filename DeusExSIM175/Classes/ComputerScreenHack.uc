@@ -56,10 +56,17 @@ var Color ColBudget;
 //Set the text to let us know we're not good enough. ~Steve Tack 5/1/05
 function CheckSkillMet()
 {
+	local int PlayerSkillLevel;
+	
+	if ((Player != None) && (Player.SkillSystem != None))
+	{
+		PlayerSkillLevel = Player.SkillSystem.GetSkillLevel(class'SkillComputer');
+	}
+	
 	//MADDERS, 1/17/21: Joking aside, this is now redundant thanks to skill augments giving proper utility.
 	//-------------------
 	//MADDERS, 12/1/22: This functionality is now restored, funny enough.
- 	if (PlayerSkill < SkillRequired)
+ 	if (PlayerSkillLevel < SkillRequired)
  	{
   		btnHack.SetSensitivity(False);
   		SetHackMessage(SprintF(HackInformation, GetSkillReqText()));
@@ -502,7 +509,13 @@ function UpdateHackBar()
 	percentRemaining = (detectionTime / saveDetectionTime) * 100;
 	barHackProgress.SetCurrentValue(percentRemaining);
 	
-	if (PlayerSkill < SkillRequired || PercentRemaining < 0 || bHacking || bHacked)
+	if ((Player != None) && (Player.SkillSystem != None))
+	{
+		PlayerSkillLevel = Player.SkillSystem.GetSkillLevel(class'SkillComputer');
+	}
+	
+	FlagSkillNotPassed = (PlayerSkillLevel < SkillRequired);
+	if (FlagSkillNotPassed || PercentRemaining < 0 || bHacking || bHacked)
 	{
 		BtnHack.SetSensitivity(False);
 	}

@@ -821,8 +821,10 @@ function EEventAction SetupEventTransferObject( ConEventTransferObject event, ou
 
 		//MADDERS: Try various rotations now, of course.
 		if (DeusExPlayer(event.toActor) != None)
-			FindAdvancedInventorySlot(DeusExPlayer(Event.ToActor), InvItemFrom, False);
+		{
+			FindAdvancedInventorySlot(DeusExPlayer(Event.ToActor), InvItemTo, False);
 			//DeusExPlayer(event.toActor).FindInventorySlot(invItemTo);
+		}
 		
 		// Check if this item was in the player's hand *AND* that the player is 
 		// giving the item to someone else.

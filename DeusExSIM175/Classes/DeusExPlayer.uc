@@ -9565,6 +9565,7 @@ function bool CanStartConversation()
 		 ( IsInState('Dying') ) ||
 		 ( IsInState('PlayerSwimming') ) ||  
 		 ( IsInState('CheatFlying') ) ||
+		 ( IsInState('Interpolating') ) || 
 		 ( Physics == PHYS_Falling ) || 
 		 ( Level.bPlayersOnly ) ||
 	     (!DeusExRootWindow(rootWindow).CanStartConversation()))

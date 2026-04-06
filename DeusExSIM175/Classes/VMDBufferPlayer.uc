@@ -2060,6 +2060,7 @@ function VMDCraftingStartCrafting(class<Inventory> CraftTarget, bool bMedical, b
 			CA.MatQuanC = CF.GetMechanicalItemQuanReq(CraftTarget, 2) * QuanMultiplier;
 			
 			CA.CraftClass = CraftTarget;
+			CA.TravelCraftClass = string(CA.CraftClass);
 			
 			CA.CraftMatA = CF.GetMechanicalItemItemReq(CraftTarget, 0);
 			CA.CraftMatB = CF.GetMechanicalItemItemReq(CraftTarget, 1);

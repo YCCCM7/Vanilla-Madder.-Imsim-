@@ -788,8 +788,20 @@ function bool SetEnemy(Pawn newEnemy, optional float newSeenTime,
 		FlagGo = true;
 	}
 	
-	if ((Robot(NewEnemy) != None) && (Robot(NewEnemy).IsInState('Disabled'))) FlagGo = False;
-	else if ((Cat(Self) == None) && (VMDBufferPawn(NewEnemy) != None) && (VMDBufferPawn(NewEnemy).bInsignificant)) FlagGo = False;
+	//MADDERS, 3/26/26: Hack. Let mil bots shoot other, EMPd milbots. Do this to help pathfinding in 12_Cmd if you fry the bot outsider the door.
+	if (Robot(NewEnemy) != None && Robot(NewEnemy).IsInState('Disabled') && (MilitaryBot(NewEnemy) == None || MilitaryBot(Self) == None))
+	{
+		FlagGo = False;
+	}
+	else if ((Cat(Self) == None) && (VMDBufferPawn(NewEnemy) != None) && (VMDBufferPawn(NewEnemy).bInsignificant))
+	{
+		FlagGo = False;
+	}
+	//MADDERS, 3/12/25: Don't allow us to attack drones when scramblered.
+	else if ((bReverseAlliances) && (VMDMEGH(NewEnemy) != None || VMDSidd(NewEnemy) != None))
+	{
+		FlagGo = False;
+	}
 	
 	if (FlagGo)
 	{
@@ -2014,22 +2026,20 @@ function UpdateReactionLevel(bool bRise, float deltaSeconds)
 
 function Pawn CheckCycle()
 {
-	local float attackPeriod;
-	local float maxAttackPeriod;
-	local float sustainPeriod;
-	local float decayPeriod;
-	local float minCutoff;
-	local Pawn  cycleEnemy;
-
+	local bool FlagRobotValid;
+	local float attackPeriod, maxAttackPeriod, sustainPeriod, decayPeriod, minCutoff;
+	local Pawn cycleEnemy;
+	local Robot TRobo;
+	
 	attackPeriod    = 0.5;
 	maxAttackPeriod = 4.5;
 	sustainPeriod   = 3.0;
 	decayPeriod     = 4.0;
-
+	
 	minCutoff = attackPeriod/maxAttackPeriod;
-
+	
 	cycleEnemy = None;
-
+	
 	if (CycleCumulative <= 0)  // no enemies seen during this cycle
 	{
 		CycleTimer -= CyclePeriod;
@@ -2053,10 +2063,17 @@ function Pawn CheckCycle()
 		
 		EnemyReadiness += CycleCumulative*CyclePeriod/attackPeriod;
 		
+		TRobo = Robot(CycleCandidate);
+		FlagRobotValid = True;
+		if (TRobo != None && TRobo.IsInState('Disabled') && (MilitaryBot(TRobo) == None || MilitaryBot(Self) == None))
+		{
+			FlagRobotValid = False;
+		}
+		
 		if (EnemyReadiness >= 1.0)
 		{
 			EnemyReadiness = 1.0;
-			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (Robot(CycleCandidate) == None || !Robot(CycleCandidate).IsInState('Disabled')))
+			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagRobotValid))
 			{
 				cycleEnemy = Pawn(CycleCandidate);
 			}
@@ -2074,7 +2091,7 @@ function Pawn CheckCycle()
 		}
 		else if (EnemyReadiness >= SightPercentage)
 		{
-			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (Robot(CycleCandidate) == None || !Robot(CycleCandidate).IsInState('Disabled')))
+			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagRobotValid))
 			{
 				HandleSighting(Pawn(CycleCandidate));
 			}
@@ -12904,21 +12921,27 @@ State Attacking
 
 	function CheckAttack(bool bPlaySound)
 	{
-		local bool bCriticalDamage;
-		local bool bOutOfAmmo, bNoWeapon;
+		local bool bCriticalDamage, bOutOfAmmo, bNoWeapon, bAllianceSwitch, FlagRobotValid;
 		local Pawn oldEnemy;
-		local bool bAllianceSwitch;
-
+		local Robot TRobo;
+		
 		oldEnemy = enemy;
-
+		
+		TRobo = Robot(Enemy);
+		FlagRobotValid = True;
+		if (TRobo != None && TRobo.IsInState('Disabled') && (MilitaryBot(TRobo) == None || MilitaryBot(Self) == None))
+		{
+			FlagRobotValid = False;
+		}
+		
 		bAllianceSwitch = false;
 		if (!IsValidEnemy(enemy))
 		{
-			if ((IsValidEnemy(enemy, false)) && (Robot(Enemy) == None || !Robot(Enemy).IsInState('Disabled')))
+			if ((IsValidEnemy(enemy, false)) && (FlagRobotValid))
 				bAllianceSwitch = true;
 			SetEnemy(None, 0, true);
 		}
-
+		
 		if (enemy == None)
 		{
 			if (Orders == 'Attacking')
