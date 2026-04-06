@@ -236,7 +236,8 @@ var bool bVolatile, bForceHeavyWeapon, bNameCaseSensitive, bStationaryFiringOnly
 var byte PumpPurpose; //0 = Shoot and Reload, 1 = Shoot, 2 = Reload
 var float PumpStart, LastFireTime, FirePitchMin, FirePitchMax; //Start frame for pumping
 var string FiringModes[4];
-var localized string ModeNames[4], MessageChangedMode, FiringModesLabel, MsgInfoBurst; //Now localized.
+var localized string ModeNames[4], MessageChangedMode, FiringModesLabel, MsgInfoBurst,
+			ModeNameAuto, ModeNameBurst, ModeNameSemi, ModeNameBoltAction, ModeNamePumpAction; //Now localized.
 
 var sound SemiautoFireSound, SingleLoadSound; //Because science.
 var sound SilencedFireSound, SemiautoSilencedFireSound;
@@ -293,12 +294,23 @@ var float DroneMinRange, DroneMaxRange;
 //-----GP2----GP2----GP2-----
 //Experimental tactical weapon code
 //-----GP2----GP2----GP2-----
+
+//MADDERS, 2/12/26: Rolling out the carpet for using proper transforms in the future.
+//MADDERS, 3/11/26: The future is now, old man.
+struct VMDMatrix
+{
+	var() config Vector X, Y, Z;
+};
+
+var(GP2Experimental) bool bUseMatrixBasedAim;
 var(GP2Experimental) rotator CurrentAimOffset, MinAimOffset, MaxAimOffset;
 var(GP2Experimental) float SwayProgress, SwayExcitement, SwayDistance, SwayDistanceTimer, DistanceVelocity;
+var(GP2Experimental) VMDMatrix CurrentAimOffsetMTX;
 
 //Aim packets
 var(GP2Experimental) rotator CurrentAimPackets[8];
 var(GP2Experimental) float AimPacketProgress[8], AimPacketRate[8];
+var(GP2Experimental) float RecoilResistanceSpent;
 
 //Swerve and Bob
 var(GP2Experimental) float BobPacketProgress, PrimaryBobFactors[4], SecondaryBobFactors[4];
@@ -321,12 +333,6 @@ var(GP2Experimental) float SwayDistanceCooldown, SwayDistanceRate, SwayExcitemen
 var(GP2Experimental) DeusExWeapon DualWieldPartner;
 var(GP2Experimental) travel bool bDualWieldSlave;
 var(GP2Experimental) travel int PartnerGridX, PartnerGridY;
-
-//MADDERS, 2/12/26: Rolling out the carpet for using proper transforms in the future.
-struct VMDMatrix
-{
-	var() config Vector X, Y, Z;
-};
 
 //---------------------------------------------
 //DXT IMPORTS! (Not all made by DXT, disclaimer)
@@ -410,7 +416,7 @@ static final preoperator VMDMatrix - 		(VMDMatrix A)
 	
 	return Ret;
 }
-static final operator(16) VMDMatrix * 	(VMDMatrix A, float B)
+static final operator(16) VMDMatrix * 		(VMDMatrix A, float B)
 {
 	local VMDMatrix Ret;
 	
@@ -420,7 +426,7 @@ static final operator(16) VMDMatrix * 	(VMDMatrix A, float B)
 	
 	return Ret;
 }
-static final operator(16) VMDMatrix * 	(float A, VMDMatrix B)
+static final operator(16) VMDMatrix * 		(float A, VMDMatrix B)
 {
 	local VMDMatrix Ret;
 	
@@ -430,7 +436,7 @@ static final operator(16) VMDMatrix * 	(float A, VMDMatrix B)
 	
 	return Ret;
 }
-static final operator(16) VMDMatrix * 	(VMDMatrix A, VMDMatrix B)
+static final operator(16) VMDMatrix * 		(VMDMatrix A, VMDMatrix B)
 {
 	local VMDMatrix Ret;
 	
@@ -470,7 +476,7 @@ static final operator(20) VMDMatrix -		(VMDMatrix A, VMDMatrix B)
 	
 	return Ret;
 }
-static final operator(22) VMDMatrix <<	(VMDMatrix A, Rotator B)
+static final operator(22) VMDMatrix <<		(VMDMatrix A, Rotator B)
 {
 	local VMDMatrix Ret;
 	
@@ -480,7 +486,7 @@ static final operator(22) VMDMatrix <<	(VMDMatrix A, Rotator B)
 	
 	return Ret;
 }
-static final operator(22) VMDMatrix >>	(VMDMatrix A, Rotator B)
+static final operator(22) VMDMatrix >>		(VMDMatrix A, Rotator B)
 {
 	local VMDMatrix Ret;
 	
@@ -518,7 +524,7 @@ static final operator(16) VMDMatrix Cross	(VMDMatrix A, VMDMatrix B)
 	
 	return Ret;
 }
-static final operator(34) VMDMatrix *=	(out VMDMatrix A, float B)
+static final operator(34) VMDMatrix *=		(out VMDMatrix A, float B)
 {
 	local VMDMatrix Ret;
 	
@@ -530,7 +536,7 @@ static final operator(34) VMDMatrix *=	(out VMDMatrix A, float B)
 	
 	return Ret;
 }
-static final operator(34) VMDMatrix *=	(out VMDMatrix A, VMDMatrix B)
+static final operator(34) VMDMatrix *=		(out VMDMatrix A, VMDMatrix B)
 {
 	local VMDMatrix Ret;
 	
@@ -542,7 +548,7 @@ static final operator(34) VMDMatrix *=	(out VMDMatrix A, VMDMatrix B)
 	
 	return Ret;
 }
-static final operator(34) VMDMatrix /=	(out VMDMatrix A, float B)
+static final operator(34) VMDMatrix /=		(out VMDMatrix A, float B)
 {
 	local VMDMatrix Ret;
 	
@@ -554,7 +560,7 @@ static final operator(34) VMDMatrix /=	(out VMDMatrix A, float B)
 	
 	return Ret;
 }
-static final operator(34) VMDMatrix +=	(out VMDMatrix A, VMDMatrix B)
+static final operator(34) VMDMatrix +=		(out VMDMatrix A, VMDMatrix B)
 {
 	local VMDMatrix Ret;
 	
@@ -566,7 +572,7 @@ static final operator(34) VMDMatrix +=	(out VMDMatrix A, VMDMatrix B)
 	
 	return Ret;
 }
-static final operator(34) VMDMatrix -=	(out VMDMatrix A, VMDMatrix B)
+static final operator(34) VMDMatrix -=		(out VMDMatrix A, VMDMatrix B)
 {
 	local VMDMatrix Ret;
 	
@@ -623,6 +629,42 @@ static function rotator VMaOrthoRotation(VMDMatrix A)
 	Ret = OrthoRotation(A.X, A.Y, A.Z);
 	
 	return Ret;
+}
+
+function float VMDGetFalloffMult(Vector HitLocation)
+{
+	local float ARM, FOM;
+	
+	ARM = VMDGetAccurateRangeMult();
+	
+	FOM = FClamp(1.15 - (VSize(HitLocation - Location) / (VMDGetFalloffStartRange() * ARM)) * 0.5, 0.25, 1.0);
+	
+	return FOM;
+}
+
+function float VMDGetFalloffStartRange()
+{
+	if (FalloffStartRange < 1)
+	{
+		return AccurateRange;
+	}
+	else
+	{
+		return FalloffStartRange;
+	}
+}
+
+function float VMDGetAccurateRangeMult()
+{
+	local float ARM;
+	
+	ARM = 1.0;
+	if ((GoverningSkill == class'SkillWeaponPistol') && (VMDHasSkillAugment('PistolScope')))
+	{
+		ARM = 1.35;
+	}
+	
+	return ARM;
 }
 
 function float VMDGetProjectileSpeedMult()
@@ -1121,11 +1163,24 @@ function GP2RemoveAimPacket(int TargetIndex)
 function GP2AddRecoilPacket()
 {
 	local int SkillLevel;
-	local float Recoil, FactoredRecoil, UseRecoilX, UseRecoilY;
+	local float BaseRecoil, FactoredRecoil, Recoil, RecoilResistance, RecoilResisted,
+		UseRecoilX, UseRecoilY, VirtualMass, VirtualRecoil;
 	local Rotator TRot;
 	
+	VirtualMass = FMin(13.0, Mass);
+	RecoilResistance = (VirtualMass * VirtualMass) * 0.1;
+	
+	BaseRecoil = RecoilStrength;
+	VirtualRecoil = (Default.RecoilStrength * VMDGetRecoilMultX()) + (Default.RecoilStrength * VMDGetRecoilMultY());
+	VirtualRecoil *= 0.06125;
+	RecoilResistanceSpent += VirtualRecoil;
+	
+	RecoilResisted = FMax(0.0, RecoilResistance - RecoilResistanceSpent) / RecoilResistance;
+	RecoilResisted = BaseRecoil * RecoilResisted;
+	BaseRecoil -= RecoilResisted;
+	
 	SkillLevel = DeusExPlayer(Owner).SkillSystem.GetSkillLevel(GoverningSkill);
-	Recoil = RecoilStrength + (VMDGetWeaponSkill("RECOIL") * RecoilStrength);
+	Recoil = BaseRecoil + (VMDGetWeaponSkill("RECOIL") * RecoilStrength);
 	FactoredRecoil = FMax(0.0, Recoil - (Recoil * (RecoilResetTimer / Default.ShotTime) * RecoilDecayRate));
 	UseRecoilX = (6144) * FactoredRecoil * VMDGetRecoilMultX() * 0.01;
 	UseRecoilY = (6144) * FactoredRecoil * VMDGetRecoilMultY() * 0.01;
@@ -1145,8 +1200,9 @@ function GP2AimTick(float DT)
 	local bool bSkillFocus;
 	local int i, SkillLevel, OldSign, NewDir;
 	local float TMult, TVel, TMath, TarExcitement, TarRate, TarStanding, TarDecayStanding, FocusMult, PlayerFocusMod, AccFactor, ScopeMod, Recoil, FactoredRecoil, SwerveFactor, BobFactors[2];
-	local Rotator TRot, RollRot, DiffRot, ViewRot;
+	local Rotator TRot, RollRot, DiffRot, ViewRot, PrepRot;
 	local Vector TAimOff, TMove, XMatrix, YMatrix, ZMatrix;
+	local VMDMatrix TAimOffMTX;
 	local DeusExPlayer DXP;
 	
 	DXP = DeusExPlayer(Owner);
@@ -1337,6 +1393,12 @@ function GP2AimTick(float DT)
 			TAimOff = TAimOff >> RollRot;
 			TRot = Rotator(TAimOff);
 			
+			//MADDERS, 3/11/26: Roll doesn't work how orthorotation thinks... Likely because we're drawn directly?
+			//To compensate, give it 0 yaw, blinding it, then re-add the yaw later.
+			PrepRot = DXP.ViewRotation;
+			PrepRot.Yaw = 0;
+			VMaGetAxes(PrepRot, TAimOffMTX);
+			
 			//WCCC, 5/2/25: For recoil (and other possible packets?), add these up as they occur.
 			//When rapid fired, we should have an elevation offset equilibrium that players can learn.
 			//These are unique to each gun, like our recoil patterns themselves, adding a fun bit of skill.
@@ -1482,6 +1544,8 @@ function GP2AimTick(float DT)
 			
 			//WCCC, 5/2/25: At long last, we won.
 			CurrentAimOffset = TRot;
+			
+			CurrentAimOffsetMTX = TAimOffMTX >> TRot;
 		}
 		//WCCC, 5/2/25: If not in hand, reset our aim to be super shitty to start.
 		//However, our high excitement means the first part of aim closes much quicker.
@@ -3763,7 +3827,7 @@ function bool VMDAngleMeansRicochet(Vector HitLocation, Vector A, Vector B, name
 	return true;
 }
 
-function int VMDDominantAxisOf(Vector A)
+static function int VMDDominantAxisOf(Vector A)
 {
 	local int Ret;
 	
@@ -4697,13 +4761,14 @@ simulated function VMDDrawExplosionEffects(vector HitLocation, vector HitNormal,
 function VMDHandlePrimaryAmmoEffects(Actor Other, Vector L, Vector N)
 {
 	local float TDamage;
-	local float DecalMult, BlastMult, TRadius;
+	local float DecalMult, BlastMult, BlastDamageMult, TRadius;
 	local class<DeusExDecal> DecalType;
 	local DeusExDecal Decal;
 	
 	TDamage = VMDGetScaledDamage(float(HitDamage) + (GetWM2FloatDamage()));
 	if ((Ammo10mmHEAT(AmmoType) != None || Ammo3006HEAT(AmmoType) != None) && (Other != None))
 	{
+		BlastDamageMult = 1.0;
 		BlastMult = 1.0;
 		if ((GoverningSkill == class'SkillWeaponRifle') && (VMDHasSkillAugment('RifleAltAmmos')))
 		{
@@ -4711,7 +4776,7 @@ function VMDHandlePrimaryAmmoEffects(Actor Other, Vector L, Vector N)
 		}
 		else if ((GoverningSkill == class'SkillWeaponPistol') && (VMDHasSkillAugment('PistolAltAmmos')))
 		{
-			BlastMult = 1.5;
+			BlastDamageMult = 1.5;
 		}
 		
 		TRadius = 50;
@@ -4729,7 +4794,7 @@ function VMDHandlePrimaryAmmoEffects(Actor Other, Vector L, Vector N)
 		//Instead, just do direct damage at these ranges.
 		if (ScriptedPawn(Owner) == None || VSize(L - Owner.Location) > TRadius*BlastMult*2)
 		{
-			HurtRadius(int(TDamage * 2), TRadius * BlastMult, 'Exploded', 1, L);
+			HurtRadius(int(TDamage * BlastDamageMult * 2.0), TRadius * BlastMult, 'Exploded', 1, L);
 		}
 		else
 		{
@@ -5116,7 +5181,16 @@ function VMDRenderBlock( Canvas Canvas )
 				//MADDERS, 5/2/25: GP2.0, adjust our rotation here so we stop shitting the bed when our owner gets tear gassed.
 				if (ShouldUseGP2())
 				{
-					NewRot = Pawn(Owner).ViewRotation;
+					if (!bUseMatrixBasedAim || !ShouldUseGP2())
+					{
+						NewRot = Pawn(Owner).ViewRotation;
+					}
+					else
+					{
+						//MADDERS, 3/11/26: Add our yaw back here.
+						NewRot = VMaOrthoRotation(CurrentAimOffsetMTX);
+						NewRot.Yaw += Pawn(Owner).ViewRotation.Yaw;
+					}
 					
 					//3/23/22: Patched in a lean fix. Yeah, really.
 					if (THand == 0)
@@ -5134,7 +5208,7 @@ function VMDRenderBlock( Canvas Canvas )
 					}
 					
 					//MADDERS, 5/2/25: Adjust our facing to be accurate with our point of aim. Neato.
-					if (ShouldUseGP2())
+					if ((ShouldUseGP2()) && (!bUseMatrixBasedAim))
 					{
 						NewRot += CurrentAimOffset;
 						
@@ -5195,7 +5269,16 @@ function VMDRenderBlock( Canvas Canvas )
 	}
 	
 	SetLocation(Owner.Location + CalcDrawOffset());
-	NewRot = Pawn(Owner).ViewRotation;
+	if (!bUseMatrixBasedAim || !ShouldUseGP2())
+	{
+		NewRot = Pawn(Owner).ViewRotation;
+	}
+	else
+	{
+		//MADDERS, 3/11/26: Add our yaw back here.
+		NewRot = VMaOrthoRotation(CurrentAimOffsetMTX);
+		NewRot.Yaw += Pawn(Owner).ViewRotation.Yaw;
+	}
 	
 	//3/23/22: Patched in a lean fix. Yeah, really.
 	if (THand == 0)
@@ -5213,7 +5296,7 @@ function VMDRenderBlock( Canvas Canvas )
 	}
 	
 	//MADDERS, 5/2/25: Adjust our facing to be accurate with our point of aim. Neato.
-	if (ShouldUseGP2())
+	if ((ShouldUseGP2()) && (!bUseMatrixBasedAim))
 	{
 		NewRot += CurrentAimOffset;
 		
@@ -7492,6 +7575,7 @@ simulated function Tick(float deltaTime)
 			if (RecoilResetTimer > FMax(ShotTime * 1.75, 0.65))
 			{
 				CurRecoilIndex = -1;
+				RecoilResistanceSpent = 0.0;
 			}
 		}
 		
@@ -9576,11 +9660,7 @@ simulated function TraceFire( float Accuracy )
 		GP2AddRecoilPacket();
 	}
 	
-	ARM = 1.0;
-	if ((GoverningSkill == class'SkillWeaponPistol') && (VMDHasSkillAugment('PistolScope')))
-	{
-		ARM = 1.35;
-	}
+	ARM = VMDGetAccurateRangeMult();
 	
 	if ((DeusExAmmo(AmmoType) != None) && (!bPumpAction) && (!bBoltAction)) DeusExAmmo(AmmoType).VMDForceShellCasing(GetHandType());
 	
@@ -10010,7 +10090,7 @@ simulated function TraceFire( float Accuracy )
 				{
 					//MADDERS: Play a ricochet sound at the first hit location.
 					if (k == 0) VMDPlayRicochetSound(HitLocation);
-						
+					
 					NewStartTrace = HitLocation;
 					NewHitNormal = HitNormal;
 					BastardNormal = VMDBastardizeNormal(Normal(HitLocation - StartTrace), NewHitNormal);
@@ -10059,7 +10139,7 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 	
 	local bool bWasFood, bShowIndicator, bQueueTranqFailNoise;
 	local int SeedMath;
-	local float FOM, ARM, Size, CrowbarThresh; //Falloff Mult
+	local float Size, CrowbarThresh; //Falloff Mult
 	local vector Loc;
 	local FleshFragment Chunk;
 	
@@ -10129,21 +10209,7 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 		
 		if (!VMDIsMeleeWeapon())
 		{
-			ARM = 1.0;
-			if ((GoverningSkill == class'SkillWeaponPistol') && (VMDHasSkillAugment('PistolScope')))
-			{
-				ARM *= 1.35;
-			}
-			
-			if (FalloffStartRange < 1)
-			{
-				FOM = FClamp(1.15 - (VSize(HitLocation - Location) / (AccurateRange * ARM)) * 0.5, 0.25, 1.0);
-			}
-			else
-			{
-				FOM = FClamp(1.15 - (VSize(HitLocation - Location) / (FalloffStartRange * ARM)) * 0.5, 0.25, 1.0);
-			}
-			mult *= FOM;
+			mult *= VMDGetFalloffMult(HitLocation);
 		}
 		
 		if ((WeaponPistol(Self) != None) && (bHasEvolution))
@@ -12801,6 +12867,11 @@ defaultproperties
      msgInfoDisarmChanceMult="Disarm Force:"
      msgInfoBurst="BURST"
      FiringModesLabel="Firing modes:"
+     ModeNameAuto="Full Auto"
+     ModeNameBurst="Burst Fire"
+     ModeNameSemi="Semi Auto"
+     ModeNameBoltAction="Bolt Action"
+     ModeNamePumpAction="Pump Action"
      ClipsLabel="CLIPS"
      MsgGainedMod="%s gained %s mod"
      MsgMergedMods(0)="%s gained %d %s mod"
@@ -12826,6 +12897,7 @@ defaultproperties
      MsgModScope="Traditional Scope"
      MsgNoMods="None"
      
+     bUseMatrixBasedAim=True
      ExcitementRateThresholds(0)=0
      ExcitementRateThresholds(1)=25
      ExcitementRateThresholds(2)=50
