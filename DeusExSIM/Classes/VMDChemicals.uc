@@ -3,8 +3,7 @@
 //=============================================================================
 class VMDChemicals extends DeusExPickup;
 
-var int ChemicalThresholds[3];
-var Mesh BottleSets[4];
+var int ChemicalThresholds[3], PartIndices[4];
 
 //MADDERS: Do this nonsense for dropping swapped ammos.
 function VMDAttemptCrateSwap(int Seed)
@@ -16,6 +15,13 @@ function VMDAttemptCrateSwap(int Seed)
 	UpdateModel();
 }
 
+function PostBeginPlay()
+{
+	Super.PostBeginPlay();
+	
+	RandomizeModelIndices();
+}
+
 function PostPostBeginPlay()
 {
 	Super.PostPostBeginPlay();
@@ -23,30 +29,66 @@ function PostPostBeginPlay()
 	UpdateModel();
 }
 
+function RandomizeModelIndices()
+{
+	local int i, TPart, PartAssigned[4], NumPartsAssigned;
+	
+	//MADDERS, 3/30/26: Kinda hacky, but I don't trust while loops worth a damn.
+	//Run this a reasonable number of times instead.
+	for(i=0; i<100; i++)
+	{
+		TPart = Rand(4);
+		if (PartAssigned[TPart] == 0)
+		{
+			PartAssigned[TPart] = 1;
+			PartIndices[NumPartsAssigned] = TPart;
+			NumPartsAssigned += 1;
+		}
+		
+		if (NumPartsAssigned >= 4) break;
+		else if (i > 98)
+		{
+			PartIndices[0] = 0;
+			PartIndices[1] = 1;
+			PartIndices[2] = 2;
+			PartIndices[3] = 3;
+			break;
+		}
+	}
+}
+
 function UpdateModel()
 {
-	local Mesh TModel;
-	
-	TModel = BottleSets[3];
+	ShowPart(0, True);
+	ShowPart(1, True);
+	ShowPart(2, True);
+	ShowPart(3, True);
 	if (NumCopies <= ChemicalThresholds[0])
 	{
-		TModel = BottleSets[0];
+		ShowPart(1, False);
 	}
-	else if (NumCopies <= ChemicalThresholds[1])
+	if (NumCopies <= ChemicalThresholds[1])
 	{
-		TModel = BottleSets[1];
+		ShowPart(2, False);
 	}
-	else if (NumCopies <= ChemicalThresholds[2])
+	if (NumCopies <= ChemicalThresholds[2])
 	{
-		TModel = BottleSets[2];
+		ShowPart(3, False);
 	}
+}
+
+function ShowPart(int PartIndex, bool bShow)
+{
+	local int TPart;
 	
-	if (TModel != None)
+	TPart = PartIndices[PartIndex];
+	if (bShow)
 	{
-		Mesh = TModel;
-		PickupViewMesh = TModel;
-		ThirdPersonMesh = TModel;
-		PlayerViewMesh = TModel;
+		Multiskins[TPart] = None;
+	}
+	else
+	{
+		Multiskins[TPart] = Texture'PinkMaskTex';
 	}
 }
 
@@ -94,11 +136,6 @@ auto state Pickup
 
 defaultproperties
 {
-     BottleSets(0)=LODMesh'VMDChemicals01'
-     BottleSets(1)=LODMesh'VMDChemicals02'
-     BottleSets(2)=LODMesh'VMDChemicals03'
-     BottleSets(3)=LODMesh'VMDChemicals04'
-     
      ChemicalThresholds(0)=50
      ChemicalThresholds(1)=100
      ChemicalThresholds(2)=150
@@ -106,16 +143,16 @@ defaultproperties
      bCanHaveMultipleCopies=True
      ItemName="Chemicals"
      PlayerViewOffset=(X=30.000000,Z=-12.000000)
-     PlayerViewMesh=LodMesh'VMDChemicals04'
-     PickupViewMesh=LodMesh'VMDChemicals04'
-     ThirdPersonMesh=LodMesh'VMDChemicals04'
+     PlayerViewMesh=LodMesh'VMDChemicals2'
+     PickupViewMesh=LodMesh'VMDChemicals2'
+     ThirdPersonMesh=LodMesh'VMDChemicals2'
      LandSound=Sound'DeusExSounds.Generic.GlassHit1'
      Icon=Texture'BeltIconVMDChemicals'
      LargeIconWidth=51
      LargeIconHeight=51
      LargeIcon=Texture'LargeIconVMDChemicals'
      beltDescription="CHEMICALS"
-     Mesh=LodMesh'VMDChemicals04'
+     Mesh=LodMesh'VMDChemicals2'
      CollisionRadius=6.000000
      CollisionHeight=4.250000
      Mass=2.000000
