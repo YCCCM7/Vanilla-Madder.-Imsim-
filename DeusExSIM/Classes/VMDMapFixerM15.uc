@@ -61,34 +61,40 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 			
 			if (!bRevisionMapSet)
 			{
-				//MADDERS, 4/3/24: Helios NG plus.
-				NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-4001, 892, -1359), Rot(0, -16384, 0));
-				if (NGPortal != None)
+				if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 				{
-					NGPortal.FlagRequired = 'HeliosFree';
-				}
-				
-				//MADDERS, 4/3/24: A51 nuke NG plus.
-				NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-3279, -4972, -1596) + Vect(0, 0, 16), Rot(0, -16384, 0));
-				if (NGPortal != None)
-				{
-					NGPortal.FlagRequired = 'ReactorButton1';
+					//MADDERS, 4/3/24: Helios NG plus.
+					NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-4001, 892, -1359), Rot(0, -16384, 0));
+					if (NGPortal != None)
+					{
+						NGPortal.FlagRequired = 'HeliosFree';
+					}
+					
+					//MADDERS, 4/3/24: A51 nuke NG plus.
+					NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-3279, -4972, -1596) + Vect(0, 0, 16), Rot(0, -16384, 0));
+					if (NGPortal != None)
+					{
+							NGPortal.FlagRequired = 'ReactorButton1';
+					}
 				}
 			}
 			else
 			{
-				//MADDERS, 4/3/24: Helios NG plus.
-				NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-3960, 966, -1347), Rot(0, -16384, 0));
-				if (NGPortal != None)
+				if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 				{
-					NGPortal.FlagRequired = 'HeliosFree';
-				}
-				
-				//MADDERS, 4/3/24: A51 nuke NG plus.
-				NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-3262, -5825, -1584) + Vect(0, 0, 32), Rot(0, -16384, 0));
-				if (NGPortal != None)
-				{
-					NGPortal.FlagRequired = 'ReactorButton1';
+					//MADDERS, 4/3/24: Helios NG plus.
+					NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-3960, 966, -1347), Rot(0, -16384, 0));
+					if (NGPortal != None)
+					{
+						NGPortal.FlagRequired = 'HeliosFree';
+					}
+					
+					//MADDERS, 4/3/24: A51 nuke NG plus.
+					NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(-3262, -5825, -1584) + Vect(0, 0, 32), Rot(0, -16384, 0));
+					if (NGPortal != None)
+					{
+						NGPortal.FlagRequired = 'ReactorButton1';
+					}
 				}
 			}
 		break;
@@ -116,20 +122,26 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 			
 			if (!bRevisionMapSet)
 			{
-				//MADDERS, 4/3/24: Bob page kill NG plus.
-				NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(6268, -6537, -5140), Rot(0, 16384, 0));
-				if (NGPortal != None)
+				if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 				{
-					NGPortal.FlagRequired = 'DL_Blue4_Played';
+					//MADDERS, 4/3/24: Bob page kill NG plus.
+					NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(6268, -6537, -5140), Rot(0, 16384, 0));
+					if (NGPortal != None)
+					{
+						NGPortal.FlagRequired = 'DL_Blue4_Played';
+					}
 				}
 			}
 			else
 			{
-				//MADDERS, 4/3/24: Bob page kill NG plus.
-				NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(99, 3069, 212) + Vect(0, 0, 16), Rot(0, 16384, 0));
-				if (NGPortal != None)
+				if (class'VMDStaticFunctions'.Static.UsingDXRando(Self))
 				{
-					NGPortal.FlagRequired = 'DL_Blue4_Played';
+					//MADDERS, 4/3/24: Bob page kill NG plus.
+					NGPortal = Spawn(class'VMDNGPlusPortal',,, Vect(99, 3069, 212) + Vect(0, 0, 16), Rot(0, 16384, 0));
+					if (NGPortal != None)
+					{
+						NGPortal.FlagRequired = 'DL_Blue4_Played';
+					}
 				}
 			}
 		break;
