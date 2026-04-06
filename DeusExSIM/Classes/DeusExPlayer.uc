@@ -3498,17 +3498,27 @@ function bool IsFrobbable(actor A)
 
 function HighlightCenterObject()
 {
-	local Actor target, smallestTarget, SmallestMover;
-	local Vector HitLoc, HitNormal, StartTrace, EndTrace;
-	local DeusExRootWindow root;
+	local bool bFirstTarget, bFilledCarcass, FlagFilled, bGrenadeTalent;
 	local float minSize;
-	local bool bFirstTarget;
+	local Vector HitLoc, HitNormal, StartTrace, EndTrace;
+	local Actor target, smallestTarget, SmallestMover;
+	local DeusExCarcass TCarc;
+	local DeusExRootWindow root;
+	local DeusExWeapon DXW;
+	local Inventory TInv;
+	local VMDBufferPlayer VMP;
 	
 	Root = DeusExRootWindow(rootWindow);
 	if (Root == None || IsInState('Dying') || Root.GetTopWindow() != None)
 	{
 		FrobTarget = None;
 		return;
+	}
+	
+	VMP = VMDBufferPlayer(Self);
+	if (VMP != None)
+	{
+		bGrenadeTalent = VMP.HasSkillAugment('DemolitionLooting');
 	}
 	
 	// only do the trace every tenth of a second
@@ -3566,9 +3576,45 @@ function HighlightCenterObject()
 				}
 				else if (target.CollisionRadius < minSize)
 				{
-					minSize = target.CollisionRadius;
-					smallestTarget = target;
-					bFirstTarget = False;
+					TCarc = DeusExCarcass(Target);
+					if (TCarc != None)
+					{
+						FlagFilled = False;
+						if (TCarc.Inventory != None)
+						{
+							for(TInv = TCarc.Inventory; TInv != None; TInv = TInv.Inventory)
+							{
+								DXW = DeusExWeapon(TInv);
+								if (DXW == None || bGrenadeTalent || !DXW.VMDIsGrenadeWeapon())
+								{
+									FlagFilled = True;
+									break;
+								}
+							}
+						}
+					}
+					
+					if (TCarc == None || !bFilledCarcass || TCarc.Inventory != None)
+					{
+						if (TCarc != None)
+						{
+							if (FlagFilled)
+							{
+								bFilledCarcass = True;
+								MinSize = Target.CollisionRadius;
+							}
+							else
+							{
+								MinSize = Target.CollisionRadius + 12;
+							}
+						}
+						else
+						{
+							minSize = target.CollisionRadius;
+						}
+						smallestTarget = target;
+						bFirstTarget = False;
+					}
 				}
 			}
 		}
@@ -11182,6 +11228,7 @@ function bool CanStartConversation()
 		 ( IsInState('Dying') ) ||
 		 ( IsInState('PlayerSwimming') ) ||  
 		 ( IsInState('CheatFlying') ) ||
+		 ( IsInState('Interpolating') ) || 
 		 ( Physics == PHYS_Falling ) || 
 		 ( Level.bPlayersOnly ) ||
 	     (!DeusExRootWindow(rootWindow).CanStartConversation()))
@@ -11432,12 +11479,16 @@ function bool StartConversation(
 	
 	VMP = VMDBufferPlayer(Self);
 	if (!bForcePlay && (invokeActor.conListItems == None || (!CanStartConversation() && Inventory(InvokeActor) == None) || (VMP != None && !VMP.VMDCanStartFirstPersonConversation())))
+	{
 		return False;
-
+	}
+	
 	// Make sure the other actor can converse
 	if ((!bForcePlay) && ((ScriptedPawn(invokeActor) != None) && (!ScriptedPawn(invokeActor).CanConverse())))
+	{
 		return False;
-
+	}
+	
 	// If we have a conversation passed in, use it.  Otherwise check to see
 	// if the passed in actor actually has a valid conversation that can be
 	// started.
@@ -11457,22 +11508,26 @@ function bool StartConversation(
 		// then don't start it again.  This prevents a multi-bark conversation
 		// from being abused.
 		if ((conPlay != None) && (conPlay.con == con))
+		{
 			return False;
-
+		}
+		
 		// Now check to see if there's a conversation playing that is owned
 		// by the InvokeActor *and* the player has a speaking part *and*
 		// it's a first-person convo, in which case we want to abort here.
-		if (((conPlay != None) && (conPlay.invokeActor == invokeActor)) && 
-		    (conPlay.con.bFirstPerson) &&
-			(conPlay.con.IsSpeakingActor(Self)))
+		if (((conPlay != None) && (conPlay.invokeActor == invokeActor)) && (conPlay.con.bFirstPerson) && (conPlay.con.IsSpeakingActor(Self)))
+		{
 			return False;
-
+		}
+		
 		// Check if the person we're trying to start the conversation 
 		// with is a Foe and this is a Third-Person conversation.  
 		// If so, ABORT!
 		if ((!bForcePlay) && ((!con.bFirstPerson) && (ScriptedPawn(invokeActor) != None) && (ScriptedPawn(invokeActor).GetPawnAllianceType(Self) == ALLIANCE_Hostile)))
+		{
 			return False;
-
+		}
+		
 		// If the player is involved in this conversation, make sure the 
 		// scriptedpawn even WANTS to converse with the player.
 		//
@@ -11481,31 +11536,39 @@ function bool StartConversation(
 		// call the ScriptedPawn::CanConverseWithPlayer() function
 
 		if ((!bForcePlay) && ((con.IsSpeakingActor(Self)) && (!con.bCanBeInterrupted) && (ScriptedPawn(invokeActor) != None) && (!ScriptedPawn(invokeActor).CanConverseWithPlayer(Self))))
+		{
 			return False;
-
+		}
+		
 		// Hack alert!  If this is a Bark conversation (as denoted by the 
 		// conversation name, since we don't have a field in ConEdit), 
 		// then force this conversation to be first-person
 		if (Left(con.conName, Len(con.conOwnerName) + 5) == (con.conOwnerName $ "_Bark"))
+		{
 			con.bFirstPerson = True;
-
+		}
+		
 		// Make sure the player isn't ducking.  If the player can't rise
 		// to start a third-person conversation (blocked by geometry) then 
 		// immediately abort the conversation, as this can create all 
 		// sorts of complications (such as the player standing through
 		// geometry!!)
-
+		
 		if ((!con.bFirstPerson) && (ResetBasedPawnSize() == False))
+		{
 			return False;
-
+		}
+		
 		// If ConPlay exists, end the current conversation playing
 		if (conPlay != None)
 		{
 			// If we're already playing a third-person conversation, don't interrupt with
 			// another *radius* induced conversation (frobbing is okay, though).
 			if ((conPlay.con != None) && (conPlay.con.bFirstPerson) && (invokeMethod == IM_Radius))
+			{
 				return False;
-
+			}
+			
 			conPlay.InterruptConversation();
 			conPlay.TerminateConversation();
 		}
@@ -11516,9 +11579,13 @@ function bool StartConversation(
 		if ( dataLinkPlay != None )
 		{
 			if (con.bFirstPerson)
+			{
 				return False;
+			}
 			else
+			{
 				dataLinkPlay.AbortAndSaveHistory();
+			}
 		}
 
 		// Found an active conversation, so start it
@@ -11536,16 +11603,20 @@ function bool StartConversation(
 			conPlay.SetOriginalRadius(con.radiusDistance);
 			con.radiusDistance = VSize(invokeActor.Location - Location);
 		}
-
+		
 		// If the invoking actor is a ScriptedPawn, then force this person 
 		// into the conversation state
 		if ((!bForcePlay) && (ScriptedPawn(invokeActor) != None ))
+		{
 			ScriptedPawn(invokeActor).EnterConversationState(con.bFirstPerson, bAvoidState);
-
+		}
+		
 		// Do the same if this is a DeusExDecoration
 		if ((!bForcePlay) && (DeusExDecoration(invokeActor) != None ))
+		{
 			DeusExDecoration(invokeActor).EnterConversationState(con.bFirstPerson, bAvoidState);
-
+		}
+		
 		// If this is a third-person convo, we're pretty much going to 
 		// pause the game.  If this is a first-person convo, then just 
 		// keep on going..
@@ -11553,7 +11624,7 @@ function bool StartConversation(
 		// If this is a third-person convo *AND* 'bForcePlay' == True, 
 		// then use first-person mode, as we're playing an intro/endgame
 		// sequence and we can't have the player in the convo state (bad bad bad!)
-
+		
 		if ((!con.bFirstPerson) && (!bForcePlay))
 		{
 			GotoState('Conversation');
