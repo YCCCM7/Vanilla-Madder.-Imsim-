@@ -242,11 +242,14 @@ function Mesh ParseMesh(Mesh StartingMesh)
  	
 	switch(StartingMesh.Name)
 	{
+		case 'VMDGM_Trench':
 		case 'GM_TrenchLeft':
+		case 'VMDGM_TrenchLeft':
 			StartingMesh = LODMesh'GM_Trench';
 		break;
 		case 'VMDGM_Trench_F':
 		case 'GM_Trench_FLeft':
+		case 'VMDGM_Trench_FLeft':
 			StartingMesh = LODMesh'GM_Trench_F';
 		break;
 		case 'MP_Jumpsuit':
@@ -272,6 +275,7 @@ function Mesh ParseMesh(Mesh StartingMesh)
 		break;
 		case 'VMDGFM_Trench':
 		case 'GFM_TrenchLeft':
+		case 'VMDGFM_TrenchLeft':
 			StartingMesh = LODMesh'GFM_Trench';
 		break;
 		case 'VMDGFM_SuitSkirt':
