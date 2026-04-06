@@ -3,7 +3,7 @@
 //=============================================================================
 class VMDScrapMetal extends DeusExPickup;
 
-var int ScrapThresholds[3];
+var int ScrapThresholds[3], PartIndices[4];
 
 //MADDERS: Do this nonsense for dropping swapped ammos.
 function VMDAttemptCrateSwap(int Seed)
@@ -15,6 +15,13 @@ function VMDAttemptCrateSwap(int Seed)
 	UpdateModel();
 }
 
+function PostBeginPlay()
+{
+	Super.PostBeginPlay();
+	
+	RandomizeModelIndices();
+}
+
 function PostPostBeginPlay()
 {
 	Super.PostPostBeginPlay();
@@ -22,22 +29,76 @@ function PostPostBeginPlay()
 	UpdateModel();
 }
 
+function RandomizeModelIndices()
+{
+	local int i, TPart, PartAssigned[4], NumPartsAssigned;
+	
+	//MADDERS, 3/30/26: Kinda hacky, but I don't trust while loops worth a damn.
+	//Run this a reasonable number of times instead.
+	for(i=0; i<100; i++)
+	{
+		TPart = Rand(4);
+		if (PartAssigned[TPart] == 0)
+		{
+			PartAssigned[TPart] = 1;
+			PartIndices[NumPartsAssigned] = TPart;
+			NumPartsAssigned += 1;
+		}
+		
+		if (NumPartsAssigned >= 4) break;
+		else if (i > 98)
+		{
+			PartIndices[0] = 0;
+			PartIndices[1] = 1;
+			PartIndices[2] = 2;
+			PartIndices[3] = 3;
+			break;
+		}
+	}
+}
+
 function UpdateModel()
 {
-	Multiskins[2] = None;
-	Multiskins[3] = None;
-	Multiskins[4] = None;
+	ShowPart(0, True);
+	ShowPart(1, True);
+	ShowPart(2, True);
+	ShowPart(3, True);
 	if (NumCopies <= ScrapThresholds[0])
 	{
-		Multiskins[2] = Texture'PinkMaskTex';
+		ShowPart(1, False);
 	}
 	if (NumCopies <= ScrapThresholds[1])
 	{
-		Multiskins[3] = Texture'PinkMaskTex';
+		ShowPart(2, False);
 	}
 	if (NumCopies <= ScrapThresholds[2])
 	{
-		Multiskins[4] = Texture'PinkMaskTex';
+		ShowPart(3, False);
+	}
+}
+
+function ShowPart(int PartIndex, bool bShow)
+{
+	local int TPart;
+	
+	TPart = PartIndices[PartIndex];
+	if (bShow)
+	{
+		Multiskins[TPart] = None;
+		if (TPart == 3)
+		{
+			Multiskins[4] = None;
+			Texture = Texture'VMDScrapMetal2SiliconWaferRainbow';
+		}
+	}
+	else
+	{
+		Multiskins[TPart] = Texture'PinkMaskTex';
+		if (TPart == 3)
+		{
+			Multiskins[4] = Texture'PinkMaskTex';
+			Texture = Texture'PinkMaskTex';
+		}
 	}
 }
 
@@ -93,17 +154,18 @@ defaultproperties
      ItemName="Scrap Metal"
      PlayerViewOffset=(X=30.000000,Z=-12.000000)
      PlayerViewMesh=LodMesh'VMDScrapMetal'
-     PickupViewMesh=LodMesh'VMDScrapMetal'
-     ThirdPersonMesh=LodMesh'VMDScrapMetal'
+     PickupViewMesh=LodMesh'VMDScrapMetal2'
+     ThirdPersonMesh=LodMesh'VMDScrapMetal2'
      LandSound=Sound'DeusExSounds.Generic.MetalHit1'
-     Icon=Texture'BeltIconVMDScrapMetal'
+     Icon=Texture'BeltIconVMDScrapMetal2'
      LargeIconWidth=51
      LargeIconHeight=51
-     LargeIcon=Texture'LargeIconVMDScrapMetal'
+     LargeIcon=Texture'LargeIconVMDScrapMetal2'
      beltDescription="SCRAP"
-     Mesh=LodMesh'VMDScrapMetal'
+     Mesh=LodMesh'VMDScrapMetal2'
      CollisionRadius=5.000000
      CollisionHeight=2.500000
      Mass=2.000000
      Buoyancy=1.000000
+     Texture=Texture'VMDScrapMetal2SiliconWaferRainbow'
 }
