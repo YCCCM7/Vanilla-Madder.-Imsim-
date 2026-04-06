@@ -124,7 +124,7 @@ defaultproperties
      Mass=0.500000
      bShowInfo=True
      AmmoAmount=30
-     MaxAmmo=270
+     MaxAmmo=300
      ItemName="7.62x28mm Ammo"
      ItemArticle="some"
      PickupViewMesh=LodMesh'DeusExItems.Ammo762mm'
