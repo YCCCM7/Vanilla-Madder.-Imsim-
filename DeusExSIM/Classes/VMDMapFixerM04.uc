@@ -323,6 +323,8 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 							}
 							else
 							{
+								SP.bIsFemale = True;
+								SP.PostBeginPlay();
 								SP.Alliance = 'BarPatrons';
 								SP.bFearWeapon = True;
 								SP.bFearInjury = True;
