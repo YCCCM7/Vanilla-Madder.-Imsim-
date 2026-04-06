@@ -247,7 +247,7 @@ function GoToVMDTraining()
 	
 	if (Player != None)
 	{
-		Player.Level.Game.SendPlayer(Player, "00_VMDTraining");
+		Player.ConsoleCommand("Open 00_VMDTraining");
 	}
 }
 
