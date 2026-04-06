@@ -1093,6 +1093,43 @@ singular function DripWater(float deltaTime)
 // Deus Ex: Transcended end [HACKZ]
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+function VMDOGGManagerStub GetOGGStub()
+{
+	local VMDOGGManagerStub TStub;
+	
+	forEach GetEntryLevel().AllActors(class'VMDOGGManagerStub', TStub)
+	{
+		return TStub;
+	}
+}
+
+function CreateOGGStub()
+{
+	local VMDOGGManagerStub TStub;
+	local class<Actor> TLoad;
+	
+	forEach GetEntryLevel().AllActors(class'VMDOGGManagerStub', TStub)
+	{
+		break;
+	}
+	
+	if (TStub != None)
+	{
+		return;
+	}
+	
+	TLoad = Class<Actor>(DynamicLoadObject("VMDOGG.VMDOGGManager", class'Class', True));
+	
+	if (TLoad != None)
+	{
+		TStub = VMDOGGManagerStub(GetEntryLevel().Spawn(TLoad));
+		if (TStub != None)
+		{
+			TStub.SpawnDXOGG();
+		}
+	}
+}
+
 function StartVMDTrainingMission()
 {
 	if (DeusExRootWindow(rootWindow) != None)
@@ -1693,6 +1730,46 @@ function bool VMDShouldPutItemOnBelt(Inventory TestItem)
 	return true;
 }
 
+exec function TestMapBSP()
+{
+	local string MissionBit;
+	local DeusExLevelInfo DXLI;
+	local VMDBSPTester VBSP;
+	local class<VMDBSPTester> LoadType;
+	
+	forEach AllActors(class'VMDBSPTester', VBSP) break;
+	if (VBSP != None)
+	{
+		VBSP.QueueNextRegionSet();
+	}
+	else
+	{
+		forEach AllActors(Class'DeusExLevelInfo', DXLI) break;
+		if (DXLI != None)
+		{
+			MissionBit = string(DXLI.MissionNumber);
+			if (DXLI.MissionNumber < 10)
+			{
+				MissionBit = "0"$DXLI.MissionNumber;
+			}
+			
+			LoadType = class<VMDBSPTester>(DynamicLoadObject("DeusEx.VMDBSPTesterM"$MissionBit, class'Class', true));
+			if (LoadType != None)
+			{
+				VBSP = Spawn(LoadType);
+				if (VBSP == None)
+				{
+					ClientMessage("ERROR! Could not spawn BSP tester!");
+				}
+			}
+			else
+			{
+				ClientMessage("ERROR! No BSP tester available for this mission!");
+			}
+		}
+	}
+}
+
 exec function DumpGoals()
 {
 	local DeusExGoal Goal;
@@ -1803,7 +1880,7 @@ function bool VMDCanStartFirstPersonConversation()
 		 ( Level.bPlayersOnly ) ||
 	     (!DeusExRootWindow(rootWindow).CanStartConversation()))
 		return False;
-	else	
+	else
 		return True;
 }
 
@@ -1812,6 +1889,9 @@ function ClientSetMusic( music NewSong, byte NewSection, byte NewCdTrack, EMusic
 	//MADDERS, 4/28/25: If we're still fading, brute force
 	if ((MusicFixSkipWindow > 0) && (VMDTransientLevelTime > 0.0))
 	{
+		MusicFixSkipWindow = 0.0;
+		ClientSetMusic(None, 5, 255, MTRAN_Instant);
+		
 		NewTransition = MTRAN_Instant;
 	}
 	
@@ -4715,6 +4795,7 @@ function VMDCraftingStartCrafting(class<Inventory> CraftTarget, bool bMedical, b
 			CA.MatQuanC = CF.GetMechanicalItemQuanReq(CraftTarget, 2) * QuanMultiplier;
 			
 			CA.CraftClass = CraftTarget;
+			CA.TravelCraftClass = string(CA.CraftClass);
 			
 			CA.CraftMatA = CF.GetMechanicalItemItemReq(CraftTarget, 0);
 			CA.CraftMatB = CF.GetMechanicalItemItemReq(CraftTarget, 1);
@@ -6330,13 +6411,21 @@ function FabricatePlayerAppearance()
 	switch(Mesh.Name)
 	{
 		case 'GM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
 		case 'GM_TrenchLeft':
+		case 'VMDGM_TrenchLeft':
 		case 'VMDGM_Trench_F':
 		case 'GM_Trench_F':
+		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
 		case 'GM_Trench_FLeft':
-		case 'VMDGFM_Trench':
+		case 'VMDGM_Trench_FLeft':
 		case 'GFM_Trench':
+		case 'VMDGFM_Trench':
+		case 'VMDTransGFM_Trench':
 		case 'GFM_TrenchLeft':
+		case 'VMDGFM_TrenchLeft':
 			CurMeshLensesIndex = 7;
 			CurMeshFramesIndex = 6;
 			FlagBase.SetBool('JCOutfits_No_Coat', False,, 99);
@@ -6398,15 +6487,18 @@ function DeFabricatePlayerAppearance()
 	switch(CAPS(StoredPlayerMesh))
 	{
 		case "DEUSEXCHARACTERS.GM_TRENCH":
+		case "VMDASSETS.VMDGM_TRENCH":
 		case "VMDASSETS.GM_TRENCH_LEFT":
-			StoredPlayerMesh = "DeusExCharacters.GM_Trench";
-			StoredPlayerMeshLeft = "VMDAssets.GM_TrenchLeft";
+		case "VMDASSETS.VMDGM_TRENCH_LEFT":
+			StoredPlayerMesh = "VMDAssets.VMDGM_Trench";
+			StoredPlayerMeshLeft = "VMDAssets.VMDGM_TrenchLeft";
 		break;
 		case "DEUSEXCHARACTERS.GM_TRENCH_F":
 		case "VMDASSETS.VMDGM_TRENCH_F":
 		case "VMDASSETS.GM_TRENCH_FLEFT":
+		case "VMDASSETS.VMDGM_TRENCH_FLEFT":
 			StoredPlayerMesh = "VMDAssets.VMDGM_Trench_F";
-			StoredPlayerMeshLeft = "VMDAssets.GM_Trench_FLeft";
+			StoredPlayerMeshLeft = "VMDAssets.VMDGM_Trench_FLeft";
 		break;
 		case "MPCHARACTERS.MP_JUMPSUIT":
 		case "VMDASSETS.VMDMP_JUMPSUIT":
@@ -6442,8 +6534,9 @@ function DeFabricatePlayerAppearance()
 		case "DEUSEXCHARACTERS.GFM_TRENCH":
 		case "VMDASSETS.VMDGFM_TRENCH":
 		case "VMDASSETS.GFM_TRENCHLEFT":
+		case "VMDASSETS.VMDGFM_TRENCHLEFT":
 			StoredPlayerMesh = "VMDAssets.VMDGFM_Trench";
-			StoredPlayerMeshLeft = "VMDAssets.GFM_TrenchLeft";
+			StoredPlayerMeshLeft = "VMDAssets.VMDGFM_TrenchLeft";
 		break;
 		case "DEUSEXCHARACTERS.GFM_SUITSKIRT":
 		case "VMDASSETS.VMDGFM_SUITSKIRT":
@@ -6485,13 +6578,19 @@ function DeFabricatePlayerAppearance()
 	switch(Mesh.Name)
 	{
 		case 'GM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
 		case 'GM_TrenchLeft':
+		case 'VMDGM_TrenchLeft':
 		case 'GM_Trench_F':
 		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
 		case 'GM_Trench_FLeft':
+		case 'VMDGM_Trench_FLeft':
 		case 'GFM_Trench':
 		case 'VMDGFM_Trench':
 		case 'GFM_TrenchLeft':
+		case 'VMDGFM_TrenchLeft':
 			CurMeshLensesIndex = 7;
 			CurMeshFramesIndex = 6;
 			FlagBase.SetBool('JCOutfits_No_Coat', False,, 99);
@@ -9266,6 +9365,8 @@ function float VMDConfigureGroundSpeed(optional bool bNoiseReductionOnly)
 		switch(Mesh.Name)
 		{
 			case 'GM_Trench':
+			case 'VMDGM_Trench':
+			case 'VMDTransGM_Trench':
 			case 'GFM_Trench':
 			case 'VMDGFM_Trench':
 			case 'GM_Trench_F':
@@ -9284,8 +9385,11 @@ function float VMDConfigureGroundSpeed(optional bool bNoiseReductionOnly)
 			break;
 			
 			case 'GM_TrenchLeft':
+			case 'VMDGM_TrenchLeft':
 			case 'GFM_TrenchLeft':
+			case 'VMDGFM_TrenchLeft':
 			case 'GM_Trench_FLeft':
+			case 'VMDGM_Trench_FLeft':
 			//Special cases where we're a weirdo.
 			case 'GFM_Dress':
 			case 'VMDGFM_Dress':
@@ -10986,6 +11090,9 @@ function VMDPreTravelHook()
 		LastMissionNumber = -3;
 	}
 	
+	ClientSetMusic(None, 5, 255, MTRAN_Instant);
+	MusicMode = MUS_Ambient;
+	
 	//MADDERS: Engage precaching during travel, unless at the main menu.
 	//For loading games, we'll trigger this during load game.
 	if (LastMissionNumber != -2 || bLastWasLoad)
@@ -11143,17 +11250,17 @@ function VMDApplyScriptSwaps(string CampaignName)
 	local NavigationPoint TNav;
 	local ScriptedPawn SP;
 	
+	ConsoleCommand("Set Scout bHidden True");
+	ConsoleCommand("Set Scout DrawScale 0.0");
+	
 	//MADDERS, 7/20/25: Simulate game info function here with this devious cast. Fuck package order, I'M the boss.
 	LoadInfo = class<DeusExGameInfo>(DynamicLoadObject("Revision.RevGameInfo", class'Class', true));
 	if (LoadInfo != None)
 	{
 		LoadInfo.Static.SetupMusic(Self);
 	}
-	class'VMDNative.VMDGenericNativeFunctions'.Static.SwapTargetScripts("DXOgg.DXOggMusicManager.PreBeginPlay", "DXOgg.DXOggMusicManager.Pause");
-	class'VMDNative.VMDGenericNativeFunctions'.Static.SwapTargetScripts("DXOgg.DXOggMusicManager.PostBeginPlay", "DXOgg.DXOggMusicManager.Unpause");
-	
-	class'VMDNative.GetNextMissionNumberFixer'.Static.InstallHook();
-	class'VMDNative.VMDTraceTextureFixer'.Static.AssertTraceTextureHook();
+	//class'VMDNative.VMDGenericNativeFunctions'.Static.SwapTargetScripts("DXOgg.DXOggMusicManager.PreBeginPlay", "DXOgg.DXOggMusicManager.Pause");
+	//class'VMDNative.VMDGenericNativeFunctions'.Static.SwapTargetScripts("DXOgg.DXOggMusicManager.PostBeginPlay", "DXOgg.DXOggMusicManager.Unpause");
 	
 	switch(CampaignName)
 	{
@@ -11242,6 +11349,8 @@ function VMDTravelPostAcceptHook(bool bTravel)
 {
 	local int i;
 	local float HUP;
+	local string MapAuthor, MapName;
+	local CameraPoint TCam;
 	local DeusExDecoration DXD;
 	local DeusExLevelInfo Info;
 	local DodgeRollCooldownAura DRCA;
@@ -11252,8 +11361,30 @@ function VMDTravelPostAcceptHook(bool bTravel)
 	local VMDHousingScriptedTextureManager VHSTM;
 	local VMDMEGHIntentionActor IA;
 	
+	Info = GetLevelInfo();
+	if (Info != None)
+	{
+		MapName = Info.MapName;
+		MapAuthor = Info.MapAuthor;
+	}
+	
 	VMDApplyScriptSwaps(SelectedCampaign);
 	
+	//MADDERS, 4/1/26: Used in conjunction with Bob Page line fix.
+	//Delay camera on intro like so... Sadly, "intro" is the internal name, and we might trip that elsewhere.
+	//To account for it, use protections in the map author check. This is true for both vanilla and Revision.
+	if (MapName ~= "Intro" && MapAuthor ~= "Chris Todd")
+	{
+		forEach AllActors(class'CameraPoint', TCam)
+		{
+			if (TCam.SequenceNum == 0)
+			{
+				TCam.timeWaitPost += 1.0;
+			}
+		}
+	}
+	
+	//MADDERS, 3/25/26: Late notation, but fix for game being paused for autosave the frame we leave the map.
 	if (DeusExRootWindow(RootWindow) != None)
 	{
 		DeusExRootWindow(RootWindow).UnPauseGame();
@@ -13684,6 +13815,18 @@ exec function StartNewGamePlus(optional MapExit Reroute)
 	{
 		NGOptions = VMDMenuSelectNGPlusOptions(root.InvokeMenuScreen(class'VMDMenuSelectNGPlusOptions', false));
 		NGOptions.Reroute = Reroute;
+	}
+}
+
+function ServerSetSloMo(float T)
+{
+	local InterpolationPoint IPoint;
+	
+	Super.ServerSetSlomo(T);
+	
+	forEach AllActors(class'InterpolationPoint', IPoint)
+	{
+		IPoint.GameSpeedModifier = T;
 	}
 }
 
