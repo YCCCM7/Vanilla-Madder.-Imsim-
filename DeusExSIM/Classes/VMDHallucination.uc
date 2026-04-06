@@ -207,9 +207,9 @@ defaultproperties
      bCanBeBase=False
      bPushable=False
      Style=STY_Masked
-     FamiliarName="The Shepherd"
-     UnfamiliarName="???"
-     ItemName="Hallucination[?]"
+     FamiliarName="Training Hologram"
+     UnfamiliarName="Training Hologram"
+     ItemName="Training Hologram"
      Mesh=LodMesh'VMDHallucination'
      CollisionRadius=10.000000
      CollisionHeight=10.000000
