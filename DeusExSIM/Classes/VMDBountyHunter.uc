@@ -9,6 +9,20 @@ var int AssignedID, LastCheckDir;
 var string HunterBarkBindName, HunterConversationPackage;
 var Rotator LastCheckRot;
 
+function ConvergeBountyHunterAttack(Pawn NewFoe)
+{
+	local VMDBountyHunter THunter;
+	
+	forEach AllActors(class'VMDBountyHunter', THunter)
+	{
+		if (THunter == Self || THunter.bSprungAmbush) continue;
+		
+		THunter.bSprungAmbush = True;
+		THunter.SetEnemy(NewFoe);
+		THunter.SetOrders('Attacking',, true);
+	}
+}
+
 function CheckHealthScaling()
 {
 	local VMDBufferPlayer VMP;
@@ -165,15 +179,9 @@ function PostPostBeginPlay()
 	VMDUpdateHunterBarks();
 }
 
-function VMDUpdateHunterBarks()
+//MADDERS, 3/28/26: Do this one frame later, when our vars are set.
+function ApplySpecialStats()
 {
-	local string OldPackageName;
-	local DeusExLevelInfo DXLI;
-	local VMDBufferPlayer VMP;
-	
-	VMP = GetLastVMP();
-	if (VMP == None) return;
-	
 	if (!bEmplacedAmbush)
 	{
 		bSprungAmbush = True;
@@ -182,6 +190,16 @@ function VMDUpdateHunterBarks()
 	{
 		bPlayedInitialAttack = True;
 	}
+}
+
+function VMDUpdateHunterBarks()
+{
+	local string OldPackageName;
+	local DeusExLevelInfo DXLI;
+	local VMDBufferPlayer VMP;
+	
+	VMP = GetLastVMP();
+	if (VMP == None) return;
 	
 	switch(VMP.SelectedCampaign)
 	{				
@@ -428,6 +446,10 @@ State Attacking
 		{
 			if (bEmplacedAmbush)
 			{
+				if (!bSprungAmbush)
+				{
+					ConvergeBountyHunterAttack(Enemy);
+				}
 				bSprungAmbush = true;
 			}
 			else if (!bPlayedInitialAttack)
@@ -449,6 +471,10 @@ function bool SetEnemy(Pawn NewEnemy, optional float newSeenTime, optional bool 
 	{
 		if (bEmplacedAmbush)
 		{
+			if (!bSprungAmbush)
+			{
+				ConvergeBountyHunterAttack(NewEnemy);
+			}
 			bSprungAmbush = true;
 		}
 		else if (!bPlayedInitialAttack)
