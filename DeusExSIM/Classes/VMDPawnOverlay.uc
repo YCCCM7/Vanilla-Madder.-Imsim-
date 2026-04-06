@@ -69,52 +69,60 @@ function ApplyOverlayTexture(Texture TTex)
 	}
 	
 	//don't draw glasses, they don't look good with their material settings and the firetexture
-	switch(Mesh)
+	switch(Mesh.Name)
 	{
-		case LODMesh'GM_DressShirt_B':
-		case LODMesh'TransGM_DressShirt_B':
+		case 'GM_DressShirt_B':
+		case 'TransGM_DressShirt_B':
 			MultiSkins[4] = Texture'BlackMaskTex';
 		break;
-		case LODMesh'GFM_TShirtPants':
-		case LODMesh'TransGFM_TShirtPants':
+		case 'GFM_TShirtPants':
+		case 'TransGFM_TShirtPants':
 			MultiSkins[3]= Texture'BlackMaskTex';
 			MultiSkins[4] = Texture'BlackMaskTex';
 		break;
-		case LODMesh'GM_DressShirt':
-		case LODMesh'GM_DressShirt_F':
-		case LODMesh'GM_DressShirt_S':
-		case LODMesh'GMK_DressShirt':
-		case LODMesh'GMK_DressShirt_F':
-		case LODMesh'TransGM_DressShirt':
-		case LODMesh'TransGM_DressShirt_F':
-		case LODMesh'TransGM_DressShirt_S':
-		case LODMesh'TransGMK_DressShirt':
-		case LODMesh'TransGMK_DressShirt_F':
-		case LODMesh'GM_Trench':
-		case LODMesh'GM_Trench_F':
-		case LODMesh'GFM_Trench':
-		case LODMesh'GM_TrenchLeft':
-		case LODMesh'GM_Trench_FLeft':
-		case LODMesh'GFM_TrenchLeft':
-		case LODMesh'TransGM_Trench':
-		case LODMesh'TransGM_Trench_F':
-		case LODMesh'TransGFM_Trench':
-		case LODMesh'GFM_SuitSkirt':
-		case LODMesh'GFM_SuitSkirt_F':
-		case LODMesh'TransGFM_SuitSkirt':
-		case LODMesh'TransGFM_SuitSkirt_F':
+		case 'GM_DressShirt':
+		case 'GM_DressShirt_F':
+		case 'GM_DressShirt_S':
+		case 'GMK_DressShirt':
+		case 'GMK_DressShirt_F':
+		case 'TransGM_DressShirt':
+		case 'TransGM_DressShirt_F':
+		case 'TransGM_DressShirt_S':
+		case 'TransGMK_DressShirt':
+		case 'TransGMK_DressShirt_F':
+		case 'GM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
+		case 'GM_Trench_F':
+		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
+		case 'GFM_Trench':
+		case 'VMDGFM_Trench':
+		case 'VMDTransGFM_Trench':
+		case 'GM_TrenchLeft':
+		case 'VMDGM_TrenchLeft':
+		case 'GM_Trench_FLeft':
+		case 'GFM_TrenchLeft':
+		case 'VMDGFM_TrenchLeft':
+		case 'TransGM_Trench':
+		case 'TransGM_Trench_F':
+		case 'TransGFM_Trench':
+		case 'GFM_SuitSkirt':
+		case 'GFM_SuitSkirt_F':
+		case 'TransGFM_SuitSkirt':
+		case 'TransGFM_SuitSkirt_F':
 			MultiSkins[6] = Texture'BlackMaskTex';
 			MultiSkins[7] = Texture'BlackMaskTex';
 		break;
-		case LODMesh'GM_Jumpsuit':
-		case LODMesh'MP_Jumpsuit':
-		case LODMesh'VMDMP_Jumpsuit':
-		case LODMesh'TransGM_Jumpsuit':
-		case LODMesh'VMDTransGM_Jumpsuit':
+		case 'GM_Jumpsuit':
+		case 'MP_Jumpsuit':
+		case 'VMDMP_Jumpsuit':
+		case 'TransGM_Jumpsuit':
+		case 'VMDTransGM_Jumpsuit':
 			MultiSkins[5] = Texture'BlackMaskTex';
 		break;
-		case LODMesh'GM_Suit':
-		case LODMesh'TransGM_Suit':
+		case 'GM_Suit':
+		case 'TransGM_Suit':
 			MultiSkins[5] = Texture'BlackMaskTex';
 			MultiSkins[6] = Texture'BlackMaskTex';
 		break;
