@@ -89,6 +89,7 @@ event InitWindow()
 function AddIcon(name damageType, vector hitOffset)
 {
 	local int i, j;
+	local VMDBufferPlayer VMP;
 
 	if (damageType != '')
 	{
@@ -110,8 +111,12 @@ function AddIcon(name damageType, vector hitOffset)
 					// range it from 0 to 65535
 					if (iconInfo[i].hitDir < 0)
 						iconInfo[i].hitDir += 65536;
-
-					Show();
+					
+					VMP = VMDBufferPlayer(Player);
+					if (VMP == None || (VMP.bHitDisplayVisible && VMP.bHUDVisible))
+					{
+						Show();
+					}
 					break;
 				}
 			}
