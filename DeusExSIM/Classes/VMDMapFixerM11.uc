@@ -112,6 +112,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				{
 					Datacube(A).TextPackage = "VMDText";
 					Datacube(A).TextTag = '11_MiguelSecondThanks';
+					Datacube(A).FemaleTextTag = '11_MiguelSecondThanksFemale';
 				}
 				
 				A = Spawn(class'Medkit',,, HackVect + Vect(0, 0, 0), Rot(0, 0, 0));
