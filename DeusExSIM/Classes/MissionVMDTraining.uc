@@ -46,53 +46,9 @@ function FirstFrame()
 		}
 		
 		Flags.SetBool('VMDTutorialFlag1', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Did Tutorial"));
-		Flags.SetBool('VMDTutorialFlag2', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Asked Own Nature"));
-		Flags.SetBool('VMDTutorialFlag3', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Did New Game"));
-		Flags.SetBool('VMDTutorialFlag4', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "25 Infamy"));
-		Flags.SetBool('VMDTutorialFlag5', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Beat Nightmare+"));
-		Flags.SetBool('VMDTutorialFlag6', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Killed Revenant"));
-		Flags.SetBool('VMDTutorialFlag7', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Beat Condemned (No Cheats)"));
-		Flags.SetBool('VMDTutorialFlag8', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Shepherd Left"));
-		Flags.SetBool('VMDTutorialFlag9', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "Cheater"));
-		Flags.SetBool('VMDTutorialFlag10', class'VMDStaticFunctions'.Static.GetPhase2Flag(Self, "???"));
 		
 		//TESTING!
 		//Flags.SetBool('VMDTutorialFlag1', False);
-		//Flags.SetBool('VMDTutorialFlag2', False);
-		Flags.SetBool('VMDTutorialFlag3', False);
-		Flags.SetBool('VMDTutorialFlag4', False);
-		Flags.SetBool('VMDTutorialFlag5', False);
-		Flags.SetBool('VMDTutorialFlag6', False);
-		Flags.SetBool('VMDTutorialFlag7', False);
-		Flags.SetBool('VMDTutorialFlag8', False);
-		Flags.SetBool('VMDTutorialFlag9', False);
-		Flags.SetBool('VMDTutorialFlag10', False);
-		
-		if (Flags.GetBool('VMDTutorialFlag1'))
-		{
-			forEach AllActors(class'Actor', A)
-			{
-				if (A.Tag == 'StopDoorJitter')
-				{
-					A.Trigger(Player, Player);
-				}
-				else if (A.Tag == 'FastStartDispatcher')
-				{
-					A.Trigger(Player, Player);
-				}
-			}
-		}
-		
-		if ((Flags.GetBool('VMDTutorialFlag2') && !Flags.GetBool('VMDTutorialFlag3')) || Flags.GetBool('VMDTutorialFlag8'))
-		{
-			forEach AllActors(class'Actor', A)
-			{
-				if (A.Tag == 'RevealPortals')
-				{
-					A.Trigger(Player, Player);
-				}
-			}
-		}
 	}
 }
 
@@ -112,7 +68,7 @@ function Timer()
 		{
 			VMP.Energy = VMP.EnergyMax;
 			
-			if (!VMP.bPromptedPhotosensitivity)
+			/*if (!VMP.bPromptedPhotosensitivity)
 			{
 				VMP.bPromptedPhotosensitivity = True;
 				Player.InvokeUIScreen(class'VMDPhotosensitivityMessageBoxWindow');
@@ -120,11 +76,26 @@ function Timer()
 			else if (VMP.bEpilepsyReduction)
 			{
 				class'VMDPhotosensitivityMessageBoxWindow'.Static.EnablePhotosensitivity(VMP);
-			}
+			}*/
 			
 			if (class'VMDStaticFunctions'.Static.IsPlayerDamaged(VMP))
 			{
 				VMP.HealPlayer(600);
+			}
+		}
+		
+		if (Flags.GetBool('VMDTutorialFlag1'))
+		{
+			forEach AllActors(class'Actor', A, 'SetTutorialFlag1')
+			{
+				A.Trigger(Player, Player);
+			}
+		}
+		else
+		{
+			forEach AllActors(class'Actor', A, 'StartStandardConvo')
+			{
+				A.Trigger(Player, Player);
 			}
 		}
 		
@@ -168,9 +139,22 @@ function Timer()
 		}
 	}
 	
-	Super.Timer();
+	//Super.Timer();
+	
+	// make sure our flags are initialized correctly
+	if (flags == None)
+	{
+		InitStateMachine();
+		
+		//We cannot load savegames in VMD training, go crazy.
+		if (player != None)
+		{
+			FirstFrame();
+		}
+	}
 }
 
 defaultproperties
 {
+     checkTime=0.350000
 }
