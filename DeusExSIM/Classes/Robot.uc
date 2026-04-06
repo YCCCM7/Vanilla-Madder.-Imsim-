@@ -1225,6 +1225,8 @@ function PlayIdleSound()
 //You can extend this function if you actually do something new, of course.
 function SpoofBarkLine(DeusExPlayer DXP, string SpoofLine, optional float DisplayTime)
 {
+	local VMDBufferPlayer VMP;
+	
 	if (DXP == None) return;
 	if (VSize(DXP.Location - Location) > 640) return;
 	if (DisplayTime < 0 || DisplayTime ~= 0.0) DisplayTime = 3.5;
