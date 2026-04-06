@@ -8,6 +8,6 @@ class VMDMechanicalCraftingAura extends VMDCraftingAura;
 defaultproperties
 {
      bMedicalCrafting=False
-     ChargedIcon=Texture'ChargedIconVMDScrapMetal'
+     ChargedIcon=Texture'ChargedIconVMDScrapMetal2'
      LoopSound=Sound'MechanicalCrafting'
 }
