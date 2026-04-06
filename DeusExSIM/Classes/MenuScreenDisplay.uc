@@ -39,7 +39,7 @@ defaultproperties
      ClientWidth=391
      ClientHeight=408
      clientTextures(0)=Texture'DeusExUI.UserInterface.MenuDisplayBackground_1'
-     clientTextures(1)=Texture'DeusExUI.UserInterface.MenuDisplayBackground_2'
+     clientTextures(1)=Texture'VMDMenuDisplayBackground_2'
      clientTextures(2)=Texture'DeusExUI.UserInterface.MenuDisplayBackground_3'
      clientTextures(3)=Texture'DeusExUI.UserInterface.MenuDisplayBackground_4'
      textureCols=2
