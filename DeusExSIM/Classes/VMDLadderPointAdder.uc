@@ -29,6 +29,9 @@ var DeusExLevelInfo LI;
 var VMDBufferPawn VMBP;
 var class<VMDStaticFunctions> SF;
 
+var(TEMPDATA) int CollisionFlags[4096], NumHoes;
+var(TEMPDATA) Actor CollisionHoes[4096], CollisionBases[4096];
+
 function VMDUpdateRevisionMapStatus()
 {
 	switch(class'VMDStaticFunctions'.static.GetIntendedMapStyle(Self, true))
@@ -103,7 +106,10 @@ function PostAddLadderPoints()
 
 function InitiateRebuild()
 {
+	local bool bDebug;
 	local int i;
+	local Vector HitLoc, HitNorm, StartTrace, EndTrace;
+	local Actor TAct, Other;
 	local Mover TMover;
 	local NavigationPoint TPoint;
 	local VMDConsole VC;
@@ -112,6 +118,36 @@ function InitiateRebuild()
 	if (VMDPR == None) return;
 	
 	VMDPR.AllowScoutToSpawn();
+	
+	forEach AllActors(class'Actor', TAct)
+	{
+		if ((Decoration(TAct) != None || Inventory(TAct) != None) && TAct.Owner == None && TAct.Physics == PHYS_Falling)
+		{
+			if (Decoration(TAct) != None)
+			{
+				CollisionFlags[NumHoes] = (int(TAct.bCollideActors) * 1) + (int(TAct.bBlockActors) * 2) + (int(TAct.bBlockPlayers) * 4);
+				TAct.SetCollision(False, False, False);
+			}
+			
+			StartTrace = TAct.Location;
+			EndTrace = StartTrace + (TAct.Region.Zone.ZoneGravity * 0.016);
+			Other = TAct.Trace(HitLoc, HitNorm, EndTrace, StartTrace, True);
+			
+			if (Mover(Other) != None)
+			{
+				CollisionBases[NumHoes] = Other;
+				CollisionHoes[NumHoes] = TAct;
+				NumHoes++;
+				TAct.SetLocation(TAct.Location + Vect(0, 0, 5));
+				TAct.SetPhysics(PHYS_None);
+			}
+			else if (Decoration(TAct) != None)
+			{
+				CollisionHoes[NumHoes] = TAct;
+				NumHoes++;
+			}
+		}
+	}
 	
 	forEach AllActors(class'Mover', TMover)
 	{
@@ -156,13 +192,15 @@ function InitiateRebuild()
 
 function FinishRebuild()
 {
-	local Actor TAct, CollisionHoes[2048];
-	local int i, NumHoes, CollisionFlags[2048];
+	local bool bDebug;
+	local int i;
+	local Vector StartTrace, EndTrace, HitLoc, HitNorm;
+	local Actor TAct, Other;
 	local VMDConsole VC;
 	
 	forEach AllActors(class'Actor', TAct)
 	{
-		if (Decoration(TAct) != None || ScriptedPawn(TAct) != None || Keypoint(TAct) != None || Mover(TAct) != None)
+		if (ScriptedPawn(TAct) != None || Keypoint(TAct) != None || Mover(TAct) != None)
 		{
 			CollisionHoes[NumHoes] = TAct;
 			CollisionFlags[NumHoes] = (int(TAct.bCollideActors) * 1) + (int(TAct.bBlockActors) * 2) + (int(TAct.bBlockPlayers) * 4);
@@ -179,10 +217,25 @@ function FinishRebuild()
 	
 	for(i=0; i<NumHoes; i++)
 	{
-		CollisionHoes[i].SetCollision(bool(CollisionFlags[i] & 1), bool(CollisionFlags[i] & 2), bool(CollisionFlags[i] & 4));
-		if (Mover(CollisionHoes[i]) != None)
+		if (Inventory(CollisionHoes[i]) != None)
 		{
-			CollisionHoes[i].SetLocation(CollisionHoes[i].Location - Vect(0,0,10000));
+			if (CollisionBases[i] != None)
+			{
+				CollisionHoes[i].SetBase(CollisionBases[i]);
+			}
+		}
+		else
+		{
+			CollisionHoes[i].SetCollision(bool(CollisionFlags[i] & 1), bool(CollisionFlags[i] & 2), bool(CollisionFlags[i] & 4));
+			if (Mover(CollisionHoes[i]) != None)
+			{
+				CollisionHoes[i].SetLocation(CollisionHoes[i].Location - Vect(0,0,10000));
+			}
+			
+			if (CollisionBases[i] != None)
+			{
+				CollisionHoes[i].SetBase(CollisionBases[i]);
+			}
 		}
 	}
 	
