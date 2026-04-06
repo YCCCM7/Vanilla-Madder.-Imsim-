@@ -57,20 +57,30 @@ var Color ColBudget;
 function CheckSkillMet()
 {
 	local bool bSpecialized;
+	local int PlayerSkillLevel;
 	
 	if (VMDBufferPlayer(Player) != None)
 	{
 		bSpecialized = VMDBufferPlayer(Player).IsSpecializedInSkill(class'SkillComputer');
 	}
 	
+	if ((Player != None) && (Player.SkillSystem != None))
+	{
+		PlayerSkillLevel = Player.SkillSystem.GetSkillLevel(class'SkillComputer');
+	}
+	
 	//MADDERS, 1/17/21: Joking aside, this is now redundant thanks to skill augments giving proper utility.
 	//-------------------
 	//MADDERS, 12/1/22: This functionality is now restored, funny enough.
- 	if ((PlayerSkill < SkillRequired) && (SkillRequired > 1 || !bSpecialized))
+ 	if ((PlayerSkillLevel < SkillRequired) && (SkillRequired > 1 || !bSpecialized))
  	{
   		btnHack.SetSensitivity(False);
   		SetHackMessage(SprintF(HackInformation, GetSkillReqText()));
  	}
+	else
+	{
+		BtnHack.SetSensitivity(True);
+	}
 }
 
 //Return our name tied to skill levels. Bite me.
@@ -504,12 +514,25 @@ function UpdateDigits()
 
 function UpdateHackBar()
 {
+	local bool bSpecialized, FlagSkillNotPassed;
 	local float percentRemaining;
+	local int PlayerSkillLevel;
 	
 	percentRemaining = (detectionTime / saveDetectionTime) * 100;
 	barHackProgress.SetCurrentValue(percentRemaining);
 	
-	if (PlayerSkill < SkillRequired || PercentRemaining < 0 || bHacking || bHacked)
+	if (VMDBufferPlayer(Player) != None)
+	{
+		bSpecialized = VMDBufferPlayer(Player).IsSpecializedInSkill(class'SkillComputer');
+	}
+	
+	if ((Player != None) && (Player.SkillSystem != None))
+	{
+		PlayerSkillLevel = Player.SkillSystem.GetSkillLevel(class'SkillComputer');
+	}
+	
+	FlagSkillNotPassed = (PlayerSkillLevel < SkillRequired && (SkillRequired > 1 || !bSpecialized));
+	if (FlagSkillNotPassed || PercentRemaining < 0 || bHacking || bHacked)
 	{
 		BtnHack.SetSensitivity(False);
 	}
