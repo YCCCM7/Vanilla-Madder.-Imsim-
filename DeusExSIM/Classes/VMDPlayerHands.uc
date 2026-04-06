@@ -524,10 +524,10 @@ function bool ShouldRenderHands(VMDBufferPlayer VMP)
 	{
 		return False;
 	}
-	/*if (VMP.DesiredFOV != VMP.DefaultFOV)
+	if (VMP.DesiredFOV != VMP.DefaultFOV)
 	{
 		return False;
-	}*/
+	}
 	return True;
 }
 
