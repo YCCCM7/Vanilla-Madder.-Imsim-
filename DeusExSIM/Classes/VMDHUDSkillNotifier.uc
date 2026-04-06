@@ -126,7 +126,7 @@ function UpdateAnimations()
 		LastRes = CurRes;
 	}
 	
-	Show(VMP.bSkillNotifierVisible);
+	Show(VMP.bSkillNotifierVisible && VMP.bHUDVisible);
 	
 	for(i=0; i<ArrayCount(SkillIcons); i++)
 	{
