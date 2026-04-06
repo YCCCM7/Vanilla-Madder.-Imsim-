@@ -19,17 +19,6 @@ function FirstFrame()
 	{
 		Player.GoalCompleted('StealSub');
 	}
-	else if (localURL == "14_OCEANLAB_SILO")
-	{
-		if ((VMDBufferPlayer(Player) != None) && (DeusExRootWindow(Player.RootWindow) != None) && (DeusExRootWindow(Player.RootWindow).HUD != None))
-		{
-			TTimer = DeusExRootWindow(Player.RootWindow).HUD.CreateTimerWindow();
-			TTimer.Time = int((25.0 * 60.0) / Sqrt(FMin(VMDBufferPlayer(Player).TimerDifficulty, Sqrt(VMDBufferPlayer(Player).TimerDifficulty))));
-			TTimer.bCritical = False;
-			TTimer.Message = "Rocket Launch";
-			TTimer.bIntegerDisplay = true;
-		}
-	}
 }
 
 // ----------------------------------------------------------------------
@@ -198,17 +187,25 @@ function Timer()
 function RocketLaunchEffects()
 {
 	local float Size, ShakeTime, ShakeRoll, ShakeVert;
+	local DeusExRootWindow DXRW;
 	local Dispatcher TDis;
 	local MapExit TExit;
 	local TimerDisplay TTimer;
+	local VMDBufferPlayer VMP;
 	
-	if ((Player != None) && (DeusExRootWindow(Player.RootWindow) != None) && (DeusExRootWindow(Player.RootWindow).HUD != None))
+	VMP = VMDBufferPlayer(Player);
+	if (VMP != None)
 	{
-		if (DeusExRootWindow(Player.RootWindow).HUD.Timer != None)
+		DXRW = DeusExRootWindow(VMP.RootWindow);
+	}
+	
+	if ((DXRW != None) && (DXRW.HUD != None))
+	{
+		if (DXRW.HUD.Timer != None)
 		{
 			TTimer = DeusExRootWindow(Player.RootWindow).HUD.Timer;
 			TTimer.Time -= 1;
-			Flags.SetInt('VMDRocketLaunchTime', int(TTimer.Time + 0.99),, 10);
+			Flags.SetInt('VMDRocketLaunchTime', int(TTimer.Time + 0.99),, 15);
 			if (TTimer.Time <= 0)
 			{
 				if (!Flags.GetBool('VMDStartedRocketSequence'))
@@ -233,11 +230,22 @@ function RocketLaunchEffects()
 		else
 		{
 			TTimer = DeusExRootWindow(Player.RootWindow).HUD.CreateTimerWindow();
-			TTimer.Time = Flags.GetInt('VMDRocketLaunchTime');
-			TTimer.bCritical = (TTimer.Time <= 180);
 			TTimer.Message = "Rocket Launch";
 			TTimer.bIntegerDisplay = true;
-			RocketLaunchEffects();
+			
+			if (!flags.GetBool('VMDGaveRocketLaunchTime'))
+			{
+				Flags.SetBool('VMDGaveRocketLaunchTime', True,, 15);
+				
+				TTimer.Time = int((25.0 * 60.0) / Sqrt(FMin(VMDBufferPlayer(Player).TimerDifficulty, Sqrt(VMDBufferPlayer(Player).TimerDifficulty))));
+				Flags.SetInt('VMDRocketLaunchTime', int(TTimer.Time + 0.99),, 15);
+			}
+			else
+			{
+				TTimer.Time = Flags.GetInt('VMDRocketLaunchTime');
+			}
+			TTimer.bCritical = (TTimer.Time <= 180);
+			//RocketLaunchEffects();
 		}
 	}
 }
