@@ -158,7 +158,7 @@ function CreateIconWindows()
 {
 	ScrapIcon = NewChild(class'Window');
 	ScrapIcon.SetSize(42, 42);
-	ScrapIcon.SetBackground(Texture'BeltIconVMDScrapMetal');
+	ScrapIcon.SetBackground(Texture'BeltIconVMDScrapMetal2');
 	ScrapIcon.SetBackgroundStyle(DSTY_Masked);
 	ScrapIcon.SetPos(ScrapIconPos.X, ScrapIconPos.Y);
 	
