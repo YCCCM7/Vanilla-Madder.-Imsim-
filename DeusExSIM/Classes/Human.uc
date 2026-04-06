@@ -59,6 +59,7 @@ function UpdateDynamicMusic(float deltaTime)
 	local String SongString;
 	//local DXOggMusicManager entryOggMgr;
 	local Actor EntryOggMgr;
+	local VMDOGGManagerStub TStub;
 	
 	//MADERS, 7/20/25: Dual functionality via this means.
 	if (class'VMDStaticFunctions'.Static.GetIntendedMapStyle(Self) != 1)
@@ -84,6 +85,7 @@ function UpdateDynamicMusic(float deltaTime)
 	//Get the entryOggMgr in the entry level.
 	//foreach GetEntryLevel().AllActors(class'DXOggMusicManager', entryOggMgr)
 	
+	TStub = GetOGGStub();
 	forEach GetEntryLevel().AllActors(class'Actor', EntryOggMgr)
 	{
 		if (EntryOggMgr.IsA('DXOggMusicManager'))
@@ -131,7 +133,11 @@ function UpdateDynamicMusic(float deltaTime)
 			}*/
 			if (EntryOggMgr.GetPropertyText("bPaused") ~= "True")
 			{
-				EntryOggMgr.PostBeginPlay();
+				//EntryOggMgr.PostBeginPlay();
+				if (TStub != None)
+				{
+					TStub.VMDUnpauseOgg();
+				}
 				ClientSetMusic(None, 255, 255, MTRAN_Instant); //Set tracker music to silent.
 				musicModeRev = MUS_None;
 			}
@@ -143,7 +149,7 @@ function UpdateDynamicMusic(float deltaTime)
 				log("RevJCDentonMale.UpdateDynamicMusic: Found no entry DXOggMusicManager (for some reason)! Playing tracker music!");
 				bEntryOggMissingPrinted = True;
 			}
-
+			
 			bPlayTrackerAmbient = true;
 			bPlayTrackerCombat = true;
 			bPlayTrackerConvo = true;
@@ -158,15 +164,19 @@ function UpdateDynamicMusic(float deltaTime)
 		bPlayTrackerConvo = true;
 		bPlayTrackerOutro = true;
 		bPlayTrackerDying = true;
-
+		
 		bInAlternativeMusicMode = false;
-
+		
 		//Pause ogg music.
 		/*if (entryOggMgr != None)
 			entryOggMgr.Pause();*/
-		if (EntryOggMgr != None)
+		/*if (EntryOggMgr != None)
 		{
 			EntryOggMgr.PreBeginPlay();
+		}*/
+		if (TStub != None)
+		{
+			TStub.VMDPauseOgg();
 		}
 	}
 
@@ -413,8 +423,16 @@ function UpdateDynamicMusic(float deltaTime)
 // ----------------------------------------------------------------------
 exec function PauseMus()
 {
+	local VMDOGGManagerStub TStub;
+	
+	TStub = GetOGGStub();
+	if (TStub != None)
+	{
+		TStub.VMDPauseOGG();
+	}
+	
 	//local DXOggMusicManager entryDxOgg;
-	local Actor EntryDxOgg;
+	/*local Actor EntryDxOgg;
 	
 	//Find the music manager in the Entry map.
 	//foreach GetEntryLevel().AllActors(class'DXOggMusicManager', entryDxOgg)
@@ -426,7 +444,7 @@ exec function PauseMus()
 			EntryDXOgg.PreBeginPlay();
 			break;
 		}
-	}
+	}*/
 }
 
 // ----------------------------------------------------------------------
@@ -435,8 +453,16 @@ exec function PauseMus()
 // ----------------------------------------------------------------------
 exec function UnpauseMus()
 {
+	local VMDOGGManagerStub TStub;
+	
+	TStub = GetOGGStub();
+	if (TStub != None)
+	{
+		TStub.VMDUnpauseOGG();
+	}
+	
 	//local DXOggMusicManager entryDxOgg;
-	local Actor EntryDxOgg;
+	/*local Actor EntryDxOgg;
 	
 	//Find the music manager in the Entry map.
 	//foreach GetEntryLevel().AllActors(class'DXOggMusicManager', entryDxOgg)
@@ -448,7 +474,7 @@ exec function UnpauseMus()
 			EntryDXOgg.PostBeginPlay();
 			break;
 		}
-	}
+	}*/
 }
 
 function Bool IsFiring()
