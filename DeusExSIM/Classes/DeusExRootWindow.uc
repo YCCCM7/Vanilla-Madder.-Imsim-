@@ -86,34 +86,10 @@ var localized string TitleViewportRestartRequired[2], StrViewportRestartRequired
 
 event InitWindow()
 {
-	local int i, THash;
-	local Actor A;
+	local int i;
 	local Canvas TCanvas;
-	local DeusExPlayer DXP;
-	local Object O;
-	local VMDKentiesLauncherDetectedFlag TFlag;
 	
-	//MADDERS, 11/23/25: Detect kentie's launcher via hashing. If it's our guy, disable WinDrvLite.
-	DXP = DeusExPlayer(GetPlayerPawn());
-	THash = class'VMDFileFinder'.Static.GetLauncherHash();
-	if ((THash == 158066641) && (DXP != None) && (!class'VMDStaticFunctions'.Static.UsingKentiesLauncher(DXP)))
-	{
-		forEach DXP.GetEntryLevel().AllActors(class'Actor', A)
-		{
-			TFlag = A.Spawn(class'VMDKentiesLauncherDetectedFlag',,, A.Location);
-			if (TFlag != None)
-			{
-				break;
-			}
-		}
-	}
-	
-	O = DynamicLoadObject("WinDrvLite.WindowsClientLite", class'Class', true);
-	if (O != None)
-	{
-		AddTimer(0.01, False,, 'VMDSetWinDrvLite');
-	}
-	class'VMDNative.KentiesUIFix'.Static.AssertHook();
+	VMDInitNativeCrap();
 	
 	VMDUpdateDodgeKeys();
 	
@@ -1344,6 +1320,8 @@ function bool ShouldNegatePause(class<Window> InvokeClass)
 			case 'MyMainMenu':
 			case 'DXRMenuMain':
 			case 'DXRMenuMainInGame':
+			case 'VMDGenderMessageBoxWindow': //MADDERS, 3/25/26: Weird for game to keep running with these.
+			case 'VMDPhotosensitivityMessageBoxWindow':
 			break;
 			default:
 				return true;
@@ -1493,6 +1471,47 @@ function VMDUpdateDodgeKeys()
 			}
 		}
 	}
+}
+
+function VMDInitNativeCrap()
+{
+	local int THash;
+	local Actor A;
+	local DeusExPlayer DXP;
+	local Object O;
+	local VMDBufferPlayer VMP;
+	local VMDKentiesLauncherDetectedFlag TFlag;
+	
+	DXP = DeusExPlayer(GetPlayerPawn());
+	VMP = VMDBufferPlayer(DXP);
+	
+	//MADDERS, 11/23/25: Detect kentie's launcher via hashing. If it's our guy, disable WinDrvLite.
+	THash = class'VMDFileFinder'.Static.GetLauncherHash();
+	if ((THash == 158066641) && (DXP != None) && (!class'VMDStaticFunctions'.Static.UsingKentiesLauncher(DXP)))
+	{
+		forEach DXP.GetEntryLevel().AllActors(class'Actor', A)
+		{
+			TFlag = A.Spawn(class'VMDKentiesLauncherDetectedFlag',,, A.Location);
+			if (TFlag != None)
+			{
+				break;
+			}
+		}
+	}
+	
+	if (VMP != None)
+	{
+		VMP.CreateOGGStub();
+	}
+	
+	O = DynamicLoadObject("WinDrvLite.WindowsClientLite", class'Class', true);
+	if (O != None)
+	{
+		AddTimer(0.01, False,, 'VMDSetWinDrvLite');
+	}
+	class'VMDNative.KentiesUIFix'.Static.AssertHook();
+	class'VMDNative.GetNextMissionNumberFixer'.Static.InstallHook();
+	class'VMDNative.VMDTraceTextureFixer'.Static.AssertTraceTextureHook();
 }
 
 defaultproperties
