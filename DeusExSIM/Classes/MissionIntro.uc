@@ -39,6 +39,29 @@ function FirstFrame()
 		DeusExRootWindow(Player.rootWindow).ResetFlags();
 		
 		// Find our buddy Bob, because he has the conversation!
+		/*foreach AllActors(class'BobPage', bob)
+			break;
+		
+		if (bob != None)
+		{
+			// Start the conversation
+			player.StartConversationByName('Intro', bob, False, True);
+		}*/
+		
+		// turn down the sound so we can hear the speech
+		savedSoundVolume = SoundVolume;
+		SoundVolume = 32;
+		Player.SetInstantSoundVolume(SoundVolume);
+	}
+}
+
+function VMDSecondFrame()
+{
+	local BobPage bob;
+	
+	if (player != None)
+	{
+		// Find our buddy Bob, because he has the conversation!
 		foreach AllActors(class'BobPage', bob)
 			break;
 		
@@ -47,11 +70,6 @@ function FirstFrame()
 			// Start the conversation
 			player.StartConversationByName('Intro', bob, False, True);
 		}
-
-		// turn down the sound so we can hear the speech
-		savedSoundVolume = SoundVolume;
-		SoundVolume = 32;
-		Player.SetInstantSoundVolume(SoundVolume);
 	}
 }
 
@@ -80,6 +98,13 @@ function PreTravel()
 
 function Timer()
 {
+	//MADDERS, 4/1/26: Delay bob page talking by one more timer iteration,
+	//hopefully defeating the load time line interruption.
+	if (Flags != None)
+	{
+		VMDSecondFrame();
+	}
+	
 	Super.Timer();
 	
 	// After the Intro conversation is over, tell the player to go on
