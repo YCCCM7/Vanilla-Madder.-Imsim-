@@ -176,7 +176,7 @@ defaultproperties
      MeleeSwing3TiltTimer(4)=0.625000
      MeleeSwing3TiltTimer(5)=0.875000
      
-     MinSpreadAcc=4.000000
+     MinSpreadAcc=3.000000
      LowAmmoWaterMark=0
      GoverningSkill=Class'DeusEx.SkillWeaponLowTech'
      NoiseLevel=0.050000
