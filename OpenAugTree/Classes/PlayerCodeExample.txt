@@ -1,0 +1,36 @@
+//=============================================================================
+// OATPlayer.
+//=============================================================================
+class OATPlayer extends JCDentonMale;
+
+var travel int LastBrowsedAugPage, LastBrowsedAug; //OAT, 1/12/24: By popular demand.
+
+exec function OpenControllerAugWindow()
+{
+ 	local DeusExRootWindow Root;
+	local OATMenuAugsSelector TarWindow;
+	
+  	Root = DeusExRootWindow(RootWindow);
+    	if (Root != None)
+  	{
+   		TarWindow = OATMenuAugsSelector(Root.InvokeMenuScreen(Class'OATMenuAugsSelector', false));
+		if (TarWindow != None)
+		{
+			if (LastBrowsedAugPage > -1)
+			{
+				TarWindow.LoadAugPage(LastBrowsedAugPage);
+			}
+			if (LastBrowsedAug > -1)
+			{
+				TarWindow.SelectedAug = LastBrowsedAug;
+				TarWindow.UpdateHighlighterPos();
+			}
+		}
+	}
+}
+
+defaultproperties
+{
+    LastBrowsedAugPage=-1 //OAT, 1/12/24: Hack so backtracking levels doesn't sometimes forget which page you saved last.
+    LastBrowsedAug=-1 //OAT, same idea here.
+}

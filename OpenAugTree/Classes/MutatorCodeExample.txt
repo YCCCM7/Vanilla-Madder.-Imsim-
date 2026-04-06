@@ -1,0 +1,54 @@
+//=============================================================================
+// OATMutator
+//=============================================================================
+class OATMutator extends Mutator;
+
+var int LastBrowsedAugPage, LastBrowsedAug;
+
+function PostBeginPlay()
+{
+	Level.Game.BaseMutator.AddMutator(Self);
+}
+
+function Mutate(string S, PlayerPawn Player)
+{
+ 	if (S ~= "OATWindow" || S ~= "OAT Window")
+ 	{
+  		OpenControllerAugWindow(DeusExPlayer(Player));
+ 	}
+	
+ 	Super.Mutate(S, Player);
+}
+
+function OpenControllerAugWindow(DeusExPlayer DXP)
+{
+ 	local DeusExRootWindow Root;
+	local OATMenuAugsSelector TarWindow;
+	
+	if (DXP == None) return;
+	
+  	Root = DeusExRootWindow(DXP.RootWindow);
+    	if (Root != None)
+  	{
+   		TarWindow = OATMenuAugsSelector(Root.InvokeMenuScreen(Class'OATMenuAugsSelector', false));
+		if (TarWindow != None)
+		{
+			TarWindow.LastMutator = Self;
+			if (LastBrowsedAugPage > -1)
+			{
+				TarWindow.LoadAugPage(LastBrowsedAugPage);
+			}
+			if (LastBrowsedAug > -1)
+			{
+				TarWindow.SelectedAug = LastBrowsedAug;
+				TarWindow.UpdateHighlighterPos();
+			}
+		}
+	}
+}
+
+defaultproperties
+{
+    LastBrowsedAugPage=-1
+    LastBrowsedAug=-1
+}

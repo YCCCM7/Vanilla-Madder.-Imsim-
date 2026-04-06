@@ -1,0 +1,3 @@
+The content of this specific component (OpenAugTree) is not covered by the main license. It is included purely as a luxury, as it is partially used in the project. It was never created with a license in mind, and its inclusion in this repo should not change this.
+
+I, WCCC, am the author of both OAT and VMD. I hereby state that you do not need permission to use OAT of any version. It is free and open.
