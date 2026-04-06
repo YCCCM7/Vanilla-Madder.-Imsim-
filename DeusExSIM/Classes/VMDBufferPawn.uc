@@ -16,6 +16,7 @@ var int FootstepsDetectedTally; //MADDERS, 11/26/25: When we count to 3, deploy 
 var bool bSetupBuffedHealth, bAppliedSpecial, bAppliedSpecial2, bBuffedVision, bBuffedSenses, bBuffedAccuracy; //Already better health scaling than &%)*. God save us all
 var int MedkitHealthLevel; //MADDERS, 12/27/23: In some special cases, we may have a special threshold.
 var float HealthScaleTimer, MedkitUseTimer, FireExtinguisherUseTimer, WeaponSwapTimer, TearGassedTimer;
+var(MADDERS) bool bHologramPhysicsHack;
 var(MADDERS) float OverrideHeight; //For locking collision height on reskinned chars.
 var bool bExplosive, bAerosolImmune, bEverNotFrobbed; //Watch me check for this super EZ.
 var float LastHitSeconds; //Set and reset as needed.
@@ -24,7 +25,8 @@ var int SelfAssessedSeed; //MADDERS, 10/2/25: New means of getting seeds - prove
 var float TimeSinceEngaged, TimeSincePickpocket; //If < 0.15
 
 //Silent kills yo.
-var bool bDoScream, bScreamStart, bStatusAlert, bDamageGateInTact, bDamageGateBullshitFrame, bStunnedThisFrame; //Fast kills are now silent.
+var bool bDoScream, bScreamStart, bStatusAlert,
+	bDamageGateInTact, bDamageGateBullshitFrame, bStunnedThisFrame, bResetBasedPawnSizeQueued; //Fast kills are now silent.
 var float ScreamTimer, StatusAlertTime, TurretFleeTimer;
 var float ArmorStrength; //How much damage reduction for armor hits?
 var name KilledDamageType;
@@ -117,6 +119,7 @@ var Actor LastSoughtExtinguisher;
 var FireExtinguisher ActiveExtinguisher;
 var bool bCanGrabWeapons;
 var DeusExWeapon LastSoughtWeapon;
+var int WeaponSeeksThisFrame;
 var bool bMayhemSuspect, bAntiMayhemSuspect; //Flag our corpse with this when it's placed. Also give us good boy points if we're alive after we're done.
 
 var VMDBufferPlayer LastVMP;
@@ -1663,6 +1666,7 @@ Follow:
 	//MADDERS, 12/14/25: If we can't make our way to our weapon, or don't have one, cancel seeking weapons.
 	else if (MoveTarget != LastSoughtWeapon)
 	{
+		WeaponSeeksThisFrame = 5; //MADDERS, 3/10/26: Slam the brakes on more weapon seeking if we can't reach this weapon. Give it a frame, at least.
 		LastSoughtWeapon = None;
 		GoTo('Done');
 	}
@@ -1686,7 +1690,20 @@ Done:
 		SwitchToBestWeapon();
 	}
 	
-	if (SetEnemy(Enemy))
+	if (Health <= MinHealth)
+	{
+		SetDistressTimer();
+		PlayCriticalDamageSound();
+		if (RaiseAlarm == RAISEALARM_BeforeFleeing)
+		{
+			SetNextState('Alerting');
+		}
+		else
+		{
+			SetNextState('Fleeing');
+		}
+	}
+	else if (SetEnemy(Enemy))
 	{
 		HandleEnemy();
 	}
@@ -1793,6 +1810,10 @@ function DeusExWeapon VMDFindClosestFreeWeapon(optional bool bDiscludeMelee)
 	{
 		return None;
 	}
+	
+	//MADDERS, 3/10/26: Endless arsenal of edge cases causing infinite loops. Play dumb if this shit is running too much this frame.
+	if (WeaponSeeksThisFrame >= 5) return None;
+	WeaponSeeksThisFrame += 1;
 	
 	BestDistance = 9999;
 	EyePos = Location + (Vect(0,0,1) * BaseEyeHeight);
@@ -2459,7 +2480,7 @@ event PreBeginPlay()
 	
 	//fake shrink to fix faked collision with floor problems - DEUS_EX CNN
 	//UNDO
-	if ((CollisionHeight > 9) && (InStr(String(Mesh), ".Trans") != -1))
+	if ((CollisionHeight > 9) && (InStr(String(Mesh), ".Trans") != -1 || InStr(String(Mesh), ".VMDTrans") != -1))
 	{
 		//if (bIsFemale)
 			//SetCollisionSize(CollisionRadius, CollisionHeight + 4.5);
@@ -3569,12 +3590,20 @@ function bool IsInCombatesqueState()
 function SpoofBarkLine(DeusExPlayer DXP, string SpoofLine, optional float DisplayTime)
 {
 	local DeusExRootWindow Root;
+	local VMDBufferPlayer VMP;
 	
-	if (DXP == None) return;
+	if (DXP == None || !DXP.bSubtitles) return;
 	if (DisplayTime < 0 || DisplayTime ~= 0.0) DisplayTime = 3.5;
 	
 	DXP.InitRootWindow();
 	Root = DeusExRootWindow(DXP.RootWindow);
+	
+	VMP = VMDBufferPlayer(DXP);
+	if ((VMP != None) && (!VMP.bHUDVisible))
+	{
+		return;
+	}
+	
 	if ((Root != None) && (Root.HUD != None) && (Root.HUD.BarkDisplay != None))
 	{
 		Root.Hud.BarkDisplay.AddBark(SpoofLine, DisplayTime, Self);
@@ -4301,28 +4330,30 @@ State Fleeing
 
 State Attacking
 {
-     function BeginState()
-     {
-          StandUp();
-
-          // hack
-          if (MaxRange < MinRange+10)
-               MaxRange = MinRange+10;
-          bCanFire      = false;
-          bFacingTarget = false;
-
-          SwitchToBestWeapon();
-
-          //EnemyLastSeen = 0;
-          BlockReactions();
-          bCanConverse = False;
-          bAttacking = True;
-          bStasis = False;
-          //SetDistress(true);
-
-          CrouchTimer = 0;
-          EnableCheckDestLoc(false);
-     }
+	function BeginState()
+	{
+		StandUp();
+		
+		// hack
+		if (MaxRange < MinRange+10)
+		{
+			MaxRange = MinRange+10;
+		}
+		bCanFire = false;
+		bFacingTarget = false;
+		
+		SwitchToBestWeapon();
+		
+		//EnemyLastSeen = 0;
+		BlockReactions();
+		bCanConverse = False;
+		bAttacking = True;
+		bStasis = False;
+		//SetDistress(true);
+		
+		CrouchTimer = 0;
+		EnableCheckDestLoc(false);
+	}
 }
 
 function PlayDyingSound()
@@ -4726,10 +4757,16 @@ function VMDUpdateSpeedAugEffects(float DT)
 				break;
 				case 'GM_Trench':
 				case 'TransGM_Trench':
+				case 'VMDGM_Trench':
+				case 'VMDTransGM_Trench':
 				case 'GM_Trench_F':
 				case 'TransGM_Trench_F':
+				case 'VMDGM_Trench_F':
+				case 'VMDTransGM_Trench_F':
 				case 'GFM_Trench':
 				case 'TransGFM_Trench':
+				case 'VMDGFM_Trench':
+				case 'VMDTransGFM_Trench':
 					TarIndex[0] = 6;
 					TarIndex[1] = 7;
 				break;
@@ -5162,7 +5199,13 @@ function VMDPawnTickHook(float DeltaTime)
 		}
 	}
 	
+	if (bResetBasedPawnSizeQueued)
+	{
+		ResetBasedPawnSize();
+	}
+	
 	bStunnedThisFrame = bStunned;
+	WeaponSeeksThisFrame = 0;
 	
 	if (bDamageGateBullshitFrame)
 	{
@@ -6416,9 +6459,13 @@ function GiveBallisticArmorTexture()
 			TarIndex = 2;
 		break;
 		case 'GM_Trench':
-		case 'GM_Trench_F':
 		case 'TransGM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
+		case 'GM_Trench_F':
 		case 'TransGM_Trench_F':
+		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
 			bTrenchCoat = true;
 			TarIndex = 4;
 		break;
@@ -6494,9 +6541,13 @@ function RestoreBallisticArmorTexture()
 			TarIndex = 2;
 		break;
 		case 'GM_Trench':
-		case 'GM_Trench_F':
 		case 'TransGM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
+		case 'GM_Trench_F':
 		case 'TransGM_Trench_F':
+		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
 			TarIndex = 4;
 		break;
 	}
@@ -6623,10 +6674,16 @@ function VMDResetSkinHook()
 		break;
 		case 'GM_Trench':
 		case 'TransGM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
 		case 'GM_Trench_F':
 		case 'TransGM_Trench_F':
+		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
 		case 'GFM_Trench':
 		case 'TransGFM_Trench':
+		case 'VMDGFM_Trench':
+		case 'VMDTransGFM_Trench':
 			TarIndex[0] = 6;
 			TarIndex[1] = 7;
 		break;
@@ -6687,10 +6744,16 @@ function VMDEnableCloakHook(bool bEnable)
 		break;
 		case 'GM_Trench':
 		case 'TransGM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
 		case 'GM_Trench_F':
 		case 'TransGM_Trench_F':
+		case 'VMDGM_Trench_F':
+		case 'VMDTransGM_Trench_F':
 		case 'GFM_Trench':
 		case 'TransGFM_Trench':
+		case 'VMDGFM_Trench':
+		case 'VMDTransGFM_Trench':
 			TarIndex[0] = 6;
 			TarIndex[1] = 7;
 		break;
