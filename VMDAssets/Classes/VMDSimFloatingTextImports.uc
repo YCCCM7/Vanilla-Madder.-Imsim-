@@ -7,7 +7,7 @@ class VMDSimFloatingTextImports extends VMDSimImportsParent abstract;
 //FloatingASign
 //=============================
 
-#exec MESH IMPORT MESH=FloatingASign ANIVFILE=MODELS\FloatingASign_a.3d DATAFILE=MODELS\FloatingASign_d.3d X=0 Y=0 Z=0
+/*#exec MESH IMPORT MESH=FloatingASign ANIVFILE=MODELS\FloatingASign_a.3d DATAFILE=MODELS\FloatingASign_d.3d X=0 Y=0 Z=0
 #exec MESH ORIGIN MESH=FloatingASign X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=0
 
 #exec MESH SEQUENCE MESH=FloatingASign SEQ=All              STARTFRAME=0 NUMFRAMES=1
@@ -391,7 +391,7 @@ class VMDSimFloatingTextImports extends VMDSimImportsParent abstract;
 #exec MESHMAP NEW   MESHMAP=FloatingZSign MESH=FloatingZSign
 #exec MESHMAP SCALE MESHMAP=FloatingZSign X=0.0902372625 Y=0.0902372625 Z=0.0902372625
 
-#exec MESHMAP SETTEXTURE MESHMAP=FloatingZSign NUM=0 TEXTURE=SolidGreen
+#exec MESHMAP SETTEXTURE MESHMAP=FloatingZSign NUM=0 TEXTURE=SolidGreen*/
 
 defaultproperties
 {

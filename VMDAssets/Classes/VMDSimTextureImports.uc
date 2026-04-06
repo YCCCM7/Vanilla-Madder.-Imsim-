@@ -490,6 +490,8 @@ class VMDSimTextureImports extends VMDSimImportsParent abstract;
 #exec TEXTURE IMPORT NAME="VMDImprovedOptionsBackground05" FILE="Textures\VMDImprovedOptionsBackground05.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="VMDImprovedOptionsBackground06" FILE="Textures\VMDImprovedOptionsBackground06.pcx" GROUP=UI FLAGS=2
 
+#exec TEXTURE IMPORT NAME="VMDMenuDisplayBackground_2" FILE="Textures\VMDMenuDisplayBackground_2.pcx" GROUP=UI FLAGS=2
+
 //=============================
 //Load/Save Screen
 //=============================

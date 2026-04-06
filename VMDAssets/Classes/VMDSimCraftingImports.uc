@@ -14,21 +14,33 @@ class VMDSimCraftingImports extends VMDSimImportsParent abstract;
 #exec TEXTURE IMPORT NAME="VMDToolboxRed02" FILE="Textures\ToolboxRed02.pcx" GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME="VMDToolboxRed03" FILE="Textures\ToolboxRed03.pcx" GROUP=Skins FLAGS=2
 
-#exec TEXTURE IMPORT NAME="VMDScrapMetalBolt01" FILE="Textures\ScrapMetalBolt01.pcx" GROUP=Skins
+/*#exec TEXTURE IMPORT NAME="VMDScrapMetalBolt01" FILE="Textures\ScrapMetalBolt01.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDScrapMetalBolt02" FILE="Textures\ScrapMetalBolt02.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDScrapMetalLeadPipe" FILE="Textures\ScrapMetalLeadPipe.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDScrapMetalRustyGear" FILE="Textures\ScrapMetalRustyGear.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDScrapMetalSheet" FILE="Textures\ScrapMetalSheet.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDScrapMetalSheet" FILE="Textures\ScrapMetalSheet.pcx" GROUP=Skins*/
+
+#exec TEXTURE IMPORT NAME="VMDScrapMetal2IronSheet" FILE="Textures\VMDScrapMetal2IronSheet.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDScrapMetal2CopperWire" FILE="Textures\VMDScrapMetal2CopperWire.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDScrapMetal2PlasticNurbleJar" FILE="Textures\VMDScrapMetal2PlasticNurbleJar.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDScrapMetal2GoldWire" FILE="Textures\VMDScrapMetal2GoldWire.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDScrapMetal2SiliconWafer" FILE="Textures\VMDScrapMetal2SiliconWafer.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDScrapMetal2SiliconWaferRainbow" FILE="Textures\VMDScrapMetal2SiliconWaferRainbow.pcx" GROUP=Skins
 
 #exec OBJ LOAD FILE=CoreTexGlass
 #exec TEXTURE IMPORT NAME="VMDChemistrySetFluids" FILE="Textures\ChemistrySetFluids.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDChemistrySetPlastic" FILE="Textures\ChemistrySetPlastic.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDChemistrySetPlastic" FILE="Textures\VMDChemistrySetPlastic.pcx" GROUP=Skins
 
-#exec TEXTURE IMPORT NAME="VMDChemicalsBluePlastic" FILE="Textures\ChemicalsBluePlastic.pcx" GROUP=Skins
+/*#exec TEXTURE IMPORT NAME="VMDChemicalsBluePlastic" FILE="Textures\ChemicalsBluePlastic.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDChemicalsBlueLiquid" FILE="Textures\ChemicalsBlueLiquid.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDChemicalsGreenLiquid" FILE="Textures\ChemicalsGreenLiquid.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDChemicalsGoldLiquid" FILE="Textures\ChemicalsGoldLiquid.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDChemicalsPinkLiquid" FILE="Textures\ChemicalsPinkLiquid.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDChemicalsPinkLiquid" FILE="Textures\ChemicalsPinkLiquid.pcx" GROUP=Skins*/
+
+#exec TEXTURE IMPORT NAME="VMDChemicals2Blue" FILE="Textures\VMDChemicals2Blue.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDChemicals2Green" FILE="Textures\VMDChemicals2Green.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDChemicals2Yellow" FILE="Textures\VMDChemicals2Yellow.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDChemicals2Pink" FILE="Textures\VMDChemicals2Pink.pcx" GROUP=Skins
 
 #exec TEXTURE IMPORT NAME="BeltIconVMDToolbox" FILE="Textures\BeltIconVMDToolbox.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="LargeIconVMDToolbox" FILE="Textures\LargeIconVMDToolbox.pcx" GROUP=UI FLAGS=2
@@ -36,6 +48,10 @@ class VMDSimCraftingImports extends VMDSimImportsParent abstract;
 #exec TEXTURE IMPORT NAME="BeltIconVMDScrapMetal" FILE="Textures\BeltIconScrapMetal.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="ChargedIconVMDScrapMetal" FILE="Textures\ChargedIconScrapMetal.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="LargeIconVMDScrapMetal" FILE="Textures\LargeIconScrapMetal.pcx" GROUP=UI FLAGS=2
+
+#exec TEXTURE IMPORT NAME="BeltIconVMDScrapMetal2" FILE="Textures\BeltIconScrapMetal2.pcx" GROUP=UI FLAGS=2
+#exec TEXTURE IMPORT NAME="ChargedIconVMDScrapMetal2" FILE="Textures\ChargedIconScrapMetal2.pcx" GROUP=UI FLAGS=2
+#exec TEXTURE IMPORT NAME="LargeIconVMDScrapMetal2" FILE="Textures\LargeIconScrapMetal2.pcx" GROUP=UI FLAGS=2
 
 #exec TEXTURE IMPORT NAME="BeltIconVMDChemistrySet" FILE="Textures\BeltIconVMDChemistrySet.pcx" GROUP=UI FLAGS=2
 #exec TEXTURE IMPORT NAME="LargeIconVMDChemistrySet" FILE="Textures\LargeIconVMDChemistrySet.pcx" GROUP=UI FLAGS=2
@@ -84,7 +100,7 @@ class VMDSimCraftingImports extends VMDSimImportsParent abstract;
 //=============================
 //VMDScrapMetal
 //=============================
-#exec MESH IMPORT MESH=VMDScrapMetal ANIVFILE=MODELS\VMDScrapMetal_a.3d DATAFILE=MODELS\VMDScrapMetal_d.3d X=0 Y=0 Z=0
+/*#exec MESH IMPORT MESH=VMDScrapMetal ANIVFILE=MODELS\VMDScrapMetal_a.3d DATAFILE=MODELS\VMDScrapMetal_d.3d X=0 Y=0 Z=0
 #exec MESH ORIGIN MESH=VMDScrapMetal X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=64
 
 #exec MESH SEQUENCE MESH=VMDScrapMetal SEQ=All              STARTFRAME=0 NUMFRAMES=1
@@ -101,7 +117,30 @@ class VMDSimCraftingImports extends VMDSimImportsParent abstract;
 //Level 3: Sheet
 #exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal NUM=3 TEXTURE=VMDScrapMetalSheet
 //Level 4: Lead Pipe
-#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal NUM=4 TEXTURE=VMDScrapMetalLeadPipe
+#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal NUM=4 TEXTURE=VMDScrapMetalLeadPipe*/
+
+//=============================
+//VMDScrapMetal2
+//=============================
+#exec MESH IMPORT MESH=VMDScrapMetal2 ANIVFILE=MODELS\VMDScrapMetal2_a.3d DATAFILE=MODELS\VMDScrapMetal2_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=VMDScrapMetal2 X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=64
+
+#exec MESH SEQUENCE MESH=VMDScrapMetal2 SEQ=All              STARTFRAME=0 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=VMDScrapMetal2 SEQ=VMDScrapMetal2 STARTFRAME=0 NUMFRAMES=1
+
+#exec MESHMAP NEW   MESHMAP=VMDScrapMetal2 MESH=VMDScrapMetal2
+#exec MESHMAP SCALE MESHMAP=VMDScrapMetal2 X=0.013535589375 Y=0.013535589375 Z=0.013535589375
+
+//Level 1: Iron Ingot
+#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal2 NUM=0 TEXTURE=VMDScrapMetal2IronSheet
+//Level 2: Copper Wire
+#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal2 NUM=1 TEXTURE=VMDScrapMetal2CopperWire
+//Level 3: Plastic Nurbles
+#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal2 NUM=2 TEXTURE=VMDScrapMetal2PlasticNurbleJar
+//Level 4: Gold Wire
+#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal2 NUM=3 TEXTURE=VMDScrapMetal2GoldWire
+//Level 5: Silicon Wafer
+#exec MESHMAP SETTEXTURE MESHMAP=VMDScrapMetal2 NUM=4 TEXTURE=VMDScrapMetal2SiliconWafer
 
 //=============================
 //VMDChemistrySet
@@ -140,7 +179,7 @@ class VMDSimCraftingImports extends VMDSimImportsParent abstract;
 //=============================
 //VMDChemicals. There's 4 of these.
 //=============================
-#exec MESH IMPORT MESH=VMDChemicals01 ANIVFILE=MODELS\VMDChemicals01_a.3d DATAFILE=MODELS\VMDChemicals01_d.3d X=0 Y=0 Z=0
+/*#exec MESH IMPORT MESH=VMDChemicals01 ANIVFILE=MODELS\VMDChemicals01_a.3d DATAFILE=MODELS\VMDChemicals01_d.3d X=0 Y=0 Z=0
 #exec MESH ORIGIN MESH=VMDChemicals01 X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=64
 
 #exec MESH SEQUENCE MESH=VMDChemicals01 SEQ=All              STARTFRAME=0 NUMFRAMES=1
@@ -192,7 +231,24 @@ class VMDSimCraftingImports extends VMDSimImportsParent abstract;
 #exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals04 NUM=1 TEXTURE=VMDChemicalsBlueLiquid
 #exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals04 NUM=2 TEXTURE=VMDChemicalsGreenLiquid
 #exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals04 NUM=3 TEXTURE=VMDChemicalsGoldLiquid
-#exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals04 NUM=4 TEXTURE=VMDChemicalsPinkLiquid
+#exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals04 NUM=4 TEXTURE=VMDChemicalsPinkLiquid*/
+
+//=============================
+//VMDChemicals. There's 1 of these, because it sucks less.
+//=============================
+#exec MESH IMPORT MESH=VMDChemicals2 ANIVFILE=MODELS\VMDChemicals2_a.3d DATAFILE=MODELS\VMDChemicals2_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=VMDChemicals2 X=0 Y=0 Z=0 PITCH=0 ROLL=0 YAW=64
+
+#exec MESH SEQUENCE MESH=VMDChemicals2 SEQ=All              STARTFRAME=0 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=VMDChemicals2 SEQ=VMDChemicals STARTFRAME=0 NUMFRAMES=1
+
+#exec MESHMAP NEW   MESHMAP=VMDChemicals2 MESH=VMDChemicals04
+#exec MESHMAP SCALE MESHMAP=VMDChemicals2 X=0.01624270725 Y=0.01624270725 Z=0.01624270725
+
+#exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals2 NUM=0 TEXTURE=VMDChemicals2Blue
+#exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals2 NUM=1 TEXTURE=VMDChemicals2Green
+#exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals2 NUM=2 TEXTURE=VMDChemicals2Yellow
+#exec MESHMAP SETTEXTURE MESHMAP=VMDChemicals2 NUM=3 TEXTURE=VMDChemicals2Pink
 
 //=============================
 //VMDSyringe

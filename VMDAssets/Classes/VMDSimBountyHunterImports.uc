@@ -49,36 +49,36 @@ class VMDSimBountyHunterImports extends VMDSimImportsParent abstract;
 
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex0" FILE="Textures\BountyHunters\MJ12Commando2Tex0.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex1" FILE="Textures\BountyHunters\MJ12Commando2Tex1.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex2" FILE="Textures\BountyHunters\MJ12Commando2Tex2.pcx" GROUP=Skins
+/*#exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex2" FILE="Textures\BountyHunters\MJ12Commando2Tex2.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex3" FILE="Textures\BountyHunters\MJ12Commando2Tex3.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex4" FILE="Textures\BountyHunters\MJ12Commando2Tex4.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex5" FILE="Textures\BountyHunters\MJ12Commando2Tex5.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex6" FILE="Textures\BountyHunters\MJ12Commando2Tex6.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex7" FILE="Textures\BountyHunters\MJ12Commando2Tex7.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex8" FILE="Textures\BountyHunters\MJ12Commando2Tex8.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex9" FILE="Textures\BountyHunters\MJ12Commando2Tex9.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDMJ12Commando2Tex9" FILE="Textures\BountyHunters\MJ12Commando2Tex9.pcx" GROUP=Skins*/
 
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex0" FILE="Textures\BountyHunters\MJ12Commando3Tex0.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex1" FILE="Textures\BountyHunters\MJ12Commando3Tex1.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex2" FILE="Textures\BountyHunters\MJ12Commando3Tex2.pcx" GROUP=Skins
+/*#exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex2" FILE="Textures\BountyHunters\MJ12Commando3Tex2.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex3" FILE="Textures\BountyHunters\MJ12Commando3Tex3.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex4" FILE="Textures\BountyHunters\MJ12Commando3Tex4.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex5" FILE="Textures\BountyHunters\MJ12Commando3Tex5.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex6" FILE="Textures\BountyHunters\MJ12Commando3Tex6.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex7" FILE="Textures\BountyHunters\MJ12Commando3Tex7.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex8" FILE="Textures\BountyHunters\MJ12Commando3Tex8.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex9" FILE="Textures\BountyHunters\MJ12Commando3Tex9.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDMJ12Commando3Tex9" FILE="Textures\BountyHunters\MJ12Commando3Tex9.pcx" GROUP=Skins*/
 
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex0" FILE="Textures\BountyHunters\MJ12Commando4Tex0.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex1" FILE="Textures\BountyHunters\MJ12Commando4Tex1.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex2" FILE="Textures\BountyHunters\MJ12Commando4Tex2.pcx" GROUP=Skins
+/*#exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex2" FILE="Textures\BountyHunters\MJ12Commando4Tex2.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex3" FILE="Textures\BountyHunters\MJ12Commando4Tex3.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex4" FILE="Textures\BountyHunters\MJ12Commando4Tex4.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex5" FILE="Textures\BountyHunters\MJ12Commando4Tex5.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex6" FILE="Textures\BountyHunters\MJ12Commando4Tex6.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex7" FILE="Textures\BountyHunters\MJ12Commando4Tex7.pcx" GROUP=Skins
 #exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex8" FILE="Textures\BountyHunters\MJ12Commando4Tex8.pcx" GROUP=Skins
-#exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex9" FILE="Textures\BountyHunters\MJ12Commando4Tex9.pcx" GROUP=Skins
+#exec TEXTURE IMPORT NAME="VMDMJ12Commando4Tex9" FILE="Textures\BountyHunters\MJ12Commando4Tex9.pcx" GROUP=Skins*/
 
 //=============================
 //MJ12 Revenant Bounty Hunters
