@@ -51,7 +51,7 @@ var bool bForceIndexZero;
 
 event bool VirtualKeyPressed(EInputKey key, bool bRepeat)
 {
-	if ((Key == IK_Escape) && (Class == class'VMDMenuSelectCustomDifficulty'))
+	if ((Key == IK_Escape) && (Class != class'VMDMenuSelectAdditionalDifficulty'))
 	{
 		ReturnToTitle();
 		//AddTimer(0.1, False,, 'ReturnToTitle');
@@ -934,7 +934,7 @@ function ProcessAction(String actionKey)
 			InvokeNewGameScreen();
 		break;
 		case "RETURN":
-			if (Class == class'VMDMenuSelectCustomDifficulty')
+			if (Class != class'VMDMenuSelectAdditionalDifficulty')
 			{
 				ReturnToTitle();
 			}
