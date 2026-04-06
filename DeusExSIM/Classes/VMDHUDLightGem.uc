@@ -3,7 +3,7 @@
 //=============================================================================
 class VMDHUDLightGem extends HUDBaseWindow;
 
-var Actor OGGGuy;
+var VMDOGGManagerStub OGGGuy;
 var VMDBufferPlayer VMP;
 
 var float ColorTransition, VisUpdateRate, ColorUpdateTimer, DeltaMult, RedGainRate, SurprisePeriodMult;
@@ -14,7 +14,7 @@ var Texture TexBackground;
 
 event InitWindow()
 {
-	local Actor A;
+	local VMDOggManagerStub TStub;
 	
 	Super.InitWindow();
 	
@@ -30,25 +30,9 @@ event InitWindow()
 	RedGainRate = ColBad.G * 4;
 	DeltaMult = 1.0 / VisUpdateRate;
 	
-	forEach Player.AllActors(class'Actor', A)
+	if (VMP != None)
 	{
-		if (A.IsA('DXOggMusicManager'))
-		{
-			OGGGuy = A;
-			break;
-		}
-	}
-	
-	if (OGGGuy == None)
-	{
-		forEach Player.GetEntryLevel().AllActors(class'Actor', A)
-		{
-			if (A.IsA('DXOggMusicManager'))
-			{
-				OGGGuy = A;
-				break;
-			}
-		}
+		OGGGuy = VMP.GetOGGStub();
 	}
 }
 
@@ -93,7 +77,7 @@ function UpdateVisibility()
 		
 	if (Player == None || Player.AugmentationSystem == None) return;
 	
-	if ((Player.MusicMode == MUS_Combat || (OGGGuy != None && OggGuy.GetPropertyText("MusicMode") == "MUS_Combat")) && (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).HasSkillAugment('LockpickStealthBar')))
+	if ((Player.MusicMode == MUS_Combat || (OGGGuy != None && OggGuy.GetMusicMode() == "MUS_Combat")) && (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).HasSkillAugment('LockpickStealthBar')))
 	{
 		HColor = ColDetected;
 		HColor.G = 0;
