@@ -55,6 +55,8 @@ event InitWindow()
 {
 	Super.InitWindow();
 	
+	SpawnDXOGG();
+	
 	// Need to do this because of the edit control used for 
 	// saving games.
 	SetMouseFocusMode(MFOCUS_Click);
@@ -662,12 +664,34 @@ function ClearDXOgg()
 	SetDXOGG("Nothing.ogg");
 }
 
+function SpawnDXOGG()
+{
+	local Actor DXO;
+	local VMDBufferPlayer VMP;
+	local class<Actor> TLoad;
+	
+	VMP = VMDBufferPlayer(GetPlayerPawn());
+	if (VMP != None)
+	{
+		forEach VMP.AllActors(class'Actor', DXO)
+		{
+			if ((DXO.IsA('DXOggMusicManager')) && (!DXO.bDeleteMe))
+			{
+				return;
+			}
+		}
+		
+		TLoad = class<Actor>(DynamicLoadObject("DXOGG.DXOGGMusicManager", class'Class', True));
+		VMP.Spawn(TLoad);
+	}
+}
+
 function SetDXOGG(string TMus)
 {
-	local VMDBufferPlayer VMP;
+	local int OMN;
 	local Actor DXO;
 	local DeusExLevelInfo DXLI;
-	local int OMN;
+	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(GetPlayerPawn());
 	if (VMP != None)
