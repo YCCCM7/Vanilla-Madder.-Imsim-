@@ -9,5 +9,6 @@ native final static function HexDumpScript(string ClassScript);
 //native final static function ClonePawn(Pawn OriginalPawn, Pawn DuplicatePawn);
 //native final static function ForceConBindEvents(Actor Binder);
 native final static function SwapGNative(int TarNative, string FunctionType);
+native final static function SetStatic(Actor RelevantActor, bool NewbStatic);
 
 native function GNativeSwap0();
