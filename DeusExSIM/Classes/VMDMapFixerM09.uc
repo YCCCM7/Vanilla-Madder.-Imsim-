@@ -91,6 +91,42 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				//MADDERS, 8/1/23: BSP hole in crate near PCS Wall Cloud. 
 				AddBSPPlug(vect(-2720, -1264, -460), 45, 32);
 				
+				//MADDERS, 4/4/26: BSP hole in crate near the 2nd crane ladder.
+				AddBSPPlug(Vect(656,-332,399), 16, 80);
+				AddBSPPlug(Vect(656,-206,399), 16, 80);
+				
+				AddBSPPlug(Vect(624,-300,399), 48, 80);
+				AddBSPPlug(Vect(624,-238,399), 48, 80);
+				
+				PlugVect = Vect(0, -272, 399);
+				for (i=369; i<=589; i += 16)
+				{
+					PlugVect.X = i;
+					AddBSPPlug(PlugVect, 80, 80);
+				}
+				
+				//MADDERS, 4/4/26: BSP hole in crate at top of stack.
+				AddBSPPlug(Vect(50,-14,784), 16, 80);
+				AddBSPPlug(Vect(50,114,784), 16, 80);
+				
+				AddBSPPlug(Vect(82,82,784), 48, 80);
+				AddBSPPlug(Vect(82,18,784), 48, 80);
+				
+				PlugVect = Vect(0, 50, 784);
+				for (i=116; i<=338; i += 16)
+				{
+					PlugVect.X = i;
+					AddBSPPlug(PlugVect, 80, 80);
+				}
+				
+				//MADDERS, 4/4/26: BSP hole split across 4 crates in a hard-to-reach area.
+				PlugVect = Vect(1408, 0, 608);
+				for (i=-154; i<=450; i += 16)
+				{
+					PlugVect.Y = i;
+					AddBSPPlug(PlugVect, 160, 80);
+				}
+				
 				forEach AllActors(class'DeusExMover', DXM)
 				{
 					if ((DXM.Class == Class'DeusExMover') && (!DXM.bMadderPatched))
@@ -110,9 +146,9 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 									FrameAdd[1] = vect(-7,0,0);
 									DXM.SetLocation(DXM.Location + LocAdd);
 									DXM.PrePivot = DXM.PrePivot + PivAdd;
-							DXM.KeyPos[0] = DXM.KeyPos[0] + FrameAdd[0];
-							DXM.KeyPos[1] = DXM.KeyPos[1] + FrameAdd[1];
-						}
+									DXM.KeyPos[0] = DXM.KeyPos[0] + FrameAdd[0];
+									DXM.KeyPos[1] = DXM.KeyPos[1] + FrameAdd[1];
+								}
 							break;
 							
 							//Base: 2160, 128, 928
