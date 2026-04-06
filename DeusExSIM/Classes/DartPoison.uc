@@ -19,6 +19,8 @@ defaultproperties
      StuckAmmoClass=class'DeusEx.AmmoDart'
      Skin=Texture'DartTex1Poison'
      StickAmmoRate=0.500000
+     speed=2000.000000
+     MaxSpeed=3000.000000
      
      mpDamage=10.000000
      DamageType=Poison

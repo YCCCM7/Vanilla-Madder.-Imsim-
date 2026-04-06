@@ -20,6 +20,8 @@ defaultproperties
      Skin=Texture'DartTex1Flare'
      StickAmmoRate=0.650000
      MoverDamageMult=0.500000
+     speed=2000.000000
+     MaxSpeed=3000.000000
      
      mpDamage=10.000000
      DamageType=Burned
