@@ -364,6 +364,12 @@ singular function BaseChange()
 		bUnlit = Default.bUnlit;
 		ResetScaleGlow();
 	}
+	//MADDERS, 4/6/25: Part two of this fix. Common use case of disabling collideactors, so buttons stop rolling off each other.
+	//This is shit. I fixed two bugs, and made a new one in the process, but I don't settle for mediocrity.
+	else if ((Button1(Self) != None) && (!bCollideActors))
+	{
+		SetCollision(Default.bCollideActors, Default.bBlockActors, Default.bBlockPlayers);
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -708,7 +714,7 @@ function Timer()
 function DropThings()
 {
 	local actor A;
-
+	
 	// drop everything that is on us
 	foreach BasedActors(class'Actor', A)
 		if (!A.IsA('ParticleGenerator'))
