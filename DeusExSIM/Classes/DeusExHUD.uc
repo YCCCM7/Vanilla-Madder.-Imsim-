@@ -194,7 +194,10 @@ function ConfigurationChanged()
 	local float infolinkWidth;
 	
 	//MADDERS, 6/26/25: Doing some work here for better min size.
+	local int XPosMod, YPosMod;
 	local float UIScale;
+	local PlayerPawn Player;
+	local VMDBufferPlayer VMP;
 	
 	//MADDERS, 4/19/24: Weirdass fix for supposed runaway loop I got in Mutations.
 	if (TimesConfiguredThisFrame > 199)
@@ -203,7 +206,9 @@ function ConfigurationChanged()
 	}
 	TimesConfiguredThisFrame += 1;
 	
-	UIScale = float(GetPlayerPawn().GetPropertyText("CustomUIScale"));
+	Player = GetPlayerPawn();
+	VMP = VMDBufferPlayer(Player);
+	UIScale = float(Player.GetPropertyText("CustomUIScale"));
 	if (UIScale <= 1)
 	{
 		UIScale = 2.0; //Assume the worst.
@@ -367,10 +372,19 @@ function ConfigurationChanged()
 	{
 		infolink.QueryPreferredSize(infolinkWidth, qHeight);
 		
+		XPosMod =0;
+		YPosMod = 0;
+		if (VMP != None && (!VMP.bDatalinkVisible || !VMP.bHUDVisible))
+		{
+			InfoLinkWidth = 0;
+			XPosMod = -5000;
+			YPosMod = -5000;
+		}
+		
 		//DXRando: old yucky vanilla layout
         	if ((msgLog != None) && (msgLog.IsVisible()) && (width < infolink_and_logs_min_width))
 		{
-			infolink.ConfigureChild(hitWidth + 20, msgLog.Height + 20, infolinkWidth, qHeight);
+			infolink.ConfigureChild(hitWidth + 20 + XPosMod, msgLog.Height + 20 + YPosMod, infolinkWidth, qHeight);
 		}
 		// DXRando: side-by-side infolink with logs
 		else
@@ -522,19 +536,13 @@ function ChildRequestedVisibilityChange(window child, bool bNewVisibility)
 
 function HUDInfoLinkDisplay CreateInfoLinkWindow()
 {
-	local VMDBufferPlayer VMP;
-	
 	if ( infolink != None )
-		return None;
-	
-	VMP = VMDBufferPlayer(GetPlayerPawn());
-	if (VMP != None && (!VMP.bDatalinkVisible || !VMP.bHUDVisible))
 	{
 		return None;
 	}
-
+	
 	infolink = HUDInfoLinkDisplay(NewChild(Class'HUDInfoLinkDisplay'));
-
+	
     	// Hide Log window DXRando: or don't
     	if ((msgLog != None) && (width < infolink_and_logs_min_width))
 	{
@@ -542,7 +550,7 @@ function HUDInfoLinkDisplay CreateInfoLinkWindow()
 	}
 	
 	infolink.AskParentForReconfigure();
-
+	
 	return infolink;
 }
 
@@ -555,7 +563,7 @@ function DestroyInfoLinkWindow()
 	if ( infoLink != None )
 	{
 		infoLink.Destroy();
-
+		
 		// If the msgLog window was visible, show it again
 		if (( msgLog != None ) && ( msgLog.MessagesWaiting() ))
 		{
@@ -595,11 +603,13 @@ function HUDConWindowFirst CreateConWindowFirst()
 event VisibilityChanged(bool bNewVisibility)
 {
 	Super.VisibilityChanged( bNewVisibility );
-
+	
 	if (( msgLog != None ) && ( bNewVisibility ))
 	{
 		if (( infoLink == None ) && ( msgLog.MessagesWaiting() ))
+		{
 			msgLog.Show();
+		}
 	}
 }
 
