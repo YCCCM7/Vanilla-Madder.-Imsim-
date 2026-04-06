@@ -823,13 +823,18 @@ function UpdatePlayerAppearance()
 		//TRENCH COATS!
 		//----------------------------------
 		case 'GM_Trench':
+		case 'VMDGM_Trench':
+		case 'VMDTransGM_Trench':
 		case 'GM_TrenchLeft':
+		case 'VMDGM_TrenchLeft':
 		case 'GM_Trench_F':
 		case 'VMDGM_Trench_F':
 		case 'GM_Trench_FLeft':
+		case 'VMDGM_Trench_FLeft':
 		case 'GFM_Trench':
 		case 'VMDGFM_Trench':
 		case 'GFM_TrenchLeft':
+		case 'VMDGFM_TrenchLeft':
 			CoatLabel.SetText(CoatLabelText);
 			LensesLabel.SetText(LensesLabelText);
 			FramesLabel.SetText(FramesLabelText);
@@ -2813,15 +2818,15 @@ defaultproperties
      
      HandednessLabelText="Dominant Hand"
      
-     MaleMeshes(0)=LODMesh'GM_Trench'
+     MaleMeshes(0)=LODMesh'VMDGM_Trench'
      MaleMeshes(1)=LODMesh'VMDGM_Trench_F'
      MaleMeshes(2)=LODMesh'VMDMP_Jumpsuit'
      MaleMeshes(3)=LODMesh'VMDGM_Suit'
      MaleMeshes(4)=LODMesh'VMDGM_DressShirt_S'
      MaleMeshes(5)=LODMesh'VMDGM_DressShirt'
      MaleMeshes(6)=LODMesh'VMDGM_DressShirt_F'
-     MaleLeftMeshes(0)=LODMesh'GM_TrenchLeft'
-     MaleLeftMeshes(1)=LODMesh'GM_Trench_FLeft'
+     MaleLeftMeshes(0)=LODMesh'VMDGM_TrenchLeft'
+     MaleLeftMeshes(1)=LODMesh'VMDGM_Trench_FLeft'
      MaleLeftMeshes(2)=LODMesh'MP_JumpsuitLeft'
      MaleLeftMeshes(3)=LODMesh'GM_SuitLeft'
      MaleLeftMeshes(4)=LODMesh'GM_DressShirt_SLeft'
@@ -2833,7 +2838,7 @@ defaultproperties
      FemaleMeshes(1)=LODMesh'VMDGFM_SuitSkirt'
      FemaleMeshes(2)=LODMesh'VMDGFM_SuitSkirt_F'
      FemaleMeshes(3)=LODMesh'VMDGFM_Dress'
-     FemaleLeftMeshes(0)=LODMesh'GFM_TrenchLeft'
+     FemaleLeftMeshes(0)=LODMesh'VMDGFM_TrenchLeft'
      FemaleLeftMeshes(1)=LODMesh'GFM_SuitSkirtLeft'
      FemaleLeftMeshes(2)=LODMesh'GFM_SuitSkirt_FLeft'
      FemaleLeftMeshes(3)=LODMesh'VMDGFM_DressLeft'
