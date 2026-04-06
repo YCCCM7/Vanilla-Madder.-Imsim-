@@ -452,7 +452,7 @@ function Timer()
 			bEndTransmission = False;
 			rootWindow.hud.DestroyInfoLinkWindow();
 			dataLink = None;
-
+			
 			// Check to see if there's another DataLink to trigger
 			if ( FireNextDataLink() == False )
 			{
