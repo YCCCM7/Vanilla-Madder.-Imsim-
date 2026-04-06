@@ -32,6 +32,7 @@ function bool VMDCanDualWield()
 
 defaultproperties
 {
+     bSemiautoTrigger=True
      DrawAnimFrames=9
      DrawAnimRate=11.000000
      HolsterAnimFrames=7
