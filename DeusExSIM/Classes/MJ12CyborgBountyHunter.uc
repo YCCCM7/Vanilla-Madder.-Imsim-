@@ -37,7 +37,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	//1111111111111111111111111111111111
 	// Step 1: Decide our appearance.
 	TColor = Rand(3);
-	TGraffiti = Rand(5);
+	TGraffiti = 0; //Rand(5);
 	
 	switch(TColor)
 	{
@@ -49,7 +49,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 					Multiskins[0] = Texture'VMDMJ12Commando2Tex1';
 					Multiskins[2] = Texture'VMDMJ12Commando2Tex0';
 					Multiskins[3] = Texture'VMDMJ12Commando2Tex1';
-				case 1:
+				/*case 1:
 					Multiskins[0] = Texture'VMDMJ12Commando2Tex3';
 					Multiskins[2] = Texture'VMDMJ12Commando2Tex2';
 					Multiskins[3] = Texture'VMDMJ12Commando2Tex3';
@@ -68,7 +68,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 					Multiskins[0] = Texture'VMDMJ12Commando2Tex9';
 					Multiskins[2] = Texture'VMDMJ12Commando2Tex8';
 					Multiskins[3] = Texture'VMDMJ12Commando2Tex9';
-				break;
+				break;*/
 			}
 		break;
 		case 1:
@@ -80,7 +80,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 					Multiskins[2] = Texture'VMDMJ12Commando3Tex0';
 					Multiskins[3] = Texture'VMDMJ12Commando3Tex1';
 				break;
-				case 1:
+				/*case 1:
 					Multiskins[0] = Texture'VMDMJ12Commando3Tex3';
 					Multiskins[2] = Texture'VMDMJ12Commando3Tex2';
 					Multiskins[3] = Texture'VMDMJ12Commando3Tex3';
@@ -99,7 +99,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 					Multiskins[0] = Texture'VMDMJ12Commando3Tex9';
 					Multiskins[2] = Texture'VMDMJ12Commando3Tex8';
 					Multiskins[3] = Texture'VMDMJ12Commando3Tex9';
-				break;
+				break;*/
 			}
 		break;
 		case 2:
@@ -111,7 +111,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 					Multiskins[2] = Texture'VMDMJ12Commando4Tex0';
 					Multiskins[3] = Texture'VMDMJ12Commando4Tex1';
 				break;
-				case 1:
+				/*case 1:
 					Multiskins[0] = Texture'VMDMJ12Commando4Tex3';
 					Multiskins[2] = Texture'VMDMJ12Commando4Tex2';
 					Multiskins[3] = Texture'VMDMJ12Commando4Tex3';
@@ -130,7 +130,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 					Multiskins[0] = Texture'VMDMJ12Commando4Tex9';
 					Multiskins[2] = Texture'VMDMJ12Commando4Tex8';
 					Multiskins[3] = Texture'VMDMJ12Commando4Tex9';
-				break;
+				break;*/
 			}
 		break;
 	}
@@ -258,10 +258,10 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	
 	VMDInitializeSubsystems();
 	
-	//MADDERS, 2/24/26: Recasting temporarily due to a lack of meeting standards.
+	//MADDERS, 2/24/26: Recasting temporarily due to a lack of meeting standards. AI is shit, folks.
 	if (AssignedID == 1)
 	{
-		AssignedID = 3;
+		AssignedID = 2;
 	}
 	
 	//Bark bind name work.
