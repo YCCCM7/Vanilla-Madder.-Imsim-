@@ -66,7 +66,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	switch(TClothing)
 	{
 		case 0: //Trenchcoat look.
-			Mesh = LODMesh'TransGM_Trench';
+			Mesh = LODMesh'VMDTransGM_Trench';
 			
 			TCoat = Rand(4);
 			switch(TCoat)
@@ -489,9 +489,9 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	VMDInitializeSubsystems();
 	
 	//MADDERS, 2/24/26: Recasting temporarily due to a lack of meeting standards.
-	if (AssignedID == 3)
+	if (AssignedID == 2)
 	{
-		AssignedID = 1;
+		AssignedID = 0;
 	}
 	
 	//Bark bind name work.

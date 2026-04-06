@@ -33,7 +33,7 @@ function InitializeBountyHunter(int HunterIndex, VMDBufferPlayer VMP, int Missio
 	switch(TClothing)
 	{
 		case 0: //Trenchcoat look.
-			Mesh = LODMesh'TransGM_Trench';
+			Mesh = LODMesh'VMDTransGM_Trench';
 			
 			TCoat = Rand(2);
 			switch(TCoat)
