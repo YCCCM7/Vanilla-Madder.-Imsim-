@@ -9,6 +9,8 @@ var Color			colAmmoLowText;		// Color when ammo low
 var Color			colNormalText;		// color for normal weapon messages
 var Color			colTrackingText;	// color when weapon is tracking
 var Color			colLockedText;		// color when weapon is locked
+
+var Color ColModeLocked, ColModeUnlocked;
 var DeusExPlayer	player;
 var int             infoX;
 
@@ -257,6 +259,38 @@ event DrawWindow(GC gc)
 			}
 			gc.DrawText(25, 56, 65, 8, weapon.TargetMessage);
 		}
+		else
+		{
+			if (Weapon.NumFiringModes < 2)
+			{
+			 	gc.SetTextColor(ColModeLocked);
+				if (Weapon.bPumpAction)
+				{
+					gc.DrawText(25, 56, 65, 8, CAPS(Weapon.ModeNamePumpAction));
+				}
+				else if (Weapon.bBoltAction)
+				{
+					gc.DrawText(25, 56, 65, 8, CAPS(Weapon.ModeNameBoltAction));
+				}
+				else if (Weapon.bSemiAutoTrigger)
+				{
+					gc.DrawText(25, 56, 65, 8, CAPS(Weapon.ModeNameSemi));
+				}
+				else if (Weapon.bBurstfire)
+				{
+					gc.DrawText(25, 56, 65, 8, CAPS(Weapon.ModeNameBurst));
+				}
+				else
+				{
+					gc.DrawText(25, 56, 65, 8, CAPS(Weapon.ModeNameAuto));
+				}
+			}
+			else
+			{
+			 	gc.SetTextColor(ColModeUnlocked);
+				gc.DrawText(25, 56, 65, 8, CAPS(Weapon.ModeNames[Weapon.CurFiringMode]));
+			}
+		}
 	}
 	
 	DrawHUDModes(GC);
@@ -267,6 +301,9 @@ function DrawHUDModes(GC gc)
 {
 	local Texture T;
 	local DeusExWeapon DXW;
+	
+	//MADDERS, 3/15/26: Late notation, but the people have spoken. Text shall be the way.
+	return;
 	
 	DXW = Weapon;
 	if ((DXW != None) && (!DXW.bCanTrack))
@@ -419,6 +456,8 @@ defaultproperties
      colNormalText=(G=255)
      colTrackingText=(R=255,G=255)
      colLockedText=(R=255)
+     ColModeLocked=(R=255)
+     ColModeUnlocked=(G=255)
      infoX=66
      NotAvailable="N/A"
      msgReloading="---"
