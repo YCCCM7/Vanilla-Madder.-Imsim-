@@ -58,8 +58,9 @@ defaultproperties
      bPocketReload=True //MADDERS: We just throw these away anyways, and the reload anim is busted, even with good attempts them. Fuck it. Just reload like we're in MP.
      bCanHaveModReloadCount=False
      PickupAmmoCount=1
-     bBurstFire=True
-     bAutomatic=True
+     bSemiautoTrigger=True
+     bBurstFire=False
+     bAutomatic=False
      bHandToHand=False
      //HandSkinIndex=0
      OverrideAnimRate=2.650000
