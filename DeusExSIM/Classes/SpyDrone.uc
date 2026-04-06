@@ -4,7 +4,7 @@
 class SpyDrone extends ThrownProjectile;
 
 //MADDERS, 6/21/24: Have our guys trace back where the drone came from.
-var Vector LastSuspicionLocations[8];
+var Vector LastSuspicionLocations[12];
 var Pawn IgnoringPawns[32];
 
 function Vector GetSuspicionLocation(Pawn Checker)
