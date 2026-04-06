@@ -16,8 +16,8 @@ var int TreePosX[32], TreePosY[32];
 var localized String TreeLabels[32], TreeGapLabels[16];
 var class<Skill> TreeSkills[32];
 
-var string Phase2TutorialFlagNames[10];
-var int Phase2TutorialFlagDefaults[10];
+var string Phase2TutorialFlagNames;
+var int Phase2TutorialFlagDefaults;
 
 //MADDERS, 4/29/25: For shutting functions the fuck up.
 function NullFunction()
@@ -413,7 +413,7 @@ static function SetPhase2Flag(Actor A, string FlagName)
 	VMP = VMDBufferPlayer(A.GetPlayerPawn());
 	if (VMP != None)
 	{
-		for(i=0; i<ArrayCount(Default.Phase2TutorialFlagNames); i++)
+		/*for(i=0; i<ArrayCount(Default.Phase2TutorialFlagNames); i++)
 		{
 			if (Default.Phase2TutorialFlagNames[i] ~= FlagName)
 			{
@@ -422,31 +422,18 @@ static function SetPhase2Flag(Actor A, string FlagName)
 			}
 		}
 		
-		if (FetchIndex == 4 || FetchIndex == 5)
-		{
-			if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[6]) > 0)
-			{
-				return;
-			}
-		}
-		if (FetchIndex == 6)
-		{
-			if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[4]) > 0)
-			{
-				VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags - Default.Phase2TutorialFlagDefaults[4];
-			}
-			if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[5]) > 0)
-			{
-				VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags - Default.Phase2TutorialFlagDefaults[5];
-			}
-		}
-		
 		//Performance saver, I guess.
 		if ((VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[FetchIndex]) == 0)
 		{
 			VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags + Default.Phase2TutorialFlagDefaults[FetchIndex];
+		}*/
+		
+		if ((VMP.Phase2TrainingFlags & 1) == 0)
+		{
+			VMP.Phase2TrainingFlags = VMP.Phase2TrainingFlags + Default.Phase2TutorialFlagDefaults;
 		}
 		
+		VMP.bDidVMDTraining = True;
 		VMP.SaveConfig();
 	}
 }
@@ -459,7 +446,7 @@ static function bool GetPhase2Flag(Actor A, string FlagName)
 	VMP = VMDBufferPlayer(A.GetPlayerPawn());
 	if (VMP != None)
 	{
-		for(i=0; i<ArrayCount(Default.Phase2TutorialFlagNames); i++)
+		/*for(i=0; i<ArrayCount(Default.Phase2TutorialFlagNames); i++)
 		{
 			if (Default.Phase2TutorialFlagNames[i] ~= FlagName)
 			{
@@ -470,6 +457,11 @@ static function bool GetPhase2Flag(Actor A, string FlagName)
 		
 		//Performance saver, I guess.
 		if (VMP.Phase2TrainingFlags == Default.Phase2TutorialFlagDefaults[FetchIndex] || (VMP.Phase2TrainingFlags & Default.Phase2TutorialFlagDefaults[FetchIndex]) == Default.Phase2TutorialFlagDefaults[FetchIndex])
+		{
+			return true;
+		}*/
+		
+		if ((VMP.Phase2TrainingFlags & 1) == 1)
 		{
 			return true;
 		}
@@ -1604,23 +1596,5 @@ defaultproperties
     SeedGlossary(6)="Ammo Looting"
     
     Phase2TutorialFlagNames(0)="Did Training"
-    Phase2TutorialFlagNames(1)="Asked Own Nature"
-    Phase2TutorialFlagNames(2)="Did New Game"
-    Phase2TutorialFlagNames(3)="25 Infamy"
-    Phase2TutorialFlagNames(4)="Beat Nightmare+"
-    Phase2TutorialFlagNames(5)="Killed Revenant"
-    Phase2TutorialFlagNames(6)="Beat Condemned (No Cheats)"
-    Phase2TutorialFlagNames(7)="Shepherd Left"
-    Phase2TutorialFlagNames(8)="Cheater"
-    Phase2TutorialFlagNames(9)="???"
     Phase2TutorialFlagDefaults(0)=1
-    Phase2TutorialFlagDefaults(1)=2
-    Phase2TutorialFlagDefaults(2)=4
-    Phase2TutorialFlagDefaults(3)=8
-    Phase2TutorialFlagDefaults(4)=16
-    Phase2TutorialFlagDefaults(5)=32
-    Phase2TutorialFlagDefaults(6)=256
-    Phase2TutorialFlagDefaults(7)=512
-    Phase2TutorialFlagDefaults(8)=1024
-    Phase2TutorialFlagDefaults(9)=-1295
 }
