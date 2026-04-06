@@ -115,7 +115,7 @@ static function MakePlayerMale(VMDBufferPlayer VMP)
 		
 		VMP.bAssignedFemale = False;
 		VMP.bIsFemale = False;
-		VMP.Mesh = LODMesh'GM_Trench';
+		VMP.Mesh = LODMesh'VMDGM_Trench';
 		VMP.Multiskins[0] = Texture'JCDentonTex0';
 		VMP.Multiskins[3] = Texture'JCDentonTex0';
 		VMP.DefabricatePlayerAppearance();
@@ -137,7 +137,7 @@ static function MakePlayerFemale(VMDBufferPlayer VMP)
 		
 		VMP.bAssignedFemale = True;
 		VMP.bIsFemale = True;
-		VMP.Mesh = LODMesh'GFM_Trench';
+		VMP.Mesh = LODMesh'VMDGFM_Trench';
 		VMP.Multiskins[0] = Texture'JCDentonFemaleTex0';
 		VMP.Multiskins[3] = Texture'JCDentonFemaleTex0';
 		VMP.DefabricatePlayerAppearance();
