@@ -1446,6 +1446,7 @@ function bool ExactPawnCanBeDuped(VMDBufferPawn SP, out Seat OutSeat)
 			case 'GFM_Dress':
 			case 'GFM_TShirtPants':
 			case 'GFM_Trench':
+			case 'VMDGFM_Trench':
 			
 			//MADDERS, 12/29/23: Oops. Patch these in a little late...
 			case 'TransGM_Suit':
@@ -1462,6 +1463,13 @@ function bool ExactPawnCanBeDuped(VMDBufferPawn SP, out Seat OutSeat)
 			case 'TransGFM_Dress':
 			case 'TransGFM_TShirtPants':
 			case 'TransGFM_Trench':
+			case 'VMDTransGFM_Trench':
+			
+			//MADDERS, 4/6/26: I just can't finish making my life hell, can I?
+			case 'VMDGM_Trench':
+			case 'VMDTransGM_Trench':
+			case 'VMDGM_Trench_F':
+			case 'VMDTransGM_Trench_F':
 				//MADDERS, 5/29/22: Used to be 512. Too prone to snatching shit at random.
 				forEach RadiusActors(class'Seat', TSeat, 384, SP.Location)
 				{
@@ -1617,7 +1625,7 @@ function int SpawnMapSpecificGrenades(int TMayhem)
 	GRand[1] = -1;
 	
 	//MADDERS, 12/15/23: Used only for testing all grenade spawns for accuracy at once.
-	bSpawnAll = true;
+	//bSpawnAll = true;
 	
 	TMap = VMDGetMapName();
 	TMission = VMDGetMissionNumber();
