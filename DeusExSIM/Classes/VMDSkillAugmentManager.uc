@@ -591,7 +591,7 @@ defaultproperties
      SkillAugmentSkillRequired(2)=class'SkillWeaponPistol'
      //4.) No accuracy penalty for alt ammos (advanced)
      SkillAugmentNames(3)="Pistol Ballistics"
-     SkillAugmentDescs(3)="~Alternate crossbow munitions shift from a slight debuff to a slight buff to accuracy.|n~Standard darts gain armor piercing, and flare darts gain the ability to ignite targets.|n~10mm gas caps gain double damage upon ricocheting from a surface.|n~10mm HEAP rounds gain 50% more blast radius."
+     SkillAugmentDescs(3)="~Alternate crossbow munitions shift from a slight debuff to a slight buff to accuracy.|n~Standard darts gain armor piercing, and flare darts gain the ability to ignite targets.|n~10mm gas caps gain double damage upon ricocheting from a surface.|n~10mm HEAP rounds gain 50% more blast damage."
      SkillAugmentIDs(3)=PistolAltAmmos
      SkillAugmentAssumed(3)=1
      SkillAugmentLevel(3)=2
