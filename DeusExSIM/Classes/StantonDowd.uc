@@ -12,7 +12,7 @@ defaultproperties
      bInvincible=True
      walkAnimMult=0.750000
      GroundSpeed=180.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench_F'
+     Mesh=LodMesh'VMDTransGM_Trench_F'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.StantonDowdTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.StantonDowdTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.PantsTex5'

@@ -826,10 +826,20 @@ function bool SetEnemy(Pawn newEnemy, optional float newSeenTime,
 		FlagGo = true;
 	}
 	
-	if ((Robot(NewEnemy) != None) && (Robot(NewEnemy).IsInState('Disabled'))) FlagGo = False;
-	else if ((Cat(Self) == None) && (VMDBufferPawn(NewEnemy) != None) && (VMDBufferPawn(NewEnemy).bInsignificant)) FlagGo = False;
+	//MADDERS, 3/26/26: Hack. Let mil bots shoot other, EMPd milbots. Do this to help pathfinding in 12_Cmd if you fry the bot outsider the door.
+	if (Robot(NewEnemy) != None && Robot(NewEnemy).IsInState('Disabled') && (MilitaryBot(NewEnemy) == None || MilitaryBot(Self) == None))
+	{
+		FlagGo = False;
+	}
+	else if ((Cat(Self) == None) && (VMDBufferPawn(NewEnemy) != None) && (VMDBufferPawn(NewEnemy).bInsignificant))
+	{
+		FlagGo = False;
+	}
 	//MADDERS, 3/12/25: Don't allow us to attack drones when scramblered.
-	else if ((bReverseAlliances) && (VMDMEGH(NewEnemy) != None || VMDSidd(NewEnemy) != None)) FlagGo = False;
+	else if ((bReverseAlliances) && (VMDMEGH(NewEnemy) != None || VMDSidd(NewEnemy) != None))
+	{
+		FlagGo = False;
+	}
 	
 	if (FlagGo)
 	{
@@ -839,11 +849,13 @@ function bool SetEnemy(Pawn newEnemy, optional float newSeenTime,
 		}
 		Enemy = newEnemy;
 		EnemyLastSeen = newSeenTime;
-
+		
 		return True;
 	}
 	else
+	{
 		return False;
+	}
 }
 
 
@@ -1201,6 +1213,7 @@ function ReactToFutz()
 
 function ReactToProjectiles(Actor projectileActor)
 {
+	local bool FlagReactDrone;
 	local DeusExProjectile dxProjectile;
 	local Pawn instigator;
 	local Spydrone TDrone;
@@ -1210,7 +1223,10 @@ function ReactToProjectiles(Actor projectileActor)
 	{
 		VMBP = VMDBufferPawn(Self);
 		dxProjectile = DeusExProjectile(projectileActor);
-		if ((dxProjectile == None) || IsProjectileDangerous(dxProjectile))
+		
+		TDrone = SpyDrone(ProjectileActor);
+		FlagReactDrone = (Animal(Self) == None && Robot(Self) == None);
+		if (dxProjectile == None || IsProjectileDangerous(dxProjectile) || (TDrone != None && FlagReactDrone))
 		{
 			instigator = Pawn(projectileActor);
 			if (instigator == None)
@@ -1230,7 +1246,6 @@ function ReactToProjectiles(Actor projectileActor)
 					VMBP.VMDStartSprinting();
 				}
 				
-				TDrone = SpyDrone(ProjectileActor);
 				if (TDrone != None)
 				{
 					//MADDERS, 6/21/24: Super special functionality: Check where this drone came from, and go find the source.
@@ -1436,7 +1451,9 @@ function bool SetBasedPawnSize(float newRadius, float newHeight)
 	local int i, TryDepth;
 	local float oldRadius, oldHeight, deltaEyeHeight, TryDist;
 	local vector centerDelta, TCenter, AttemptLocs[33];
+	local VMDBufferPawn VMBP;
 	
+	VMBP = VMDBufferPawn(Self);
 	if (newRadius < 0)
 	{
 		newRadius = 0;
@@ -1553,6 +1570,11 @@ function bool SetBasedPawnSize(float newRadius, float newHeight)
 		PrePivot -= centerDelta;
 		DesiredPrePivot -= centerDelta;
 		BaseEyeHeight = newHeight - deltaEyeHeight;
+		
+		if (VMBP != None)
+		{
+			VMBP.bResetBasedPawnSizeQueued = False;
+		}
 	}
 	
 	return (bSuccess);
@@ -2238,22 +2260,20 @@ function UpdateReactionLevel(bool bRise, float deltaSeconds)
 
 function Pawn CheckCycle()
 {
-	local float attackPeriod;
-	local float maxAttackPeriod;
-	local float sustainPeriod;
-	local float decayPeriod;
-	local float minCutoff;
-	local Pawn  cycleEnemy;
-
-	attackPeriod    = 0.5;
+	local bool FlagRobotValid;
+	local float attackPeriod, maxAttackPeriod, sustainPeriod, decayPeriod, minCutoff;
+	local Pawn cycleEnemy;
+	local Robot TRobo;
+	
+	attackPeriod = 0.5;
 	maxAttackPeriod = 4.5;
-	sustainPeriod   = 3.0;
-	decayPeriod     = 4.0;
-
+	sustainPeriod = 3.0;
+	decayPeriod = 4.0;
+	
 	minCutoff = attackPeriod/maxAttackPeriod;
-
+	
 	cycleEnemy = None;
-
+	
 	if (CycleCumulative <= 0)  // no enemies seen during this cycle
 	{
 		CycleTimer -= CyclePeriod;
@@ -2262,7 +2282,9 @@ function Pawn CheckCycle()
 			CycleTimer = 0;
 			EnemyReadiness -= CyclePeriod/decayPeriod;
 			if (EnemyReadiness < 0)
+			{
 				EnemyReadiness = 0;
+			}
 		}
 	}
 	else  // I saw somebody!
@@ -2281,10 +2303,17 @@ function Pawn CheckCycle()
 		
 		EnemyReadiness += CycleCumulative*CyclePeriod/attackPeriod;
 		
+		TRobo = Robot(CycleCandidate);
+		FlagRobotValid = True;
+		if (TRobo != None && TRobo.IsInState('Disabled') && (MilitaryBot(TRobo) == None || MilitaryBot(Self) == None))
+		{
+			FlagRobotValid = False;
+		}
+		
 		if (EnemyReadiness >= 1.0)
 		{
 			EnemyReadiness = 1.0;
-			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (Robot(CycleCandidate) == None || !Robot(CycleCandidate).IsInState('Disabled')))
+			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagRobotValid))
 			{
 				cycleEnemy = Pawn(CycleCandidate);
 			}
@@ -2302,7 +2331,7 @@ function Pawn CheckCycle()
 		}
 		else if (EnemyReadiness >= SightPercentage)
 		{
-			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (Robot(CycleCandidate) == None || !Robot(CycleCandidate).IsInState('Disabled')))
+			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagRobotValid))
 			{
 				HandleSighting(Pawn(CycleCandidate));
 			}
@@ -3317,6 +3346,11 @@ function StandUp(optional bool bInstant)
 		SetPhysics(PHYS_Falling);
 		ResetBasedPawnSize();
 		EnableCollision(True);
+		
+		if ((VMDBufferPawn(Self) != None) && (CollisionHeight ~= GetSitHeight()))
+		{
+			VMDBufferPawn(Self).bResetBasedPawnSizeQueued = True;
+		}
 		
 		//MADDERS, 6/21/24: Move this boolean here for sit detection on resetbasedpawnsize to work.
 		bSitting = false;
@@ -4402,6 +4436,7 @@ function TakeDamageBase(int Damage, Pawn instigatedBy, Vector hitlocation, Vecto
 	{
 		VMBP.LastFDamage = FDamage;
 	}
+	
 	hitPos = HandleDamage(actualDamage, hitLocation, offset, damageType);
 	if ((!bPlayAnim) || (actualDamage <= 0))
 		hitPos = HITLOC_None;
@@ -5164,10 +5199,16 @@ function SetSkinStyle(ERenderStyle newStyle, optional texture newTex, optional f
 				break;
 				case 'GM_Trench':
 				case 'TransGM_Trench':
+				case 'VMDGM_Trench':
+				case 'VMDTransGM_Trench':
 				case 'GFM_Trench':
 				case 'TransGFM_Trench':
+				case 'VMDGFM_Trench':
+				case 'VMDTransGFM_Trench':
 				case 'GM_Trench_F':
 				case 'TransGM_Trench_F':
+				case 'VMDGM_Trench_F':
+				case 'VMDTransGM_Trench_F':
 					if (i == 6)
 					{
 						//Multiskins[i] = Texture'GrayMaskTex';
@@ -10272,13 +10313,19 @@ function SetMovementPhysics()
 	// re-implement SetMovementPhysics() in subclass for flying and swimming creatures
 	if (Physics == PHYS_Falling)
 		return;
-
+	
 	if (Region.Zone.bWaterZone && bCanSwim)
+	{
 		SetPhysics(PHYS_Swimming);
+	}
 	else if (Default.Physics == PHYS_None)
+	{
 		SetPhysics(PHYS_Walking);
+	}
 	else
+	{
 		SetPhysics(Default.Physics);
+	}
 }
 
 
@@ -10785,7 +10832,7 @@ function bool SwitchToBestWeapon()
 			}
 		}
 	}
-	else if ((BestWeapon != None) && (GetStateName() != 'VMDPickingUpWeapon') && (BestWeapon.VMDIsMeleeWeapon()) && (EnemyRange >= 280) && (CurFallbackLevel < 3))
+	else if ((BestWeapon != None) && (GetStateName() != 'VMDPickingUpWeapon') && (BestWeapon.VMDIsMeleeWeapon()) && (EnemyRange >= 280) && (CurFallbackLevel < 3) && (Health > MinHealth))
 	{
 		if ((VMBP != None) && (VMBP.VMDFindClosestFreeWeapon(true) != None))
 		{
@@ -11386,6 +11433,11 @@ function StopBlendAnims()
 
 singular function Falling()
 {
+	if ((VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).bHologramPhysicsHack))
+	{
+		return;
+	}
+	
 	if (bCanFly)
 	{
 		SetPhysics(PHYS_Flying);
@@ -11393,7 +11445,9 @@ singular function Falling()
 	}
 	// SetPhysics(PHYS_Falling); //note - done by default in physics
  	if (health > 0)
+	{
 		SetFall();
+	}
 }
 
 
@@ -11633,8 +11687,10 @@ auto state StartUp
 
 		SetMovementPhysics(); 
 		if (Physics == PHYS_Walking)
+		{
 			SetPhysics(PHYS_Falling);
-
+		}
+		
 		bStasis = False;
 		SetDistress(false);
 		BlockReactions();
@@ -15004,7 +15060,7 @@ Flee:
 Moving:
 	Sleep(0.0);
 	
-	if ((HumanCivilian(Self) == None) && (Enemy != None) && (!bCower) && (!ShouldFlee()) && (VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TurretFleeTimer <= 0) && (VMDBufferPawn(Self).VMDFindClosestFreeWeapon() != None))
+	if ((HumanCivilian(Self) == None) && (Enemy != None) && (!bCower) && (!ShouldFlee()) && (VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TurretFleeTimer <= 0) && (VMDBufferPawn(Self).VMDFindClosestFreeWeapon() != None) && (Health > MinHealth))
 	{
 		SwitchToBestWeapon();
 		if (DeusExWeapon(Weapon) == None || DeusExWeapon(Weapon).VMDIsMeleeWeapon() != VSize(Enemy.Location-Location) <= 280)
@@ -15143,7 +15199,7 @@ CowerContinue:
 			
 			//MADDERS, 2/5/21: Just do this once, for show.
 			bCower = false;
-			if ((HumanCivilian(Self) == None) && (!ShouldFlee()) && (VMDBufferPawn(Self).VMDFindClosestFreeWeapon() != None))
+			if ((HumanCivilian(Self) == None) && (!ShouldFlee()) && (VMDBufferPawn(Self).VMDFindClosestFreeWeapon() != None) && (Health > MinHealth))
 			{
 				VMDBufferPawn(Self).LastSoughtWeapon = VMDBufferPawn(Self).VMDFindClosestFreeWeapon();
 				GoToState('VMDPickingUpWeapon', 'Begin');
@@ -15515,20 +15571,26 @@ State Attacking
 	
 	function CheckAttack(bool bPlaySound)
 	{
-		local bool bCriticalDamage;
-		local bool bOutOfAmmo, bNoWeapon;
+		local bool bCriticalDamage, bOutOfAmmo, bNoWeapon, bAllianceSwitch, FlagRobotValid;
 		local Pawn oldEnemy;
-		local bool bAllianceSwitch;
+		local Robot TRobo;
 		local VMDBufferPawn VMBP;
 		
 		VMBP = VMDBufferPawn(Self);
 		
 		oldEnemy = enemy;
 		
+		TRobo = Robot(Enemy);
+		FlagRobotValid = True;
+		if (TRobo != None && TRobo.IsInState('Disabled') && (MilitaryBot(TRobo) == None || MilitaryBot(Self) == None))
+		{
+			FlagRobotValid = False;
+		}
+		
 		bAllianceSwitch = false;
 		if (!IsValidEnemy(enemy))
 		{
-			if ((IsValidEnemy(enemy, false)) && (Robot(Enemy) == None || !Robot(Enemy).IsInState('Disabled')))
+			if ((IsValidEnemy(enemy, false)) && (FlagRobotValid))
 			{
 				bAllianceSwitch = true;
 			}
@@ -15608,7 +15670,7 @@ State Attacking
 			//PlayOutOfAmmoSound();
 		}
 		
-		if ((bNoWeapon) && (!bCower) && (!ShouldFlee()) && (VMBP != None) && (VMBP.VMDFindClosestFreeWeapon() != None))
+		if ((bNoWeapon) && (!bCower) && (!ShouldFlee()) && (VMBP != None) && (VMBP.VMDFindClosestFreeWeapon() != None) && (Health > MinHealth))
 		{
 			VMBP.LastSoughtWeapon = VMBP.VMDFindClosestFreeWeapon();
 			GoToState('VMDPickingUpWeapon', 'Begin');
@@ -15801,8 +15863,14 @@ State Attacking
 	{
 		if (bCrouching)
 		{
-			bCrouching = false;
 			ResetBasedPawnSize();
+			
+			bCrouching = false;
+			
+			if ((VMDBufferPawn(Self) != None) && (CollisionHeight ~= GetCrouchHeight()))
+			{
+				VMDBufferPawn(Self).bResetBasedPawnSizeQueued = True;
+			}
 		}
 	}
 	

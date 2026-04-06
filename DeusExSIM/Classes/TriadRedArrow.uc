@@ -59,7 +59,7 @@ defaultproperties
      WaterSpeed=240.000000
      AirSpeed=144.000000
      BaseEyeHeight=36.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench'
+     Mesh=LodMesh'VMDTransGM_Trench'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.TriadRedArrowTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.TriadRedArrowTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.TriadRedArrowTex3'

@@ -10,7 +10,7 @@ defaultproperties
      WalkingSpeed=0.213333
      walkAnimMult=0.750000
      GroundSpeed=180.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench_F'
+     Mesh=LodMesh'VMDTransGM_Trench_F'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.HarleyFilbenTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.HarleyFilbenTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.PantsTex7'

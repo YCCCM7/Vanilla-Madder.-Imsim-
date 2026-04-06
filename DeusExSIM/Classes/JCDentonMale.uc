@@ -34,7 +34,7 @@ defaultproperties
      HitSound2=Sound'DeusExSounds.Player.MalePainMedium'
      Land=Sound'DeusExSounds.Player.MaleLand'
      Die=Sound'DeusExSounds.Player.MaleDeath'
-     Mesh=LodMesh'DeusExCharacters.GM_Trench'
+     Mesh=LodMesh'VMDGM_Trench'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.JCDentonTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.JCDentonTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.JCDentonTex3'

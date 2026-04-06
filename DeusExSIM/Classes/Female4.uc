@@ -12,7 +12,7 @@ defaultproperties
      bIsFemale=True
      GroundSpeed=120.000000
      BaseEyeHeight=38.000000
-     Mesh=LodMesh'TranscendedModels.TransGFM_Trench'
+     Mesh=LodMesh'VMDTransGFM_Trench'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.Female4Tex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.Female4Tex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.Female4Tex3'

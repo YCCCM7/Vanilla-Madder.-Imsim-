@@ -12,7 +12,7 @@ defaultproperties
      BaseAssHeight=-23.000000
      walkAnimMult=1.050000
      GroundSpeed=200.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench'
+     Mesh=LodMesh'VMDTransGM_Trench'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.JockTex0'
      MultiSkins(1)=Texture'JockTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.JockTex3'

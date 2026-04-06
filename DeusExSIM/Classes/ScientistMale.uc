@@ -11,7 +11,7 @@ defaultproperties
      WalkingSpeed=0.213333
      BaseAssHeight=-23.000000
      GroundSpeed=180.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench'
+     Mesh=LodMesh'VMDTransGM_Trench'
      DrawScale=0.950000
      MultiSkins(0)=Texture'DeusExCharacters.Skins.ScientistMaleTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.LabCoatTex1'

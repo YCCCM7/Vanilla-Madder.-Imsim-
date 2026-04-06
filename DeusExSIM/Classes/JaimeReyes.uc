@@ -18,7 +18,7 @@ defaultproperties
      walkAnimMult=0.850000
      GroundSpeed=160.000000
      BaseEyeHeight=36.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench_F'
+     Mesh=LodMesh'VMDTransGM_Trench_F'
      DrawScale=0.900000
      MultiSkins(0)=Texture'DeusExCharacters.Skins.JaimeReyesTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.LabCoatTex1'

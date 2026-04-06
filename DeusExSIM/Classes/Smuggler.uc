@@ -12,7 +12,7 @@ defaultproperties
      InitialInventory(1)=(Inventory=Class'DeusEx.Ammo10mm',Count=12)
      InitialInventory(2)=(Inventory=Class'DeusEx.WeaponCrowbar')
      GroundSpeed=180.000000
-     Mesh=LodMesh'TranscendedModels.TransGM_Trench'
+     Mesh=LodMesh'VMDTransGM_Trench'
      MultiSkins(0)=Texture'DeusExCharacters.Skins.SmugglerTex0'
      MultiSkins(1)=Texture'DeusExCharacters.Skins.SmugglerTex2'
      MultiSkins(2)=Texture'DeusExCharacters.Skins.PantsTex5'
