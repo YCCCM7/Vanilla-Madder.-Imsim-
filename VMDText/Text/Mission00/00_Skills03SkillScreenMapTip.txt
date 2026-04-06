@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Controls Tip
+<P>
+<P>This small snippet on the bottom left corner is sometimes overlooked. It will tell you what your inputs will do at various steps along the way. As a rule of thumb, WASD (or arrow keys) will scroll across the map manually, as will the slower method of clicking and dragging. Using the scroll wheel of your mouse will zoom in or out on the map. It defaults to 75% zoom, but can go as high as 100%, or as low as 50%.

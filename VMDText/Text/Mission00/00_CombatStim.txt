@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Compound 23
+<P>
+<P>This obscure combat stimulant needs to be crafted, and doing so requires a specialized talent. When used, it massively enhances movement speed, visual clarity, and attack speeds, but renders aim with firearms less effective. It doesn't last long, and when it ends, you will crash and take damage.

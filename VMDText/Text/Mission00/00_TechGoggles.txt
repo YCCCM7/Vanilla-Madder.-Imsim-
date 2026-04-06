@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Infrared Goggles
+<P>
+<P>Infrared goggles grant the user thermal vision when activated, and are influenced by your skill level with Tactical Gear. Such vision can detect cloaked enemies and security grids, often even through walls. When combined with ballistic weapons, you can use thermal vision to effectively shoot enemies through thinner sections of cover. Enemies are also capable of wearing this item, and can use it to see the player through darkness, or even through cover, potentially opening you up to being shot through terrain. They can be countered with EMP damage, for what it's worth.
+<P>
+<P>Like all tactical gear, infrared goggles can be turned off for a charge cost, and stacked with an appropriate talent. They also conflict with some other gear. Infrared goggles only conflict with hazmat suits.

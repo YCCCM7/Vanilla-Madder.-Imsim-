@@ -1,0 +1,10 @@
+<DC=255,255,255>
+<P><JC>Infamy III: Infamy Reinforcement
+<P>
+<P>If you've gained infamy, additional enemies will come to reinforce existing persons, their weaponry will increase in competency, and their supporting equipment will be raised alongside it... But on high difficulties, you may have to deal with mercenaries.
+<P>
+<P>For every 2 points of infamy (or 4 points, when using Randomizer), up to one additional enemy may be added as reinforcement. Most enemies may only receive one reinforcement, but some may be given up to two, if it would fit nicely. Only non-unique humans may be reinforced.
+<P>
+<P>Below 25 active score, enemies will be given only a low-tier starting weapon. At 25 to 74 infamy score, enemies will have weapons similar to that of their partner. At 75 infamy and above, however, their firepower will be given powerful weapons and unique ammunition. Above 64 active score, all existing enemies may be given unique ammunition, to increase their lethality.
+<P>
+<P>In regard to non-weaponry, enemies may begin to acquire low level equipment starting at 35 active score, medium equipment at 50 or more active score, and high level equipment at 65 or more active score. Low level equipment may include ballistic armor about 40% of the time, infrared goggles about 20% of the time, and a hazmat suit about another 20% of the time. Medium level equipment can include fire extinguishers about 8% of the time, or medkits about 40% of the time. Lastly, high level equipment may include grenades about 44% of the time, thermoptic camo up to 22% of the time, and expendable launchers up to 11% of the time.

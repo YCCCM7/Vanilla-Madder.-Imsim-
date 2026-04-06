@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Flares
+<P>
+<P>Flares should not be ignored. They can be crafted or broken down, being based on chemicals, and have a whopping stack size of 50 at a time. This means a stockpile of flares can be turned into medical supplies (or other things) when item economy gets tougher. On top of this, they can be useful as distractions or for lighting objects on fire. They burn for great durations, and can even provide light underwater.

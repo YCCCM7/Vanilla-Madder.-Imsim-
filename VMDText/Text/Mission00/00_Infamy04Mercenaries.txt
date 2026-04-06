@@ -1,0 +1,12 @@
+<DC=255,255,255>
+<P><JC>Infamy IV: Mercenary Factions
+<P>
+<P>In previous pieces, a mention was made of mercenaries... You should be careful about reaching the maximum infamy score of 125. If your enemies have depleted every other measure at hand, the only play left is to ask for outside help.
+<P>
+<P>Pictured here is an NSF-affiliated bounty hunter. We have only rare reports of these fellows showing up, but they are no joke. While the NSF at large reject metahumanity, some of their investors pay for special hands. These bounty hunters exist on the edge of society, granted, but they've only survived this long with their smarts and their will... They often sport mechanical augmentation from years past, and compliment it thoroughly with every other tool they can afford on the black market.
+<P>
+<P>Other organizations might hire similar helping hands, but for now our primary concern is the NSF. Be warned, though, mercenary forces are in-demand these days, and the level of experience they have puts them in the same league as UNATCO's best agents. They're often deployed with a specific target in mind, and will gather intel on their target's location, before springing an ambush when the enemy least expects it.
+<P>
+<P>Unlike most foes, leaving a mercenary alive will do nothing to lower your infamy score. Similarly, trying to limit your killing may help your enemy stop renewing the contract, but it will do nothing to make them give up in the short term. If they don't find you the first time you visit somewhere, they may appear somewhere else when you return, or in an entirely new region as well. The more they feel they've barely missed you, or the more your infamy attempts to grow past its breaking points, the higher of an allure you will have to them.
+<P>
+<P>Unlike most foes, the best way to deal with your infamy at this level is to stamp out these hunters, and do so as violently as possible. Mercenaries rendered unconscious will relieve 2 points of infamy each. Mercenaries rendered dead will relieve 6 points of infamy each, or 12 points if they were blown apart. Hiding the body of a hunter in darkness will relieve 2 less points of infamy. Once hunters have been killed in a given area, the rest will scatter if you travel elsewhere. Upon return, as long as one of their members fell in combat, you should not expect to find them again. They've been in the business long enough to know when to cut their losses, and attack again at a smarter time. Your job is to put their inadequacy on display, and show them why you are without equal.

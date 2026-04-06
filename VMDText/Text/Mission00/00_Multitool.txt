@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Multitools
+<P>
+<P>Multitools are limited to stacks of 10 at a time. As such, you should use them often, because you'll become full quickly. Their governing skill is called Hardware, not Electronics. One should note: Multitools' hacking abilities are weaker when not invested into, due to Hardware also being used for crafting. Multitools are a great source of scrap for such crafting.
+<P>
+<P>Like lockpicks, you can rush hacking by clicking a second time during bypassing. If you don't defeat a device with the hack that's being rushed, it will generate considerable noise to outside parties. While rushed hacking is much faster, non-rushed hacking is also slower. Find a balance between exposing your visual and audio profile when bypassing.

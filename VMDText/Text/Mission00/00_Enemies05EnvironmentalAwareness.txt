@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>New Tricks V: Environmental Awareness
+<P>
+<P>Enemies on some difficulties may notice when objects have been moved... Couches, boxes, chairs, the list goes on. These same types of objects cannot also be used to merely block enemy paths. If you create a stack of several small boxes, the enemy will just shove them aside to make a new path, and resume combat. Users of Microfibral Muscle might be able to place some objects too large for common men to simply push aside. However, other metahumans might still have the strength to press through.
+<P>
+<P>Opening doors, using elevators, and so forth may also produce noise enemies can hear, depending on the current difficulty. While they won't think much of a door's state being changed, they'll certainly note if one is opening nearby. Similarly, the use of buttons, light switches, sinks, lamps, vending machines, water coolers, and many other sources will emit noise. If they don't have a couple of friends nearby to explain it, that may feel the need to investigate. Changes in light or faucet positions may also elicit investigation until the disturbance has been resolved. Reloading weapons can be heard on some difficulties as well.

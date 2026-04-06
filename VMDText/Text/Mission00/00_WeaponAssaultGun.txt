@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Assault Rifle
+<P>
+<P>The assault rifle fires in 4 round bursts, with a trigger pull required by default for each next burst. It deals 7 points of damage at base, thanks to fractional damage being suported. For added efficiency, you can change to semiautomatic mode with middle mouse (by default), although this mode deals lower damage per second. Ammo looted from enemies is slighter higher than most ammo types. Lastly, its grenade launcher is shockingly powerful, because it can be "hot swapped" to without a need to reload, only requiring a brief reload between each grenade fired.

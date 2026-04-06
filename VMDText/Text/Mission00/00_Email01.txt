@@ -1,0 +1,8 @@
+<COMMENT>Example inbox</COMMENT>
+<DC=255,255,255>
+<P><B>From:</B> Hol//ERR.041021
+<P><B>To:</B> Trainee
+<P><B>Cc:</B>
+<P><B>Subject:</B>Wiz Kid
+<P>
+<P>The code to the nearby keypad is 36831983. Hard to remember on its own, isn't it? If you have Wiz Kid, try saving it now.

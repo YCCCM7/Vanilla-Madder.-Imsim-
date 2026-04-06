@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Flamethrower
+<P>
+<P>The flamethrower's damage per tick of burning, as well as its burn duration, is not as high as you may expect. However, range mods can be applied to the weapon, increasing both velocity and max range. It also has 2 talents that can majorly influence it... One for further boosting range and velocity, and another that allows burning enemies to chain fire to one another.

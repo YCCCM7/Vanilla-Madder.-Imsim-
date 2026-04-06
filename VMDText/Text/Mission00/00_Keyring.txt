@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Nanokey Ring
+<P>
+<P>Using the action button on a door will draw the keyring automatically, if you have the key and have an empty hand. A door, once scouted, will also let you know whether it has a key, or if you possess it at a glance. If a door has no key, you will default to drawing a lockpick instead, provided you have enough to bypass the door. A similar idea applies to electronic devices, and drawing multitools when using the action button. An exception to this would be keypads, and hand scanners you have clearance for.

@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Weapon Mods
+<P>
+<P>Weapon mods can be stacked, but those not knowledgable in weaponry may get less effect from weapon mods. Common mods are limited to 3 instead of 5 in such cases. Lasers and scopes also provide less benefit to accuracy, but can be paired together to add rangefinding functionality, in addition to an increased accuracy boost. Finally, range mods should not be overlooked. They can increase projectile speed, and may reduce damage falloff and bullet/shot drop.

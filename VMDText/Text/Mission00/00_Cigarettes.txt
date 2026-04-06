@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Cigarettes
+<P>
+<P>Cigarettes don't harm you nearly as much as you might expect, at least physically. Mentally, you can become addicted to them with relative ease. Cigarettes make an excellent source of free chemicals for those with Medicine skill.

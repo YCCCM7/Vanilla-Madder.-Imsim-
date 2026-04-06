@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Sawed Off Shotgun
+<P>
+<P>The sawed off shotgun reloads one round at a time, instead of its entire magazine all at once. It fires a 12 pellet spread (dealing 4 damage per pellet). It can fire the rare "taser slug" ammo, which sends out a single, slower moving projectile that can apply a powerful shock to targets hit. While this utility is okay on its own, the slugs also boast the ability to disarm emplaced explosives, giving them a secondary function.
+<P>
+<P>Like all shotguns, the sawed off shotgun is known for aggressive ricochets, nonexistent penetration, and improved effect vs doors. Its shots have a tight spread, but the center position of its spread is affected by accuracy. It is compatible with laser sights. Finally, sabot slugs fire a single shot capable of piercing cover, ballistic armor, and augs more effectively than standard shots ever could.

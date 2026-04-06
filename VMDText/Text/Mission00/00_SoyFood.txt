@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Soy Food
+<P>
+<P>Soy Food has an unmatched food value of 4, with a large level of smell profile. They're the best for healing and erasing large volumes of hunger, but are limited by both smell and availability. They heal for 10 points per unit, far exceeding the alternatives.

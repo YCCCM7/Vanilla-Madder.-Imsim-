@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Binoculars
+<P>
+<P>Binoculars are best when lacking a scoped weapon. You can press your scope key with empty hands to activate a pair in a hurry. They also give useful information on what you're scouting, such as an entity's alliance, name, and distance. With the Null Aura talent, binoculars can be used to mark enemies for up to 60 seconds at a time, allowing their positions to be tracked more easily.

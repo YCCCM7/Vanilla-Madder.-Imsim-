@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Fire Extinguishers
+<P>
+<P>Fire Extinguishers are good in a pinch for putting yourself out, like always, but can also stun enemies, or possibly even kill them if used in excess. Their ability to pass around obstructing objects can make them an extremely lethal tool, when properly leveraged.

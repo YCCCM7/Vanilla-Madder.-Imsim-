@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>LAW
+<P>
+<P>The LAW is a weapon of mass destruction. It has a scope, and is the easiest to move with of all heavy weapons. Be warned that some nanoaugmented enemies can have Aggressive Defense System, turning this tool against you. If infamy is enabled, your enemies may also sometimes carry this tool. Be smart, and use ADS if you see one of these drawn on you.

@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Infamy I: A synopsis
+<P>
+<P>The infamy system is seen on hard difficulty and above... In summary: pressing against your enemies causes them to press back. The following series will speak more on the specific aspects, but depending on how violently you dispatch your foes, and how many you take out, your infamy score will build faster, slower, or not at all.
+<P>
+<P>A higher score will increase the difficulty of future missions... But this difficulty isn't necessarily a loss. If you can control the tides of combat, "staying in the fast lane" may prove profitable. If the heat becomes too much, however, averting violence can let your score drop down again, except on Condemned.

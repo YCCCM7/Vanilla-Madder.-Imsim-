@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Heavy: Stop, Drop...
+<P>
+<P>There are few things as bad for you as being lit on fire. Luckily, being lit on fire gives a "fire status", letting you know how long before it puts itself out. This is useful for charting the use of resources. However, the use of the Stop, Drop... talent lets you duck, then move left and right to put yourself out gradually, massively improving survival rates. If done properly, fire should take no more than a medkit, maybe two to recover from. Additionally, using any type of roll (Untouchable, Fall Roll, or Tactical Roll) from Fitness will count as progress for Stop, Drop..., as the name implies. If you lack all other means, the Energy Shield augmentation can also massively reduce burn damage taken.

@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>GEP Gun
+<P>
+<P>The GEP gun is a powerful tool in almost any circumstance. Its locked-on shots deal significantly more damage than un-locked shots. It is able to fire EMP rockets, although they are quite hard to find. Some rocket ammo can be crafted or broken down, with sufficient skill. Your main threat will be that some nanoaugmented enemies will have Aggressive Defense System, and that many enemies will use the GEP gun more often, making your own use of ADS a wise choice, if playing with infamy enabled.

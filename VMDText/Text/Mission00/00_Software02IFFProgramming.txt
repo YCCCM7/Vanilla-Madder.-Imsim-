@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Software: IFF Programming
+<P>
+<P>It's possible to change autoturrets to disabled during any level of hack, although at considerable time cost. However, if you have the IFF Programming talent, you can change turrets to attack new targets instead, greatly increasingly their offensive ability.
+<P>
+<P>Of course, not all turrets are created equal, whether it be the quarters they're stationed within, or the exact settings they've been tuned to. For the ability to improve the power of autoturrets, advanced users can try the SIDD talent from Hardware/Pistols cross-class tree. For a scrap metal cost, the range, fire rate, and turn speeds of autoturrets can be massively upgraded, sometimes to terrifying degrees.
+<P>
+<P>Try experimenting with various skill levels and talent types with this security terminal. This is the true test of your hack duration, as well as what talents can control what. In a real world scenario, your actions might need to be deployed under threat of being detected by enemies, should you take too long or set off the alarm.

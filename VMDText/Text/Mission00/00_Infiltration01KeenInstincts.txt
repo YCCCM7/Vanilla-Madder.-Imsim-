@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Infiltration: Keen Instincts
+<P>
+<P>Your HUD has a built-in light meter. The left half (skull) reflects how well organic vision can see you. The right side (microchip) reflects how well mechanical vision can see you. Green indicates you are being hidden by darkness completely. Yellow to red indicate varying other levels of concealment, with higher concealment offering more time before enemies identify you. Red indicates complete visibility, while yellow indicates excellent concealment, being second only to green.
+<P>
+<P>While the meter itself is invaluable, it has another feature: When using the Keen Instincts talent, enemies detecting something you're doing will make your light gem flash pink. Cameras will also flash the gem pink, despite their ignorance of darkness levels. If the light gem stays pink continuously, combat has started, and you'll need to make some space to resume stealth.
+<P>
+<P>The camera in this corner is capable of responding to your presence. Use it to test Keen Instincts' effects.

@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Rebreathers
+<P>
+<P>Rebreathers are only useful for crossing bodies of water. They do not restore oxygen instantly, but instead do so over time. Rebreathers are influenced by your skill level with Tactical Gear.
+<P>
+<P>Like all tactical gear, rebreathers can be turned off for a charge cost, and stacked with an appropriate talent. They also conflict with some other gear. Rebreathers only conflict with hazmat suits.

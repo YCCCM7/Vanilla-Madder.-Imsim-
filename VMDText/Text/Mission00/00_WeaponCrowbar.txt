@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Crowbar
+<P>
+<P>The crowbar has been left largely unchanged. It's deals 14 points of damage, but is somewhat slow to swing. With the Melee Rhythm talent, though, this can be more than offset. Otherwise, the crowbar has double effectiveness at breaking doors and terrain, and also has a pair of talents that can let it defeat locks below a certain threshold.
+<P>
+<P>Like all melee weapons, the crowbar comes with a specific disarm power, and can be used to scout hidden doors. The crowbar's disarm power is twice that of its base damage.

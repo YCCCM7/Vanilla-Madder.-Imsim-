@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Fitness: Fall Roll
+<P>
+<P>The Fall Roll talent is very useful if you don't have access to Speed Enhancement. By walking in a good, clean, forward direction, and holding the duck button, you can perform a roll to reduce fall damage. It will only trigger from sufficiently tall descents. Its advantages are that it's simple to use, and low in cost, at only a single talent point.

@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Plasma Rifle
+<P>
+<P>The plasma rifle is one of the most destructive weapons in circulation. The existence of fractional damage makes the edges of its shots extremely destructive, relative to its base power. Like all spread-based weapons, its projectiles now have a standard spread size, and its accuracy value determines how close the center of the spread is from your point of aim. Outside the standard campaign, the plasma rifle also has "nano plague" ammo. This rare ammo can consume targets with self-replicating nanites, turning them into additional ammo.

@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Wine Bottles
+<P>
+<P>Wine bottles have a food value of 2, with an intermediate level of smell profile. Their small stack size means they're still a poor option for solving large amounts of hunger, but they can still be turned into chemicals if you have skill in Medicine. When drank, they also heavily impair you, with the upside that being impaired reduces your stress. Alcohol can be addictive, or taken to the point of overdosing. Alcoholism requires a pattern of binge drinking to be acquired.

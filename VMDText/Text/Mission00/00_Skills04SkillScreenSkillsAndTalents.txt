@@ -1,0 +1,10 @@
+<DC=255,255,255>
+<P><JC>Skills & Talents
+<P>
+<P>At the center of every skill's region is the skill itself (the largest icon). As you upgrade it, its icon grows larger, it strengthens the core statistics associated with the skill, and it earns more talent points. The flashing number on the upper right of the skill gem (if present) shows how many talent points you have left.
+<P>
+<P>"Talent gems" are what branch off of every "skill gem". Whereas skills mostly scale statistics, talents mostly alter function, arguably making them more exciting than skills alone. Each talent gem has a required skill level and points cost associated with it.
+<P>
+<P>Different skill levels (including untrained) can offer different amounts of talent points when reached. The golden rule for talent points earned per level is 0/1/2/3 when NOT resonating in a skill, or 1/1/2/2 WHEN resonating with a skill. That is to say, you should expect 0 points to start, 1 point for going to trained, 2 points for advanced, and 3 points for master. Or, if you resonate with a skill, 1 point to start, 1 for trained, 2 for advanced, and 2 for master. Resonating with a skill reduces the cost of upgrading it, and nets you one talent point early. 2 resonations are picked during character creation.
+<P>
+<P>Crucially, you cannot get every talent associated with a skill, even if you take it to master level. Talents don't exist to be picked in an arbitrary order, but to define how YOU understand a skill. Maybe you heal for more points with a medkit, or maybe you are more experienced at crafting new ones with a chemistry set. Maybe you focus on aim and reload speed with pistols, or maybe you know how to maximize results with alternate ammo types.

@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Combat Knife
+<P>
+<P>The combat knife is easily the most overlooked weapon. Its base attack speed is quite fast, and can be boosted further with the Melee Rhythm talent. Unlike other weapons, it suffers no underwater speed penalty, either. Further, it can be used to eat dead animals if food is scarce, making it a useful survival tool in some situations. However, if you're still dead set on hating the weapon, you can use the item refusal menu in Settings > VMD Options > Item Refusal, and stop picking them up entirely.
+<P>
+<P>Like all melee weapons, the combat knife comes with a specific disarm power, and can be used to scout hidden doors. The knife's disarm power is twice that of its base damage.

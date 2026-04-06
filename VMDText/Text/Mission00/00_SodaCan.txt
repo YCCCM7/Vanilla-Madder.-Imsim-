@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Soda Cans
+<P>
+<P>Soda Cans have a food value of 1, with a low level of smell profile. They're a poor option for solving large amounts of hunger, but are very common. Their claim to fame is that drinking one will provide a major boost to accuracy for several seconds.

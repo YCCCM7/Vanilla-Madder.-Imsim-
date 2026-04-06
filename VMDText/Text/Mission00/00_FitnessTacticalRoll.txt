@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Fitness: Tactical Roll
+<P>
+<P>The tactical roll is often overlooked, but can be quite valuable. You can use it to move quickly at a low position, without making additional noise. It can be used for simply getting around faster, too. The biggest limitation of the tactical roll is not its cooldown, but instead the 3 talent point cost required to get access to it.
+<P>
+<P>To perform a tactical roll, you need to be moving either straight forward, or straight backwards, and press the duck key, then the jump key within your tactical roll window. Your tactical roll window can be configured at any time, should you find it's not right for you. If there's not enough space to continue a roll, it will be halted. Make sure you have a clean trajectory and enough space for what you're trying to do.

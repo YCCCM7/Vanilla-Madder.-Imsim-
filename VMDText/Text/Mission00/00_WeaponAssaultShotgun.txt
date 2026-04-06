@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Assault Shotgun
+<P>
+<P>The assault shotgun fires a 12 pellet spread (dealing 4 damage per pellet), with a delay between shots of 0.3 seconds, making it quite rapid fire. However, it has a baseline capacity of only 10 rounds, making reloads frequent. It also has the dragon's breath ammunition at late game. Its burn chance is best at close range, and falls off over distance. Beware, though: enemies can use  its alternate ammos as well when infamy is enabled.
+<P>
+<P>Like all shotguns, the assault shotgun is known for aggressive ricochets, nonexistent penetration, and improved effect vs doors. Its shots have a tight spread, but the center position of its spread is affected by accuracy. It is compatible with laser sights. Finally, sabot slugs fire a single shot capable of piercing cover, ballistic armor, and augs more effectively than standard shots ever could.

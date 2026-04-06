@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Chemicals & Scrap
+<P>
+<P>Chemicals are the currency used in Medicine-based crafting, and scrap is used for Hardware-based crafting. You can only carry 1000 to 1500 of each currency, and items will commonly cost hundreds. More skill will increase your efficiency at retrieving and spending these currencies.

@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Augmentation Canisters
+<P>
+<P>Augmentations can now be changed to alternates (resetting their level to 1), and duplicate augs can be used for upgrades. Many augmentations have also been overhauled, including the addition of "passive augs". As such, your aug choices should be assessed more carefully. Don't sleep on EMP shield.

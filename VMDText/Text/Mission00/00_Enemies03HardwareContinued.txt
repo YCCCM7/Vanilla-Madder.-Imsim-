@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>New Tricks III: Eyes For You
+<P>
+<P>When discussing new tools, one should not forget to include infrared goggles, or even augmentations in general. Enemies can use goggles, Vision Enhancement, and their mech equivalents to see you through walls. Mech thermal vision and goggles have a limited power supply, and must be manually turned on for what limited time exists. Nanoaugmentation's version of Vision Enhancement can be left on indefinitely, although it is less powerful in terms of range.
+<P>
+<P>Such vision will let enemies not only detect you through walls, but it'll let them see you through shadows and invisibility. So long as they have a proper weapon and a good shot, your foes might even use this vision to fire through walls at you... Just like you can do the same to them. They can also use clear sight through fences, grates, windows, doors, and more to fire on you through thin cover. For opaque doors, enemies may use recent combat sounds to estimate your position.
+<P>
+<P>Lastly, some enemies have access to a full arsenal of augs.. They'll use bio energy of their own, and when it gets low, they'll take a moment to recharge themselves with a biocell, provided they have one. Enemies attempting to ready a fire extinguisher, medkit, or biocell will have to pick only one, and all of these take time to be used. Like you, your enemies will almost always wait until combat to activate their augmentations, or mere suspicion before activating a means of thermal vision.

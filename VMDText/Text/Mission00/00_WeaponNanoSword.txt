@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Dragon's Tooth Sword
+<P>
+<P>Simply known as the DTS, this weapon is a force of terror on the battlefield. It deals 30 damage in a 3 shot spread, giving it a tremendous impact. It's important to note however, that like the prod, enemies can hear the DTS being drawn. Its base swing speed may also feel quite slow, but this can be partially offset by using the Melee Rhythm talent.
+<P>
+<P>Like all melee weapons, the dragon's tooth sword comes with a specific disarm power, and can be used to scout hidden doors. The DTS' disarm power is 40% of its base damage, although its chance to disarm is rolled up to 3 different times.

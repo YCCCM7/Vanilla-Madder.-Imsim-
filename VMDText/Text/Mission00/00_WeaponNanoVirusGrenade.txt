@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Scramble Grenade
+<P>
+<P>Like all grenades, the scramble grenade has a modest base power, mandating a degree of skill with Demolition. When its effect on a robot ends, the machine will now need to reboot, offering a window where you can make space before it becomes hostile again. Scramble grenades can scramble your own awareness of your body, confusing your systems for a brief duration. The EMP Shield augmentation can be used to convert some of this incoming damage into bio energy instead. The only other thing to be noted after this is that a pair of a talents exist that explicitly upgrade the scramble grenade, one of which can make its scramble effects last almost indefinitely.

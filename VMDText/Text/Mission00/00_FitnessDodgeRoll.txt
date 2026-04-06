@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Fitness: Dodge Roll
+<P>
+<P>In cross-class between Low Tech and Fitness, the Untouchable talent grants access to a dodge roll. This roll grants dramatic damage reduction (in most cases, straight immunity) for its duration, as well as massively improved weapon swap speed, before requiring several seconds of cooldown. Each roll begins with a hop in a dedicated direction, followed by a roll, if space is available. Leaving room to roll maximizes the effectiveness of this technique, as it extends the duration. The hop portion of the roll ensures that this technique is not stealthy, unlike Tactical Roll.
+<P>
+<P>To initiate a dodge roll, you can either double tap a primary movement direction, or you can use a custom-bound hold key, before pressing a single given direction. You can bind a hold key under Settings > Keyboard/Mouse. Your double tap duration can be configured at any time, including a choice for no double tap window at all. Many agents prefer to use no double tap duration, paired with a held hotkey. If you've installed Revision or Kentie's launcher, you will have access to mouse 4/5 inputs, which make particularly good candidates for this.

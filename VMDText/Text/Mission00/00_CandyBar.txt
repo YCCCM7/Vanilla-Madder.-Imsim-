@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Candy Bars
+<P>
+<P>Candy Bars have a food value of 2, with a medium level of smell profile. They're a good option for erasing considerable volumes of hunger. As a bonus, eating one also provides a slight boost to movement speed for several seconds.

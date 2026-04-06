@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Jump Gems
+<P>
+<P>Deja vu. This sidebar immediately reflects the shape of the skill notifier... And this is no coincidence. This sidebar of "jump gems" give you all the information you could ever want.
+<P>
+<P>If the gem is darkened, no action can be taken at this time. But if the gem is lit up, it's either ready for an upgrade, or there are unspent talent points associated with that skill. Unspent talent points aren't always a bad thing, but it's worth considering ways to use them. Hovering over a gem will let you know what action can be taken for its respective skill, including how much an upgrade will cost.
+<P>
+<P>Finally, clicking on a jump gem will center the map's position on its respective skill... Hence the name. These gems are arranged in order of where they appear on the skill map itself, going left to right, top to bottom. With experience and proper use, these gems can let any skill or talent upgrade take as little as a couple of seconds, from the moment of opening the screen.

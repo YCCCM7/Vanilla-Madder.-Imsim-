@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>New Tricks IV: Signs Of Intelligence
+<P>
+<P>When enemies are struck with the fire of an autoturret, and they lack a clear line of sight, they will run towards the computer controlling the turret. Enemies will notice being poisoned after a moment, and go to investigate the source as they remain interested. Do note, poison is slow acting, so they will have a good amount of time to possibly find your position. Make sure you're out of easy reach.
+<P>
+<P>Enemies who see a spydrone will follow its original direction, and back to its source. Placing a good distance between you and your drone can reduce this problem. That, or simply finishing your business and fleeing the area before trouble catches up. Enemies investigating your position can react to too many footsteps (with less visibility requiring more to complete the suspicion), giving them the means to attack. Either don't make your enemies so suspicious to begin with, or conceal your footstep noise as you advance.
+<P>
+<P>Finally, if an enemy has a fix on your position, and only a ladder or two separates their position from yours, they are often capable of climbing the ladder (be it up or down) to reach your position. When traveling upwards, they'll often still be able to take a shot mid-climb, just as you could against them, but on downwards descents they'll be more exposed. If enemies watch a friend go down a ladder and get slaughtered, they may resort to laying down fire instead of continuing to advance.

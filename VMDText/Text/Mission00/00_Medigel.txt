@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Medigel
+<P>
+<P>This medical gel is extremely common, but is mainly used in medical bots. You'll need to craft this item, and doing so requires a specialized talent. When used, it heals for 60 points of damage, across 4 ticks of 15 points, starting with the most wounded regions of the body and working its way around. Medigel is most useful for fixing multiple broken limbs, or for carrying a second stack of healing items to prepare for rough times. Activating a second while a first is active will push the remainder of the first treatment according to standard heal order.

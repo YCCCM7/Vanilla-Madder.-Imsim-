@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Baton
+<P>
+<P>The Baton is weak at base, although its partner the prod is quite strong. Its headshots are as effective as torso shots, and with the Silent Takedown talent, they can gain, behaving like most weapons. The baton's base swing speed is a tad slow, but the Melee Rhythm talent can more than make up for this. Finally, the baton has a slow draw speed, but Low Profile from the Pistols/Tactical Gear cross-class tree can improve this. In total, the baton is quite weak when not invested into, but potentially stronger with a proper investment. A bonus feature of it, however, is that ballistic armor and augs both reduce baton less than they reduce bullets and blades, due to the baton's reliance on concussive force.
+<P>
+<P>Like all melee weapons, the baton comes with a specific disarm power, and can be used to scout hidden doors. The baton's disarm power is equal to three times its base damage.

@@ -1,0 +1,12 @@
+<DC=255,255,255>
+<P><JC>Systems I: An overview
+<P>
+<P>For those short on time, there are 4 new systems that will require attention. They are: Hunger, Smell, Addiction, and Stress. The addition of these systems will require some getting used to, but they're all also optional and can be disabled at a moment's notice. This piece will cover a brief rationalization of what each can bring, and what they affect. For now, don't dive into the hardest difficulties without a second thought. Build experience with the new systems first.
+<P>
+<P>First, and most importantly, is hunger... Hunger keeps a sense of pressure applied for forward progress. In larger areas, food is more abundant, so exploration is not necessarily rendered null. But when infiltrating the enemy, you can't simply slow play your way through every encounter for your own benefit. You will need to bring supplies, and use them tactically as the mission continues. Stealthier characters can often afford to bring the most food, in fairness to the style of play.
+<P>
+<P>Smell limits how much food you can carry without consequences, how many beings you can slaughter while remaining stealthy, and how well you can resume sneaking after being lit on fire or abusing zyme. This system acts primarily in conjunction with other systems, to keep things a bit more interesting.
+<P>
+<P>Addiction limits how much you can abuse substances for benefit. Zyme and cigarettes in particular are punishing if used in excess, or zyme possibly if used at all. Alcohol is fine to ingest periodically, but patterns of binge drinking may make you dependent on a routine fix. All these substances have massive bonuses, and without addiction they may seem like too much of an asset to be ignored.
+<P>
+<P>Finally, stress exists to make you more mindful of your own experience. When the pressure is on, and circumstances are tough, you'll find extra resistance being sent your way. While argued to be immersive, this system grants a benefit to aiming when enabled and being navigated, but a penalty to aiming when enabled and being mismanaged.

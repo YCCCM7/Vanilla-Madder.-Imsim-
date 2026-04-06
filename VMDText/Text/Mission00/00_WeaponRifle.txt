@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Sniper Rifle
+<P>
+<P>The sniper rifle, contrary to what some may expect, is bolt action. It does, however, have a 2-setting scope that can allow for greater clarity on shots at differing ranges. While the damage of the sniper rifle remains strong at distance, it suffers bullet drop at particularly long ranges. All bullet weapons are capable of having true, genuine drop arcs at distance.
+<P>
+<P>Aiming above the target's position will still let you correct and make precise hits. A combination of a laser and scope will allow for rangefinding, similar to using binoculars. In tandem with consulting with your weapon's listed maximum range, you can know which shots will or will not require accounting for drop. For advanced users, they may even learn at what ranges they need to account for how much drop.
+<P>
+<P>Marksmanship aside, the sniper rifle has two alternate munitions. The first is tranquilizer ammo, which allows for powerful poison damage over time. However, the ammo fails to apply properly at close ranges, and struggles to hit at long ranges for those without the proper talent. At close ranges, rely on the mini crossbow instead. The second ammo is 3006 HEAT rounds. These rounds grant anti-armor, anti-cover, and anti-aug levels of firepower, ravaging anything they hit. They are quite rare to find, though. Beware, enemies can be found using both of these alternate ammos... At least when infamy is enabled.

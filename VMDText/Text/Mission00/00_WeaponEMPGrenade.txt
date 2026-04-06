@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>EMP Grenade
+<P>
+<P>Like most thrown grenades, the EMP grenade has a modest base damage value. For good effect, you should consider increasing your Demolition skill. Otherwise, it's very good at frying augs and tactical gear, making it an excellent counter in complex fights. Additionally, there are 2 talents specific to EMP grenades, one of which can render electronic devices permanently disabled. EMP grenades can also be crafted with sufficient Hardware skill. Lastly, it should be noted that the EMP Shield aug can be used to convert incoming EMP damage of ALL sources (except spydrone) into bio energy. One should note, though, the aug does not protect any worn tactical gear.

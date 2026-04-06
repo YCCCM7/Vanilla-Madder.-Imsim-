@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>SIDD
+<P>
+<P>This autoturret is a frankenstein of various technologies. While inelegant, it's capable of putting many rounds down range in not a lot of time. When used in stealthy positions, its ability to catch enemies at bad angles can turn desparate fights around. SIDD must be carred in your inventory between uses, unlike MEGH. It is also not as expensive (or durable) as MEGH, and should be viewed as more expendable as a result. SIDD's simpler nature allows for multiple to be used in conjunction on a single network. Like MEGH, your issue drone order button (B by default) will give different actions depending what you're looking at. Lastly, know that you can issue changes to SIDD's alliance, to make allies and enemies on a dime. Not all targets identify properly on SIDD's software. All of these alliance status details are indicated on the HUD when MEGH or SIDD are active.

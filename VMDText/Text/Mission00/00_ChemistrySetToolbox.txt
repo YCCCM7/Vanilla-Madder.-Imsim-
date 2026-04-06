@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Chemistry Set & Toolbox
+<P>
+<P>These two items perform the same role, although chemistry sets are larger than toolboxes. They allow for you to perform major crafting while on-the-go, breaking down and crafting items of more complexity, and often doing so in bulk. For those serious about crafting, carrying these kits is far more practical than pocket crafting. Additionally, medical bots and repair bots can provide an ever stronger version of what these do.
+<P>
+<P>For experienced users, you can use - or = by default (respectively) for faster access to your crafting menus, saving you valuable belt space. Additionally, trying to open these menus while staring at a relevant item will quickly begin breaking it down, without the need to pick it up. For small jobs this is more efficient.

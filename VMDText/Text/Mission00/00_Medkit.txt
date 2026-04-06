@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Medkits
+<P>
+<P>Medkits can offer great benefits when invested into via talents. Being underwater will impair medkit healing. On some difficulties, having two broken arms can impair medkit healing, losing a leg can force you to limp, and being hit in the arm can disarm you. You often cannot take more than 95 damage to a given region of your body at once. Body parts protected this way are "pristine", and have blue coloration on the HUD. Lastly, you should know that a handy quick-health menu can be accessed with a custom hotkey, or by pushing the duck button (X by default) inside the quick aug menu (G by default). While faster and easier to use, this menu does not give in-depth status information like health screen will.

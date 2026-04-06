@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Systems III: Smell
+<P>
+<P>Various smells can give away your position to different types of foes. When this happens, you will emit a smell that can be detected at your current location (with only a slight delay), with an additional smell that trails behind you for some distance. You gain smells for carrying too much food (as previously covered), touching blood and bloody objects (primarily: dead bodies), smoking cigarettes or being lit on fire, or snorting zyme. Each of these exist to add a twist, but with practice, managing your smell profile should be very practical.
+<P>
+<P>For managing food smells, limiting food carried or using the Cover Up talent is most effective. For limiting blood smell, Cover Up is also extremely effective (master Infiltration with Cover Up makes holding a strong blood smell outright impossible), but avoiding the use of lethal force is better. If this can't be managed, simply trying to touch dead bodies as little as possible can help, and if all else fails, blood washes off at sinks, fountains, showers, and bodies of water.
+<P>
+<P>For the rarer smells, being lit on fire, burned by hot sources, or smoking cigarettes develops burn smell. Burn smell if a little more pervasive, but can still be washed off in showers or bodies of water. However, sinks and fountains remain incapable of helping at all. Finally, zyme smell is only gained from doing zyme, as you would expect. It's most noticed by law enforcement and trained animals, but can be smelled by some other parties who have a nose for it. This drawback is slim compared to the addiction potential of zyme, though. It is removed the same way as smoke smell is, again being a more pervasive smell.

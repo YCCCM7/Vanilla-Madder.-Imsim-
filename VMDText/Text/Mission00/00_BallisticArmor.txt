@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Ballistic Armor
+<P>
+<P>Similar to hazmat suits, ballistic armor no longer drains energy passively, and is significantly stronger at reducing damage. Many enemies are capable of wearing this item, and can use it to reduce damage, as indicated by a yellow aura upon use. Counter this with "elemental" damage types or EMP.
+<P>
+<P> Like all tactical gear, ballistic armor can be turned off for a charge cost, and stacked with an appropriate talent. It also conflicts with some other gear. Ballistic armor conflicts with hazmat suits and thermoptic camo.

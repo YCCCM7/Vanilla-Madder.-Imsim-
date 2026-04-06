@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Sword
+<P>
+<P>The standard sword is the best at damaging doors of any melee weapon, and has decent draw and holster rates. While its swing speed may feel a bit slow, it can be improved using the Melee Rhythm talent. Crucially, this weapon's range is longer than you might expect. It is capable of reaching almost every bit as far as its nanotech equivalent.
+<P>
+<P>Like all melee weapons, the standard sword comes with a specific disarm power, and can be used to scout hidden doors. The sword's disarm power is twice that of its base damage.

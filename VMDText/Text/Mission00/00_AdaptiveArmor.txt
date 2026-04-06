@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Thermoptic Camo
+<P>
+<P>Thermoptic camo can now be used to fully hide you from electronic security grids, and can be used by some enemies, especially when Infamy is enabled.
+<P>
+<P>Like all tactical gear, thermoptic camo can be turned off for a charge cost, and stacked with an appropriate talent. It also conflicts with some other gear. Thermoptic camo conflicts with hazmat suits and ballistic armor.

@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Fitness: Jump-Duck
+<P>
+<P>Fit as a Fiddle unlocks access to the powerful ability to jump-duck. It can be used to skip many obstacles requiring either Speed Enhancement or stacking, but can also enhance your climbing further when combined with these means. To perform a jump-duck, simply jump, then press the duck button mid-air. The exact timing with which you press duck can slightly impact the performance of this technique, so don't be afraid to try multiple times. You can also freely toggle ducking any time you're on a ladder. One last tip: pressing your interact key when looking at one object, while carrying another, will attempt to place the first on top of the second, further improving the practicality of climbing.
+<P>
+<P>You'll need 2 talent points to get Fit as a Fiddle, so resonating with Fitness may be wise, since doing so would allow you to pick up Fit as a Fiddle at only trained level. Along the way to getting Fit as a Fiddle is Ab Day, which enhances your lean speeds and roll cooldowns. You can also lean while walking and running, but not ducking or jumping. Do note: leg damage can impact your lean speeds negatively.

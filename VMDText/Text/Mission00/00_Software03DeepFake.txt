@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Software: Deep Fake
+<P>
+<P>Special options on computers consume a large amount of hack time, about 7.5 units worth. One way to offset this is with Deep Fake. For those who resonate with Software, it may make doing solely objective based hacking at untrained level practical. Only those who resonate with Software can hack at untrained level, similar to how resonating with Medicine or Hardware allows for untrained crafting.
+<P>
+<P>However, if you're at least trained, Deep Fake is far less popular, given that trained level hacking can afford 7.5 units, if it's all you're doing. Multiple special options don't consume this cost multiple times. However, if a computer has special options and more to do on the side, Deep Fake becomes much more practical. Finally, Deep Fake also improves your hacking cooldown time, allowing for complex terminals to be taken apart in shifts more easily. Combining Deep Fake, Wiz Kid, and advanced level can cover most your hacking needs, although likely at the cost of ATM hacking efficiency and a lack of autoturret control.

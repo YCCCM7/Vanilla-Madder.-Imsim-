@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Hazmat Suits
+<P>
+<P>Similar to ballistic armor, hazmat suits no longer drain energy passively, and are significantly stronger, especially against tear gas.They cannot, however, reduce poison once it has entered your bloodstream. Enemies are also capable of wearing this item, and can use it to reduce damage, as indicated by a green aura upon use. Counter this with ballistic, explosive, or EMP damage types.
+<P>
+<P>Like all tactical gear, hazmat suits can be turned off for a charge cost, and stacked with an appropriate talent. Hazmat suits conflict with every other piece of tactical gear, being a full body suit. However, the talent Fasten Up can remove conflicts between different gear types.

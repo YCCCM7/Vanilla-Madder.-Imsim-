@@ -1,0 +1,14 @@
+<DC=255,255,255>
+<P><JC>Infamy II: Infamy Score
+<P>
+<P>Left to itself, infamy will be modified every next mission by your infamy forgiveness level. In all but one manner of reality, this will lead to forgiveness being given to your score. However, this forgiveness level must also contend with your owed infamy.
+<P>
+<P>More infamy is owed to you when you render someone (or some-thing) unconscious or dead. Beings that stay alive and conscious will net 1 point back to you, one should note. For every being rendered unconscious, your owed infamy will increase by 1 point (plus darkness modifiers). Every being killed, meanwhile, will increase your score by 2 points (plus darkness modifiers), or 3 points (no modifiers) if they were blown to pieces. 5 points of owed infamy are also given every time an alarm sounds. Infamy cannot exceed 125 points.
+<P>
+<P>To explain an important factor: Hiding a body in darkness will lower the owed infamy by 1 point, of whatever category it fell into. Those rendered unconscious and hidden in darkness will have no impact at all, but an enemy killed and stashed in darkness will only net 1 point.
+<P>
+<P>Bodies being covered in darkness can be checked in two ways:
+<P>1. By using your light meter (at the bottom of the HUD) to gauge which areas are green in coloration. Such regions are almost always dark enough to hide a body, but larger sections of green reading are more reliable.
+<P>2. By looking to the body itself, once stashed somewhere. If the person is no longer easily identified by even YOU, that's a sign that it may be masked in darkness... But again, it's best to be as certain as you can be.
+<P>
+<P>Remember that all owed infamy is counted the first time you leave the given area you are in. Before traveling elsewhere, make sure you've mopped up after yourself, or else your deeds may become known to the outside world. Only blowing beings up entirely or killing known, unconscious bodies and will be registered immediately.

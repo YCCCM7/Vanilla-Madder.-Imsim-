@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Bio Cells
+<P>
+<P>Biocells are able to be crafted. However, checking and charging your bio can be done much faster in the quick-aug menu (G by default). This menu also allows for faster access to health and healing, as well as your augs themselves, of course.

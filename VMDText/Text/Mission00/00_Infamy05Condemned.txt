@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Infamy V: The Exception
+<P>
+<P>There's an additional difficulty called "Condemned"... This difficulty is characterized by permanent death, and unthinkable odds being stacked against you. No matter how good you are, this difficulty will always prove exremely punishing. Most people shouldn't expect to be able to beat it at all. It's truly for the best of the best, and nothing short.
+<P>
+<P>To be branded condemned is as it sounds... You are sentenced to death, and only a miracle can save you from the clutches of what lies in wait. You are no longer the predator, but the prey. Your foes will be smartest, the fastest, and the most fearless of any difficulty. You can stop at select points, and continue a run later on. Only one condemned save may exist at a time.
+<P>
+<P>The most major feature, aside from your single chance, is that your infamy score on condemned can only ever go up. No forgiveness is given, and you will not find any by leaving enemies alive. The only way infamy can ever decrease is by defeating mercenaries... But this is easier said than done, and will only drop your score from its absolute peak, not back down to a point where you can breathe easy.

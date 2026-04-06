@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Mini-Crossbow
+<P>
+<P>The Mini-Crossbow is much powerful than commonly believed. Enemies poisoned with it will take a while to succumb to its dosage, but poison will not break enemies out of stuns. Crucially, enemies will need to actually search for and find the player after being poisoned, instead of simply knowing their exact location instantly. Provided you can sneak in a shot, and run to a good, far-off hiding spot, the crossbow can leave a tide of unconscious enemies in its wake. It can also have its capacity and range/velocity increased. With talents, its range can go up even higher, and its alternate munitions can pierce armor or ignite targets. Just remember to stop and focus your aim for proper payoff.

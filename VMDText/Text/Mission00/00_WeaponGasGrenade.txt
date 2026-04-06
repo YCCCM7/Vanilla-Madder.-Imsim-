@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Tear Gas Grenade
+<P>
+<P>Tear gas grenades tear gas (and halon gas) will irritate even your vision by default, but this (and your own tear gas damage) can be defeated with the talent Hard Boiled. Tear gas registers hits quite reliably, though, and poison will not interrupt it. However, tear gas only stuns for 5 seconds at a time. This can be doubled to 10 seconds with the Low Blow talent from Low Tech. Finally, you should know that Hazmat Suits can cancel out tear gas damage in exchange for durability, and that you can craft your own tear gas grenades if you possess sufficient Medicine and Hardware skill.

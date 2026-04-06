@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>MEGH
+<P>
+<P>This helidrone is derived from one popular for delivering packages, known for their aggressive anti-tampering measures. As such, MEGH will not be bothered unless it has a weapon at the ready. It's capable of performing a wide array of tasks, from combat, to crowd control, to destroying objects, to plain old recon. MEGH requires a specific talent from Hardware to be crafted, and maintaining one can prove quite expensive. Common networks struggle to sustain more than one MEGH at a time, but MEGH can be ordered remotely by pushing your issue drone order button (B by default). Whatever you're looking at will determine the context of what actions it can perform. Lastly, know that you can issue changes to the drone's alliance, to make allies and enemies on a dime. Not all targets identify properly on MEGH's software. All of these alliance status details are indicated on the HUD when MEGH or SIDD are active.

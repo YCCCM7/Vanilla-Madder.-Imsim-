@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Pepper Gun
+<P>
+<P>While often overlooked in utility, the pepper gun's ability to stun enemies on demand (setting them up for bonus damage) is extremely strong. This is especially true against opponents using ballistic armor, which can otherwise shrug off less effective shots. Crucially, pepper gun clouds have a consistent ability to hit, but can be blocked by enemies using hazmat suits, or reduced by key augmentations. Do note, tear gas only stuns for 5 seconds. This can be doubled to 10 seconds with the Low Blow talent from Low Tech. Those with sufficient Medicine skill can craft pepper gun ammo on demand, drastically increasing the consistency of this weapon.

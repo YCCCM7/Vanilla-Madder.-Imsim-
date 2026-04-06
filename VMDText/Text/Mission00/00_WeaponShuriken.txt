@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Throwing Knives
+<P>
+<P>Throwing knives are a rare weapon, and often underestimated. However, they can be crafted once discovered, provided the user has some skill in Hardware. The knives themselves are quite accurate, and pierce armor and aug protection with great effect. The Dislodge talent can also improve its rate of attack, and give a chance to retrieve the knives after use, further improving the weapon's relevance in the long term.

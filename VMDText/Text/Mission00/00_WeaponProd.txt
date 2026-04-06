@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Riot Prod
+<P>
+<P>The riot prod has a good effect, decent range, and always has perfect accuracy. Experienced users will note that when the crosshair becomes visible on your target, you are within range to hit. It's important to note, however, that the prod only stuns for 7 1/2 seconds, and that enemies can hear the weapon being drawn. Lastly, the prod has a new, rarer, "overcharge" battery type. This battery converts its damage to lethal electricity, while dealing EMP as a secondary effect. This makes the weapon capable of frying robots, or devastating augmented enemies, should they lack EMP Shield. However, even enemies with EMP Shield will have their tactical gear fried by EMP damage.

@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>The Skill Notifier
+<P>
+<P>Your HUD comes packed with a "skill notifier", which alerts you when a new skill upgrade is available. Before getting lost in the possibilities of skills and talents, just remember that you don't need to constantly check your skills screen to see if you're ready for your next upgrade. For new players, the skills menu is accessed by pushing F1, and clicking the "skills" tab.
+<P>
+<P>While this feature was designed to defeat a notable timesink, it still remains optional. Those seeking maximum immersion might want this UI element removed, but there is an argument that time spent in menus is the least immersive gameplay of all. The choice is ultimately yours. Other HUD element visibility can be configured at this station as well. Or, they can be changed at any time in the VMD options menu.
+<P>
+<P>NOTE: For the sake of usage, configuration buttons will always display their names, regardless of UI settings.

@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>Grenade Housing
+<P>
+<P>You should not expect to find a grenade housing lying around. They're only used as an intermediate step for crafting explosives. For this reason, making your own explosives will require Hardware skill, in addition to whatever skill is actually crafting the final grenade.

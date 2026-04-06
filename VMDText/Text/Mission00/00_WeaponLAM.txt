@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>LAM
+<P>
+<P>Those lacking Demolition skill will not be able to one-shot robots reliably with the LAM. For good effect, you should consider increasing your Demolition skill. Disarming emplaces mines is also quite unfavorable without skill investment. At least one level of Demolition is recommended to have a fair chance at the task.

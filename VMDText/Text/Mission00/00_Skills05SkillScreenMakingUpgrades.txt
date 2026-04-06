@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Making Upgrades
+<P>
+<P>The default behavior for upgrading is that you must push and hold a mouse button, while hovering over a skill or talent gem. Left mouse will upgrade a skill or purchase a talent with its primary skill. Right mouse will purchase a talent with its secondary skill, meanwhile. Finally, pressing and holding both left and right mouse will purchase a 2 point talent with 1 point from its primary skill, and 1 point from its secondary skill.
+<P>
+<P>Most talents are only associated with one skill, but if their icon is diagonally split, with 2 different skills' icons, it can be identified as cross-class. The icon having paths drawn to it from 2 different skills is also a clear giveaway. Different talents can have different level requisites (indicated by their icon's border) and different points costs (indicated by their number on the lower right). Make sure to read requisites carefully for cross-class talents, as they may require different levels in different skills.

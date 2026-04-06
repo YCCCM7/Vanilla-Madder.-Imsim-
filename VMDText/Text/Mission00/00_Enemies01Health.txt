@@ -1,0 +1,14 @@
+<DC=255,255,255>
+<P><JC>New Tricks I: Staying In The Fight
+<P>
+<P>Enemies have acquired many new tricks in their trade. The following series will cover what to expect from their enhanced abilities, but this piece will cover how they stay alive.
+<P>
+<P>Starting off, many enemies have what is called a "damage gate". When broken, it will make a noise by default. This damage gate, like yours, stops a fight from ending in a single attack. However, it has some caveats that separate it from its reflection. First, it only applies when an enemy hasn't been caught by surprise. Enemies crept up upon will be capable of being taken out by a single strike. Additionally, sufficiently powerful strikes (including multi-attacks) can still level opponents through their gate, such as stunning a foe with pepper spray, then hitting them with a sniper rifle shot to the head... Lastly, this damage gate only works for the first hit enemies take. Any hit, anywhere in the body, so long as it causes genuine harm, will remove their damage gate. Pepperspray would not cost your enemies their damage gate directly, but gas from a fire extinguisher would, as it is potentially lethal.
+<P>
+<P>Enemies who have their damage gate triggered will still need to flee, and enemies who refuse to quit will not enjoy a damage gate as a result. But do not assume that enemies are no longer a threat because they have been weakened. In addition to the threat of them raising an alarm, they can also activate a medkit (or other healing supplies) to push themselves back into the fight. Using the item will take time, but you should never assume your foe is done with.
+<P>
+<P>Additionally, enemies can be disarmed much like the player can on many difficulties. Damage to the arm (even when not completely breaking one) can cause a foe to drop their current weapon. If their arm is completely broken, they will flee. If they have another, though, such as a melee weapon, they may seek a fallback means of attack instead. In some cases, the enemy may simply retrieve the weapon they've dropped, or even attempt to loot another one nearby, including from dead bodies. For this reason, those pickpocketing weapons should make sure to dispose of weapons, and not merely leave them unattended.
+<P>
+<P>Arm damage will also makes enemies less accurate, giving a second utility if you must evacuate from a fight. Leg damage will slow your enemies down similarly, and poison will act as negatives to both accuracy and speed, the more the poison sets in.
+<P>
+<P>Lastly, you should be careful to not discount enemies who are lit on fire. If they have a fire extinguisher on their person, or can find one nearby, they'll try to use it to put themselves out, and get back in the fight.

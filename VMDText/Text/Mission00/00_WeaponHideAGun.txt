@@ -1,0 +1,4 @@
+<DC=255,255,255>
+<P><JC>PS20
+<P>
+<P>The PS20 is a commonly ignored tool, but arguably for poor cause. While it is a single shot weapon, it can be reloaded using plasma ammunition, making it worth carrying in the long-term. Its shots don't deal damage in area, but instead fire a 3 shot spread like a shotgun. Their point of aim remains very reliable for those without skill in the tool, as long as it's fired at a reasonable range. Users with enough Medicine skill can craft plasma ammunition, allowing them much more freedom to use this tool early on.

@@ -1,0 +1,8 @@
+<DC=255,255,255>
+<P><JC>Hardware: Drone Orders
+<P>
+<P>Based on what you're looking at, pushing your Issue Drone Order button (B by default) will open up a menu of possibilities, as mentioned prior. This button will spawn a simulated person, for testing purposes.
+<P>
+<P>Try equipping MEGH with a small size weapon, or loading a SIDD. From there, target the person and experiment with ally vs enemy status, and the resulting behavior. In real world scenarios, you may miss your attempt to target an entity, and can rely on pushing the Drone Order button again to quickly close the menu, and try to target an entity again.
+<P>
+<P>MEGH also has "recon mode" used for marking enemies with a tag that can be seen at distance and through walls. In recon mode, MEGH will not attack or be attacked.

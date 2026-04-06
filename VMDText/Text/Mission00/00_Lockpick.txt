@@ -1,0 +1,6 @@
+<DC=255,255,255>
+<P><JC>Lockpicks
+<P>
+<P>Lockpicks are limited to stacks of 10 at a time. As such, you should use them often, because you'll become full quickly. Lockpicks are also a great source of scrap, for those with skill in Hardware.
+<P>
+<P>Like multitools, you can rush lockpicking by clicking a second time during bypassing. If you don't defeat a lock with the pick that's being rushed, it will generate considerable noise to outside parties. While rushed picking is much faster, non-rushed picking is also slower. Find a balance between exposing your visual and audio profile when lockpicking.
