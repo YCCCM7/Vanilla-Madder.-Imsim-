@@ -381,10 +381,11 @@ function SendPlayer( PlayerPawn aPlayer, string URL )
 {
 	//MADDERS, 8/8/25: This needs to be a map fix for this map, but Revision's maps aren't ours to ship... Gah.
 	//MADDERS, 11/10/25: This is now redundant with fast map fixer. Thank god.
-	/*if ((URL ~= "12_VANDENBERG_CMD") && (Level.TimeSeconds < 1.0))
+	//MADDERS, 3/24/26: Turns out this needs BOTH this fix and the fast map fixer to work? Difficult to replicate exactly.
+	if ((URL ~= "12_VANDENBERG_CMD") && (Level.TimeSeconds < 1.0))
 	{
 		return;
-	}*/
+	}
 	
 	if ((DeusExPlayer(APlayer) != None) && (DeusExPlayer(APlayer).FlagBase != None) && (DeusExPlayer(APlayer).FlagBase.GetBool('VMDPlayerTraveling')))
 	{
