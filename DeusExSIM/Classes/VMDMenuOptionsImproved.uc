@@ -98,7 +98,7 @@ function CreateControls()
 		VMP.BarfTacticalRollTime = Round((VMP.TacticalRollTime - 0.1) / 0.025);
 		if (VMP.BarfTacticalRollTime < 0) VMP.BarfTacticalRollTime = 2;
 		
-		VMP.BarfStartupFullscreen = bool(GetConfig("WinDrv.WindowsClient", "StartupFullscreen"));
+		VMP.BarfStartupFullscreen = bool(GetConfig("WinDrv.WindowsClient", "StartupFullscreen")) || bool(GetConfig("WinDrvLite.WindowsClientLite", "StartupFullscreen"));
 		//VMP.BarfUseDirectInput = bool(GetConfig("WinDrv.WindowsClient", "UseDirectInput"));
 		
 		VMP.BarfUIScale = (VMP.CustomUIScale-1);
@@ -633,7 +633,7 @@ function SaveSettings()
 		VMP.CustomUIScale = (VMP.BarfUIScale+1);
 		
 		//MADDERS, 6/24/24: Wicked hack for updating fullscreen preference.
-		OldFullscreen = bool(GetConfig("WinDrv.WindowsClient", "StartupFullscreen"));
+		OldFullscreen = bool(GetConfig("WinDrv.WindowsClient", "StartupFullscreen")) || bool(GetConfig("WinDrvLite.WindowsClientLite", "StartupFullscreen"));
 		if (VMP.BarfStartupFullscreen)
 		{
 			if (!OldFullscreen)
@@ -641,6 +641,7 @@ function SaveSettings()
 				VMP.ConsoleCommand("TOGGLEFULLSCREEN");	
 			}
 			VMP.ConsoleCommand("Set WinDrv.WindowsClient StartupFullscreen true");
+			VMP.ConsoleCommand("Set WinDrvLite.WindowsClientLite StartupFullscreen true");
 		}
 		else
 		{
@@ -649,6 +650,7 @@ function SaveSettings()
 				VMP.ConsoleCommand("TOGGLEFULLSCREEN");	
 			}
 			VMP.ConsoleCommand("Set WinDrv.WindowsClient StartupFullscreen false");
+			VMP.ConsoleCommand("Set WinDrvLite.WindowsClientLite StartupFullscreen false");
 		}
 		
 		//MADDERS, 11/11/25: Use some Revision-based code related to adjusting paths to include NV1.5 or not.
