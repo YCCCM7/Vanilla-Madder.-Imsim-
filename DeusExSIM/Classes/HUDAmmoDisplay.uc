@@ -218,21 +218,22 @@ event DrawWindow(GC gc)
 		}
 		else
 		{
-			gc.DrawText(infoX, 38, 20, 9, NotAvailable);
-			
 			if (Weapon.ReloadCount == 0)
 			{
+				gc.DrawText(infoX, 38, 20, 9, NotAvailable);
 				gc.DrawText(infoX, 26, 20, 9, NotAvailable);
 			}
 			else
 			{
+				gc.DrawText(infoX, 38, 20, 9, AmmoRemaining-AmmoInClip);
+				
 				if (Weapon.IsInState('Reload'))
 				{
 					gc.DrawText(infoX, 26, 20, 9, msgReloading);
 				}
 				else
 				{
-					gc.DrawText(infoX, 26, 20, 9, ammoRemaining);
+					gc.DrawText(infoX, 26, 20, 9, AmmoInClip);
 				}
 			}
 		}
