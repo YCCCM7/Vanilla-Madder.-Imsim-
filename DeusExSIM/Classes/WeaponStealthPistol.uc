@@ -48,7 +48,7 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	}
 	else if (Ammo10mmGasCap(AmmoType) != None)
 	{
-		AmmoDamageMultiplier = (8.0 / Default.HitDamage);
+		AmmoDamageMultiplier = 1.0;
 		HitDamage = 8;
      		PenetrationHitDamage = 0;
      		RicochetHitDamage = 8;
