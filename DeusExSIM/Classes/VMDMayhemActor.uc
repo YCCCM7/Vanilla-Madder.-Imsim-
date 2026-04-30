@@ -47,7 +47,13 @@ function VMDUpdateRevisionLootPawns()
 		{
 			TProb = (float(TDeco.bDifficulty0) + float(TDeco.bDifficulty1) + float(TDeco.bDifficulty2) + float(TDeco.bDifficulty3)) * 0.25;
 		}
-		if (Containers(TDeco) != None) TProb = Sqrt(TProb);
+		
+		//Hack for crates only seen on some difficulties. Ugh.
+		if (CrateUnbreakableSmall(TDeco) != None || CrateUnbreakableMed(TDeco) != None || CrateUnbreakableLarge(TDeco) != None)
+		{
+			TProb *= 5.0;
+		}
+		else if (Containers(TDeco) != None) TProb = Sqrt(TProb);
 		
 		if (FakeFRand() > TProb)
 		{
