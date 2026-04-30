@@ -151,7 +151,7 @@ event DrawWindow(GC gc)
 				}
 			}
 			
-			if ((Weapon != None) && (Weapon.DualWieldPartner != None))
+			if ((Weapon != None) && (Weapon.DualWieldPartner != None) && (Weapon.DualWieldPartner.DualWieldPartner == Weapon))
 			{
 				if (Weapon.DualWieldPartner.InvPosX > Weapon.InvPosX)
 				{
