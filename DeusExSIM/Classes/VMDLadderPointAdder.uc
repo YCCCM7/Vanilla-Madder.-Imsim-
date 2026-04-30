@@ -31,6 +31,7 @@ var class<VMDStaticFunctions> SF;
 
 var(TEMPDATA) int CollisionFlags[4096], NumHoes;
 var(TEMPDATA) Actor CollisionHoes[4096], CollisionBases[4096];
+var(TEMPDATA) EPhysics CollisionPhysics[4096];
 
 function VMDUpdateRevisionMapStatus()
 {
@@ -123,6 +124,7 @@ function InitiateRebuild()
 	{
 		if ((Decoration(TAct) != None || Inventory(TAct) != None) && TAct.Owner == None && TAct.Physics == PHYS_Falling)
 		{
+			CollisionPhysics[NumHoes] = TAct.Physics;
 			if (Decoration(TAct) != None)
 			{
 				CollisionFlags[NumHoes] = (int(TAct.bCollideActors) * 1) + (int(TAct.bBlockActors) * 2) + (int(TAct.bBlockPlayers) * 4);
@@ -135,6 +137,7 @@ function InitiateRebuild()
 			
 			if (Mover(Other) != None)
 			{
+				CollisionPhysics[NumHoes] = PHYS_Spider;
 				CollisionBases[NumHoes] = Other;
 				CollisionHoes[NumHoes] = TAct;
 				NumHoes++;
@@ -143,9 +146,19 @@ function InitiateRebuild()
 			}
 			else if (Decoration(TAct) != None)
 			{
+				TAct.SetPhysics(PHYS_None);
 				CollisionHoes[NumHoes] = TAct;
 				NumHoes++;
 			}
+		}
+		else if ((ScriptedPawn(TAct) != None) && (ScriptedPawn(TAct).bInWorld))
+		{
+			CollisionPhysics[NumHoes] = TAct.Physics;
+			CollisionHoes[NumHoes] = TAct;
+			CollisionFlags[NumHoes] = (int(TAct.bCollideActors) * 1) + (int(TAct.bBlockActors) * 2) + (int(TAct.bBlockPlayers) * 4);
+			TAct.SetCollision(False, False, False);
+			TAct.SetPhysics(PHYS_None);
+			NumHoes++;
 		}
 	}
 	
@@ -200,7 +213,7 @@ function FinishRebuild()
 	
 	forEach AllActors(class'Actor', TAct)
 	{
-		if (ScriptedPawn(TAct) != None || Keypoint(TAct) != None || Mover(TAct) != None)
+		if (Keypoint(TAct) != None || Mover(TAct) != None)
 		{
 			CollisionHoes[NumHoes] = TAct;
 			CollisionFlags[NumHoes] = (int(TAct.bCollideActors) * 1) + (int(TAct.bBlockActors) * 2) + (int(TAct.bBlockPlayers) * 4);
@@ -223,6 +236,11 @@ function FinishRebuild()
 			{
 				CollisionHoes[i].SetBase(CollisionBases[i]);
 			}
+			
+			if (CollisionPhysics[i] != PHYS_Spider)
+			{
+				CollisionHoes[i].SetPhysics(CollisionPhysics[i]);
+			}
 		}
 		else
 		{
@@ -230,6 +248,11 @@ function FinishRebuild()
 			if (Mover(CollisionHoes[i]) != None)
 			{
 				CollisionHoes[i].SetLocation(CollisionHoes[i].Location - Vect(0,0,10000));
+			}
+			
+			if (CollisionPhysics[i] != PHYS_Spider)
+			{
+				CollisionHoes[i].SetPhysics(CollisionPhysics[i]);
 			}
 			
 			if (CollisionBases[i] != None)
