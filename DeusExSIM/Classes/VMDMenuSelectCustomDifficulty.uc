@@ -1282,14 +1282,19 @@ function SaveSettings()
 
 function int VMDGetSettingIndex(string FindSetting)
 {
-	local int i;
+	local int i, Offset;
 	
 	FindSetting = CAPS(FindSetting);
 	for(i=0; i<ArrayCount(StrSetting); i++)
 	{
+		if (StrSetting[i] == "")
+		{
+			Offset += 1;
+		}
+		
 		if (CAPS(StrSetting[i]) == FindSetting)
 		{
-			return i;
+			return i - Offset;
 		}
 	}
 	
