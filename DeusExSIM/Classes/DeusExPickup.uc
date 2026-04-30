@@ -635,9 +635,13 @@ auto state Pickup
 				Pickup(Copy).PickupFunction(Pawn(Other));
 			}
 			
-			SetLocation(Pawn(Other).Location);
-			SetPhysics(PHYS_Interpolating);
-			Velocity = vect(0,0,0);	// Prevent items with momentum from falling out of world.
+			//MADDERS, 10/26/22: Post-engine stuff.
+			if (Pawn(Other) == Owner)
+			{
+				SetLocation(Pawn(Other).Location);
+				SetPhysics(PHYS_Interpolating);
+				Velocity = vect(0,0,0);	// Prevent items with momentum from falling out of world.
+			}
 		}
 	}
 }
