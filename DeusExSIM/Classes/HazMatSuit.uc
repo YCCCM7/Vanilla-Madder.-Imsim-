@@ -11,7 +11,7 @@ simulated function bool UpdateInfo(Object winObject)
 {
 	local PersonaInfoWindow winInfo;
 	local DeusExPlayer player;
-	local String outText;
+	local String outText, TStr;
 	local float TDrainRate;
 	local int i, ReductionLevel, ReductionLevel2;
 	
@@ -40,13 +40,16 @@ simulated function bool UpdateInfo(Object winObject)
 		{
 			for (i=0; i<NumCopies; i++)
 			{
+				TStr = "";
+				if (i >= (NumCopies-1)) TStr = ">";
+				
 				if (bLatentChargeCost)
 				{
-					outText = OutText$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel@SprintF(StrSecondsLeft, int((Default.Charge / (10 * TDrainRate) * VMDGetCurrentCharge(i) / 100)+0.5));
+					outText = OutText$TStr$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel@SprintF(StrSecondsLeft, int((Default.Charge / (10 * TDrainRate) * VMDGetCurrentCharge(i) / 100)+0.5));
 				}
 				else
 				{
-					outText = OutText$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel;
+					outText = OutText$TStr$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel;
 				}
 				if (i < (NumCopies-1)) OutText = OutText$winInfo.CR();
 			}
@@ -93,11 +96,11 @@ function float VMDConfigurePickupDamageMult(name DT, int HitDamage, Vector HitLo
 			case 'TearGas':
 			case 'HalonGas':
 			case 'OwnedHalonGas':
+			case 'PoisonGas':
 				return 0.0;
 			break;
 			//Poison gas and radiation is classic hazmat realm of expertise. 50% at base, please.
 			case 'Radiation':
-			case 'PoisonGas':
 			//case 'PoisonEffect':
 			case 'Poison':
 				SpecMult = 0.5;
@@ -125,11 +128,11 @@ function float VMDConfigurePickupDamageMult(name DT, int HitDamage, Vector HitLo
 			case 'TearGas':
 			case 'HalonGas':
 			case 'OwnedHalonGas':
+			case 'PoisonGas':
 				return 0.0;
 			break;
 			//Poison gas and radiation is classic hazmat realm of expertise. 50% at base, please.
 			case 'Radiation':
-			case 'PoisonGas':
 				SpecMult = 0.5;
 			break;
 			//case 'PoisonEffect':
@@ -246,6 +249,7 @@ function bool VMDFilterDamageTaken(name DT, int HitDamage, Vector HitLocation)
 		case 'TearGas':
 		case 'HalonGas':
 		case 'OwnedHalonGas':
+		case 'PoisonGas':
 			return false;
 		break;
 		default:
