@@ -613,6 +613,7 @@ function InitFor(Actor Other)
 			}
 			StoredFamiliarName = VMBP.FamiliarName;
 			
+			//MADDERS, 4/24/26: Always transfer projectiles in IS2.0. Let them only be LOOTED with talent.
 			if ((VMDBufferPlayer(GetPlayerPawn()) != None) && (VMDBufferPlayer(GetPlayerPawn()).HasSkillAugment('MeleeProjectileLooting')))
 			{
 				for (i=0; i<4; i++)
@@ -1647,7 +1648,8 @@ function int LootWeaponsAmmo(DeusExPlayer Player)
 		//MADDERS: Delete LAM's if we never drew them. Nerf for grenadiers.
 		//-----------------
 		//MADDERS, 7/2/24: No longer delete, just postpone.
-		if ((DXW != None) && (DXW.VMDIsWeaponName("LAM") || DXW.VMDIsWeaponName("EMPGrenade")) && (DXW.bHandToHand) && (!DXW.bInstantHit) && (!bEverDrewGrenade) && (VMP == None || !VMP.HasSkillAugment('DemolitionLooting'))) 
+		if ((DXW != None) && (DXW.VMDIsWeaponName("LAM") || DXW.VMDIsWeaponName("EMPGrenade") || DXW.VMDIsWeaponName("GasGrenade") || DXW.VMDIsWeaponName("NanoVirusGrenadeGrenade"))
+			&& (DXW.bHandToHand) && (!DXW.bInstantHit) && (!bEverDrewGrenade) && (VMP == None || !VMP.HasSkillAugment('DemolitionLooting'))) 
 		{
 			TName = DXW.ItemName;
 			if (!DXW.bNameCaseSensitive) TName = class'VMDStaticFunctions'.Static.VMDLower(TName);
