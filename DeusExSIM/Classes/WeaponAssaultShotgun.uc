@@ -378,7 +378,7 @@ defaultproperties
      largeIconHeight=55
      invSlotsX=2
      invSlotsY=2
-     Description="The assault shotgun (sometimes referred to as a 'street sweeper') combines the best traits of a normal shotgun with a fully automatic feed that can clear an area of hostiles in a matter of seconds. Particularly effective in urban combat, the assault shotgun accepts bucket, sabot, or dragon's breath shells."
+     Description="The assault shotgun (sometimes referred to as a 'street sweeper') combines the best traits of a normal shotgun with a fully automatic feed that can clear an area of hostiles in a matter of seconds. Particularly effective in urban combat, the assault shotgun accepts buckshot, sabot, or dragon's breath shells."
      beltDescription="SHOTGUN"
      Mesh=LodMesh'DeusExItems.AssaultShotgunPickup'
      CollisionRadius=15.000000
