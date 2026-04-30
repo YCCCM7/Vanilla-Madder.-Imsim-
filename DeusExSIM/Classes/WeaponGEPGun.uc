@@ -189,7 +189,7 @@ defaultproperties
      AmmoName=Class'DeusEx.AmmoRocket'
      ReloadCount=1
      PickupAmmoCount=4
-     FireOffset=(X=-46.000000,Y=32.000000,Z=10.000000)
+     FireOffset=(X=-46.000000,Y=37.000000,Z=10.000000)
      ProjectileClass=Class'DeusEx.Rocket'
      shakemag=500.000000
      FireSound=Sound'DeusExSounds.Weapons.GEPGunFire'
@@ -197,7 +197,7 @@ defaultproperties
      SelectSound=Sound'DeusExSounds.Weapons.GEPGunSelect'
      InventoryGroup=17
      ItemName="Guided Explosive Projectile (GEP) Gun"
-     PlayerViewOffset=(X=46.000000,Y=-32.000000,Z=-10.000000)
+     PlayerViewOffset=(X=46.000000,Y=-37.000000,Z=-10.000000)
      PlayerViewMesh=LodMesh'DeusExItems.GEPGun'
      LeftPlayerViewMesh=LodMesh'GEPGunLeft'
      PickupViewMesh=LodMesh'DeusExItems.GEPGunPickup'
