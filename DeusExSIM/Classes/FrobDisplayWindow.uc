@@ -30,6 +30,20 @@ var Color colText;
 //MADDERS: New labels. Yeet.
 var localized string msgUnusable, msgBreakableOnly, msgBarrierOnly, msgMinDamageLabel, msgCharacters, msgMysteryLock, MsgNoKey, MsgLackingKey, MsgHasKey;
 
+//MADDERS, 4/27/26: New corpse preview.
+var int LastInfoX, LastInfoY, LastInfoW, LastInfoH;
+
+var Window PreviewItemsBG;
+var VMDStylizedWindow PreviewItems[16];
+
+struct VMDButtonPos {
+	var int X;
+	var int Y;
+};
+
+var VMDButtonPos PreviewIconSize, PreviewIconMargin;
+var Color ColorUselessItem, ColorBadItem, ColorGoodItem;
+
 // ----------------------------------------------------------------------
 // InitWindow()
 //
@@ -44,6 +58,122 @@ function InitWindow()
 	player = DeusExPlayer(GetRootWindow().parentPawn);
 
 	StyleChanged();
+	
+	InitPreviewItems();
+}
+
+function InitPreviewItems()
+{
+	local int i;
+	
+	PreviewItemsBG = NewChild(class'Window');
+	PreviewItemsBG.SetBackground(None);
+	PreviewItemsBG.SetPos(0, 0);
+	PreviewItemsBG.SetSize(PreviewIconSize.X*3 + PreviewIconMargin.X * 2, PreviewIconSize.Y*3 + PreviewIconMargin.Y * 2);
+	
+	for(i=0; i<ArrayCount(PreviewItems); i++)
+	{
+		PreviewItems[i] = VMDStylizedWindow(PreviewItemsBG.NewChild(class'VMDStylizedWindow'));
+		PreviewItems[i].SetBackground(None);
+		PreviewItems[i].SetBackgroundStyle(DSTY_Masked);
+		PreviewItems[i].SetPos((i % 4) * PreviewIconMargin.X, (i / 4) * PreviewIconMargin.Y);
+		PreviewItems[i].SetSize(PreviewIconSize.X, PreviewIconSize.Y);
+		PreviewItems[i].bBlockReskin = True;
+		PreviewItems[i].bBlockTranslucency = True;
+		PreviewItems[i].bForceDraw = True;
+		PreviewItems[i].StyleChanged();
+	}
+	AddTimer(0.001, True,, 'UpdatePreviewPos');
+}
+
+function ClearPreviewItems()
+{
+	local int i;
+	
+	for(i=0; i<ArrayCount(PreviewItems); i++)
+	{
+		PreviewItems[i].ForceDrawTexture = None;
+	}
+	
+	//MADDERS, 4/27/26: Stop sticking to old positions sometimes. Icky.
+	LastInfoX = -999;
+	LastInfoW = 0;
+	LastInfoY = -999;
+	LastInfoH = 0;
+}
+
+function SetPreviewItems(DeusExCarcass DXC)
+{
+	local int NumItems, i;
+	local DeusExAmmo DXA;
+	local DeusExPickup DXP;
+	local DeusExWeapon DXW;
+	local Inventory TInv, ItemsList[16];
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Player);
+	
+	for(TInv = DXC.Inventory; TInv != None; TInv = TInv.Inventory)
+	{
+		if (TInv.bDeleteMe)
+		{
+			continue;
+		}
+		else if (NanoKey(TInv) != None || Credits(TInv) != None)
+		{
+		}
+		else if (Ammo(TInv) != None && (!Ammo(TInv).bDisplayableInv || Ammo(TInv).AmmoAmount <= 0))
+		{
+			continue;
+		}
+		else if (VMP.VMDConfigureInvSlotsX(TInv) > 90 || VMP.VMDConfigureInvSlotsY(TInv) > 90)
+		{
+			continue;
+		}
+		else if ((ChargedPickup(TInv) != None) && (ChargedPickup(TInv).Charge <= 0))
+		{
+			continue;
+		}
+		else if ((DeusExPickup(TInv) != None) && (DeusExPickup(TInv).bCanHaveMultipleCopies) && (DeusExPickup(TInv).NumCopies <= 0))
+		{
+			continue;
+		}
+		
+		ItemsList[NumItems] = TInv;
+		NumItems++;
+		
+		if (NumItems > 16)
+		{
+			Log("WARNING! VMD CORPSE PREVIEW FOUND MORE THAN 16 ITEMS!");
+			NumItems = 16;
+			break;
+		}
+	}
+	
+	for(i=0; i<NumItems; i++)
+	{
+		DXA = DeusExAmmo(ItemsList[i]);
+		DXP = DeusExPickup(ItemsList[i]);
+		DXW = DeusExWeapon(ItemsList[i]);
+		if ((DXW != None) && (!DXW.bHandToHand) && (DXW.ClipCount >= DXW.ReloadCount))
+		{
+			PreviewItems[i].OverrideColor = ColorUselessItem;
+		}
+		else if (!DXC.bEverDrewGrenade && DXW != None && DXW.VMDNeedsGrenadeTalent() && (VMP == None || !VMP.HasSkillAugment('DemolitionLooting')))
+		{
+			PreviewItems[i].OverrideColor = ColorBadItem;
+		}
+		else
+		{
+			PreviewItems[i].OverrideColor = ColorGoodItem;
+		}
+		PreviewItems[i].ForceDrawTexture = ItemsList[i].Icon;
+	}
+}
+
+function UpdatePreviewPos()
+{
+	PreviewItemsBG.SetPos(LastInfoX + LastInfoW, LastInfoY + LastInfoH);
 }
 
 // ----------------------------------------------------------------------
@@ -227,6 +357,7 @@ function DrawWindow(GC gc)
 	
 	VMP = VMDBufferPlayer(Player);
 	
+	ClearPreviewItems();
 	if (player != None)
 	{
 		frobTarget = player.FrobTarget;
@@ -806,6 +937,7 @@ function DrawWindow(GC gc)
 				}
 				else if (frobTarget.IsA('DeusExCarcass'))
 				{
+					SetPreviewItems(DeusExCarcass(FrobTarget));
 					strInfo = DeusExCarcass(frobTarget).VMDGetItemName();
 				}
 				else if (frobTarget.IsA('Inventory'))
@@ -844,6 +976,11 @@ function DrawWindow(GC gc)
 				gc.DrawBox(infoX, infoY, infoW, infoH, 0, 0, 1, Texture'Solid');
 				gc.SetTileColor(colBackground);
 				gc.DrawBox(infoX+1, infoY+1, infoW-2, infoH-2, 0, 0, 1, Texture'Solid');
+				
+				LastInfoX = InfoX;
+				LastInfoY = InfoY;
+				LastInfoW = InfoW;
+				LastInfoH = InfoH;
 			}
 		}
 	}
@@ -869,6 +1006,12 @@ event StyleChanged()
 
 defaultproperties
 {
+     ColorUselessItem=(R=80,G=80,B=80)
+     ColorBadItem=(R=255,G=80,B=80)
+     ColorGoodItem=(R=255,G=255,B=255)
+     PreviewIconSize=(X=42,Y=42)
+     PreviewIconMargin=(X=44,Y=44)
+     
      margin=70.000000
      barLength=82.000000 //MADDERS: Used to be 50, then 62, then 72, but then we cheated like a sumbitch.
      msgLocked="Locked"
