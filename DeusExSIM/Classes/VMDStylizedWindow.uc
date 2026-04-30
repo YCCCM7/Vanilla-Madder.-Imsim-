@@ -3,8 +3,10 @@
 //=============================================================================
 class VMDStylizedWindow extends Window;
 
-var bool bMenuColors, bTranslucent, bBlockReskin, bBlockTranslucency, bMouseHoverSnitch;
+var bool bMenuColors, bTranslucent, bBlockReskin, bBlockTranslucency, bForceDraw, bMouseHoverSnitch;
 var Color colButtonFace, ColBG, ColTitleBG, OverrideColor, BlackColor;
+var Texture ForceDrawTexture;
+
 var DeusExPlayer player;
 
 // ----------------------------------------------------------------------
@@ -30,9 +32,13 @@ event DrawWindow(GC gc)
 {
 	// Draw the textures
 	if (bTranslucent)
+	{
 		gc.SetStyle(DSTY_Translucent);
+	}
 	else
+	{
 		gc.SetStyle(DSTY_Masked);
+	}
 	
 	if (OverrideColor != BlackColor)
 	{
@@ -41,6 +47,11 @@ event DrawWindow(GC gc)
 	else
 	{
 		gc.SetTileColor(colButtonFace);
+	}
+	
+	if (bForceDraw)
+	{
+		gc.DrawTexture(0, 0, Width, Height, 0, 0, ForceDrawTexture);
 	}
 }
 
