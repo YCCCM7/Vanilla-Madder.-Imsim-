@@ -472,7 +472,7 @@ function DrawDefenseAugmentation(GC gc)
 	local float x, y, w, h, mult;
 	local bool bDrawLine;
 
-	if (defenseTarget != None)
+	if ((defenseTarget != None) && (!DefenseTarget.bDeleteMe))
 	{
 		bDrawLine = False;
 
@@ -980,7 +980,7 @@ function DrawTargetAugmentation(GC gc)
 	
 	//MADDERS flags.
 	local bool bShowHealth, FlagWeaponDrawn, FlagGivesAShit, bPickupTagged, bLightValid, bDoorValid, bShowFocuser;
-	local int DroneAlliance;
+	local int DroneAlliance, SkillLevel;
 	local Actor closeTarget, crosshairTarget;
 	local Inventory TItem, LastPickup;
 	local DeusExRootWindow Root;
@@ -991,7 +991,7 @@ function DrawTargetAugmentation(GC gc)
 	
 	local bool BarfRevealed, BarfDamRevealed, BarfDamaged, BarfBreakable;
 	local int BarfThreshold;
-	local float BarfStrength, BarfOrigStrength;
+	local float BarfStrength, BarfOrigStrength, SkillMod;
 	
 	crossColor.R = 255; crossColor.G = 255; crossColor.B = 255;
 	
@@ -1129,9 +1129,25 @@ function DrawTargetAugmentation(GC gc)
 
 				// scale based on screen resolution - default is 640x480
 				mult = FClamp(weapon.currentAccuracy * 80.0 * (width/640.0), corner, 80.0);
-
+				
+				SkillMod = 0.0;
+				if ((VMP != None) && (VMP.SkillSystem != None) && (Weapon.ShouldUseGP2()))
+				{
+					SkillLevel = VMP.SkillSystem.GetSkillLevel(Weapon.GoverningSkill);
+					if (SkillLevel == 0)
+					{
+						SkillMod = 10.0;
+					}
+					else if (SkillLevel == 1)
+					{
+						SkillMod = 5.0;
+					}
+					
+					SkillMod *= (1.0 - Weapon.ModBaseAccuracy);
+				}
+				
 				// make sure it's not too close to the center unless you have a perfect accuracy
-				mult = FMax(mult, corner+2.5); //MADDERS: Used to be 4.
+				mult = FMax(mult, corner + 2.5 + SkillMod); //MADDERS: Used to be 4.
 				if (weapon.currentAccuracy == 0.0)
 					mult = corner;
 
