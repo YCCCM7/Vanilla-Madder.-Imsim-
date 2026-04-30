@@ -176,7 +176,7 @@ function inventory SpawnCopy( Pawn Other )
 		Copy.Tag = Tag;
 		Copy.Event = Event;
 		Copy.Instigator = Other;
-		Ammo(Copy).AmmoAmount = Min(MaxAmmo, AmmoAmount);
+		Ammo(Copy).AmmoAmount = Min(VMDConfigureMaxAmmo(), AmmoAmount);
 		Copy.BecomeItem();
 		Other.AddInventory( Copy );
 		Copy.GotoState('');
@@ -186,7 +186,7 @@ function inventory SpawnCopy( Pawn Other )
 		}
 		else
 		{
-			AmmoAmount -= Min(MaxAmmo, AmmoAmount);
+			AmmoAmount -= Min(VMDConfigureMaxAmmo(), AmmoAmount);
 			if (AmmoAmount <= 0 || DeusExPlayer(Other) == None)
 			{
 				Destroy();
@@ -203,7 +203,7 @@ function inventory SpawnCopy( Pawn Other )
 			Copy.Event = Event;
 			GotoState('Sleeping');
 		}
-		else if (AmmoAmount > MaxAmmo)
+		else if (AmmoAmount > VMDConfigureMaxAmmo())
 		{
 			Copy = spawn(Class,Other,,,rot(0,0,0));
 			Copy.Tag = Tag;
@@ -217,14 +217,14 @@ function inventory SpawnCopy( Pawn Other )
 		Copy.RespawnTime = 0.0;
 		Copy.bHeldItem = true;
 		Copy.GiveTo(Other);
-		Ammo(Copy).AmmoAmount = Min(MaxAmmo, AmmoAmount);
+		Ammo(Copy).AmmoAmount = Min(VMDConfigureMaxAmmo(), AmmoAmount);
 		
-		if ((!Level.Game.ShouldRespawn(self)) && (AmmoAmount > MaxAmmo))
+		if ((!Level.Game.ShouldRespawn(self)) && (AmmoAmount > VMDConfigureMaxAmmo()))
 		{
-			AmmoAmount -= MaxAmmo;
+			AmmoAmount -= VMDConfigureMaxAmmo();
 			if (DeusExPlayer(Other) != None)
 			{
-				class'VMDStaticFunctions'.Static.AddReceivedItem(DeusExPlayer(Other), Self, MaxAmmo, true);
+				class'VMDStaticFunctions'.Static.AddReceivedItem(DeusExPlayer(Other), Self, VMDConfigureMaxAmmo(), true);
 			}
 			else
 			{
