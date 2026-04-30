@@ -31,6 +31,8 @@ class VMDSimSoundImports extends VMDSimImportsParent abstract;
 #exec AUDIO IMPORT FILE="Sounds\HazmatSuitLoop.wav" NAME="VMDHazmatSuitLoop" GROUP="Pickup"
 #exec AUDIO IMPORT FILE="Sounds\ZymeSnort.wav" NAME="ZymeSnort" GROUP="Pickup"
 
+#exec AUDIO IMPORT FILE="Sounds\CaughtStealing.wav" NAME="CaughtStealing" GROUP="Generic"
+
 #exec AUDIO IMPORT FILE="Sounds\DodgeRollFaded.wav" NAME="DodgeRoll" GROUP="Player"
 
 #exec AUDIO IMPORT FILE="Sounds\RollCooldownReset.wav" NAME="RollCooldownReset" GROUP="Player"
@@ -54,6 +56,16 @@ class VMDSimSoundImports extends VMDSimImportsParent abstract;
 #exec AUDIO IMPORT FILE="Sounds\BloodSmellIncrease.wav" NAME="BloodSmellIncrease" GROUP="Generic"
 #exec AUDIO IMPORT FILE="Sounds\BloodSmellDecreaseSmall.wav" NAME="BloodSmellDecreaseSmall" GROUP="Generic"
 #exec AUDIO IMPORT FILE="Sounds\BloodSmellDecrease.wav" NAME="BloodSmellDecrease" GROUP="Generic"
+
+#exec AUDIO IMPORT FILE="Sounds\SmokeSmellIncreaseSmall.wav" NAME="SmokeSmellIncreaseSmall" GROUP="Generic"
+#exec AUDIO IMPORT FILE="Sounds\SmokeSmellIncreaseLarge.wav" NAME="SmokeSmellIncrease" GROUP="Generic"
+#exec AUDIO IMPORT FILE="Sounds\SmokeSmellDecreaseSmall.wav" NAME="SmokeSmellDecreaseSmall" GROUP="Generic"
+#exec AUDIO IMPORT FILE="Sounds\SmokeSmellDecreaseLarge.wav" NAME="SmokeSmellDecrease" GROUP="Generic"
+
+#exec AUDIO IMPORT FILE="Sounds\ZymeSmellIncreaseSmall.wav" NAME="ZymeSmellIncrease" GROUP="Generic"
+#exec AUDIO IMPORT FILE="Sounds\ZymeSmellDecreaseSmall.wav" NAME="ZymeSmellDecrease" GROUP="Generic"
+
+#exec AUDIO IMPORT FILE="Sounds\KickAddiction.wav" NAME="KickAddiction" GROUP="Generic"
 
 #exec AUDIO IMPORT FILE="Sounds\MechanicalCrafting03.wav" NAME="MechanicalCrafting" GROUP="Ambient"
 #exec AUDIO IMPORT FILE="Sounds\MechanicalCrafting03Mini.wav" NAME="MechanicalCraftingMini" GROUP="Ambient"
@@ -87,6 +99,8 @@ class VMDSimSoundImports extends VMDSimImportsParent abstract;
 
 #exec AUDIO IMPORT FILE="Sounds\PortalOpen.wav" NAME="VMDPortalOpen" GROUP="Generic"
 #exec AUDIO IMPORT FILE="Sounds\PortalClose.wav" NAME="VMDPortalClose" GROUP="Generic"
+
+#exec AUDIO IMPORT FILE="Sounds\CondemnedSaveGame.wav" NAME="CondemnedSaveGame" GROUP="Generic"
 
 defaultproperties
 {
