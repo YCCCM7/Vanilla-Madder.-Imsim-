@@ -29,7 +29,7 @@ function VMDAddStimEffect(VMDBufferPlayer VMP)
 	if (CSA == None)
 	{
 		CSA = Spawn(class'CombatStimAura');
-		CSA.Frob(VMP, None);
+		CSA.GiveTo(VMP);
 		CSA.Activate();
 	}
 	else
@@ -62,7 +62,7 @@ function VMDAddNPCStimEffect(VMDBufferPawn VMBP)
 	if (CSA == None)
 	{
 		CSA = Spawn(class'CombatStimAura');
-		CSA.Frob(VMBP, None);
+		CSA.GiveTo(VMBP);
 		CSA.Activate();
 	}
 	else
