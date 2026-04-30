@@ -26,6 +26,7 @@ function OpenControllerAugWindow(DeusExPlayer DXP)
 	local OATMenuAugsSelector TarWindow;
 	
 	if (DXP == None) return;
+	if (DXP.RestrictInput()) return;
 	
   	Root = DeusExRootWindow(DXP.RootWindow);
     	if (Root != None)
