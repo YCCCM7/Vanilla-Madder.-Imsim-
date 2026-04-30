@@ -175,7 +175,7 @@ function bool VMDHasActivationObjection()
 	//NOTE: +1.0 is float compensation.
 	if ((DeusExPlayer(Owner) != None) && (DeusExPlayer(Owner).Energy+1.0 >= DeusExPlayer(Owner).EnergyMax))
 	{
-		if (MedicalBot(DeusExPlayer(Owner).FrobTarget) == None || VMDHasSkillAugment('MedicineWraparound'))
+		if (MedicalBot(DeusExPlayer(Owner).FrobTarget) == None || !VMDHasSkillAugment('MedicineWraparound'))
 		{
 			DeusExPlayer(Owner).ClientMessage(MsgFullyCharged);
 			return true;
