@@ -62,7 +62,10 @@ function VMDSignalDamageTaken(int Damage, name DamageType, vector HitLocation, b
 	//MADDERS: Don't do this for now.
 	if (bCheckOnly) return;
 	
-	bAugmentReduction = VMDHasSkillAugment('EnviroDurability');
+	if (VMDBufferPlayer(Owner) != None)
+	{
+		bAugmentReduction = VMDHasSkillAugment('EnviroDurability');
+	}
 	
 	switch(DamageType)
 	{
