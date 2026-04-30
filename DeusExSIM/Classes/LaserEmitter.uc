@@ -44,7 +44,14 @@ function CalcTrace(float deltaTime)
 			}
 			else
 			{
-				HitActor = target;
+				if (VMDCorpseBlocker(Target) != None)
+				{
+					HitActor = VMDCorpseBlocker(Target).Owner;
+				}
+				else
+				{
+					HitActor = target;
+				}
 				break;
 			}
 		}
