@@ -167,7 +167,7 @@ defaultproperties
      BoltStartSeq=ReloadBegin
      BoltDelaySeq=Reload
      BoltEndSeq=ReloadEnd
-     BoltActionRate=1.250000
+     BoltActionRate=1.100000
      ClipsLabel="MAGS"
      
      //MADDERS: We're nerfing our accurate range, since it's way too good with falloff.
