@@ -1163,7 +1163,7 @@ function GP2RemoveAimPacket(int TargetIndex)
 function GP2AddRecoilPacket()
 {
 	local int SkillLevel;
-	local float BaseRecoil, FactoredRecoil, Recoil, RecoilResistance, RecoilResisted,
+	local float BaseRecoil, DefaultRecoil, FactoredRecoil, Recoil, RecoilResistance, RecoilResisted,
 		UseRecoilX, UseRecoilY, VirtualMass, VirtualRecoil;
 	local Rotator TRot;
 	
@@ -1171,6 +1171,17 @@ function GP2AddRecoilPacket()
 	RecoilResistance = (VirtualMass * VirtualMass) * 0.1;
 	
 	BaseRecoil = RecoilStrength;
+	//MADDERS, 4/6/26: Cludge #2, this time for stealth pistol recoil force.
+	if (WeaponStealthPistol(Self) != None)
+	{
+		BaseRecoil += 0.4;
+	}
+	
+	DefaultRecoil = Default.RecoilStrength;
+	if (WeaponStealthPistol(Self) != None)
+	{
+		DefaultRecoil += 0.4;
+	}
 	VirtualRecoil = (Default.RecoilStrength * VMDGetRecoilMultX()) + (Default.RecoilStrength * VMDGetRecoilMultY());
 	VirtualRecoil *= 0.06125;
 	RecoilResistanceSpent += VirtualRecoil;
@@ -1899,9 +1910,12 @@ auto state Pickup
 		}
 		
 		//MADDERS, 10/26/22: Post-engine stuff.
-		SetLocation(Pawn(Other).Location);
-		SetPhysics(PHYS_Interpolating);
-		Velocity = vect(0,0,0);	// Prevent items with momentum from falling out of world.
+		if (Pawn(Other) == Owner)
+		{
+			SetLocation(Pawn(Other).Location);
+			SetPhysics(PHYS_Interpolating);
+			Velocity = vect(0,0,0);	// Prevent items with momentum from falling out of world.
+		}
 	}
 	
 	// Landed on ground.
@@ -1962,7 +1976,7 @@ function string VMDGetItemName()
 	
 	TName = ItemName;
 	TShort = GetPropertyText("ShortName");
-	if ((VMDWeaponIsCustomized()) && (TShort != ""))
+	if ((VMDWeaponIsCustomized() || Carcass(Owner) != None) && TShort != "")
 	{
 		TName = TShort;
 	}
@@ -3481,6 +3495,12 @@ function bool VMDIsGrenadeWeapon()
 	return ((bHandToHand) && (!bInstantHit) && (class<ThrownProjectile>(ProjectileClass) != None) && (class<ThrownProjectile>(ProjectileClass).Default.bExplodes));
 }
 
+function bool VMDNeedsGrenadeTalent()
+{
+	return (VMDIsThrownWeapon() && (VMDIsWeaponName("LAM") || VMDIsWeaponName("EMPGrenade")
+		|| VMDIsWeaponName("GasGrenade") || VMDIsWeaponName("NanoVirusGrenadeGrenade")));
+}
+
 function VMDFireHook(optional float Value)
 {
 	local bool bAmmoEmpty;
@@ -4032,12 +4052,6 @@ function float VMDGetCorrectHitDamage( float In )
 		}
 	}
 	
-	//MADDERS, 11/12/25: Dual wielding lowers melee damage per hit, to counter attack frequency.
-	if ((VMDIsMeleeWeapon()) && (DualWieldPartner != None))
-	{
-		In *= 0.75;
-	}
-	
 	//MADDERS, 3/19/23: 
 	if (Ammo20mm(AmmoType) != None)
 	{
@@ -4061,6 +4075,12 @@ function float VMDGetScaledDamage( float In, optional Float CustomMult )
 	if (CustomMult == 0.0)
 	{
 		CustomMult = VMDGetWeaponSkill("DAMAGE");
+	}
+	
+	//MADDERS, 11/12/25: Dual wielding lowers melee damage per hit, to counter attack frequency.
+	if ((VMDIsMeleeWeapon()) && (DualWieldPartner != None))
+	{
+		CustomMult *= 0.75;
 	}
 	
 	if (AmmoDamageMultiplier > 0)
@@ -4493,7 +4513,8 @@ simulated function VMDShellProcessTraceHit(Actor Other, Vector HitLocation, Vect
 	
 	if (Other != None)
 	{
-		FDamage = VMDGetCorrectHitDamage(HitDamage);
+		//FDamage = VMDGetCorrectHitDamage(HitDamage);
+		FDamage = VMDGetScaledDamage(HitDamage);
 		if (Other == Level || Mover(Other) != None)
 		{
 			bValidEffectHit = true;
@@ -8442,7 +8463,7 @@ simulated function bool ClientFire( float value )
 					ReloadAmmo();
 				}
 			}
-			VMDPlaySimSound( Misc1Sound, SLOT_None, TransientSoundVolume * 2.0, 1024 );		// play dry fire sound
+			VMDPlaySimSound( Misc1Sound, SLOT_None, TransientSoundVolume * 2.0, 1024, VMDGetMiscPitch() );		// play dry fire sound
 		}
 	}
 	else
@@ -8458,7 +8479,7 @@ simulated function bool ClientFire( float value )
 				ReloadAmmo();
 			}
 		}
-		VMDPlaySimSound( Misc1Sound, SLOT_None, TransientSoundVolume * 2.0, 1024 );		// play dry fire sound
+		VMDPlaySimSound( Misc1Sound, SLOT_None, TransientSoundVolume * 2.0, 1024, VMDGetMiscPitch() );		// play dry fire sound
 	}
 	return true;
 }
@@ -8585,14 +8606,14 @@ function Fire(float Value)
 		}
 		else
 		{
-			VMDPlaySimSound( Misc1Sound, SLOT_None, sndVolume, 1024 );		// play dry fire sound
+			VMDPlaySimSound( Misc1Sound, SLOT_None, sndVolume, 1024, VMDGetMiscPitch() );		// play dry fire sound
 		}
 	}
 	else
 	{
 		//MADDERS: Make sure we reload on dryfire, if we're an NPC.
 		if (ScriptedPawn(Owner) != None) ReloadAmmo();
-		VMDPlaySimSound( Misc1Sound, SLOT_None, sndVolume, 1024 );		// play dry fire sound
+		VMDPlaySimSound( Misc1Sound, SLOT_None, sndVolume, 1024, VMDGetMiscPitch() );		// play dry fire sound
 	}
 
 	// Update ammo count on object belt
@@ -8831,23 +8852,48 @@ simulated function PlayIdleAnim()
 
 	if (bZoomed || bNearWall)
 		return;
-
-	rnd = FRand();
-
-	if (rnd < 0.1)
+	
+	if (ShouldUseGP2())
 	{
-		if (HasAnim('Idle1'))
-			PlayAnim('Idle1',,0.1);
+		PlayAnim('Still',,0.1);
 	}
-	else if (rnd < 0.2)
-	{
-		if (HasAnim('Idle2'))
-			PlayAnim('Idle2',,0.1);
-	}
-	else if (rnd < 0.3)
-	{
-		if (HasAnim('Idle3'))
-			PlayAnim('Idle3',,0.1);
+	else
+	{	
+		rnd = FRand();
+		
+		if (rnd < 0.1)
+		{
+			if (HasAnim('Idle1'))
+			{
+				PlayAnim('Idle1',,0.1);
+			}
+			else
+			{
+				PlayAnim('Still',,0.1);
+			}
+		}
+		else if (rnd < 0.2)
+		{
+			if (HasAnim('Idle2'))
+			{
+				PlayAnim('Idle2',,0.1);
+			}
+			else
+			{
+				PlayAnim('Still',,0.1);
+			}
+		}
+		else if (rnd < 0.3)
+		{
+			if (HasAnim('Idle3'))
+			{
+				PlayAnim('Idle3',,0.1);
+			}
+			else
+			{
+				PlayAnim('Still',,0.1);
+			}
+		}
 	}
 }
 
@@ -10795,9 +10841,13 @@ simulated function bool UpdateInfo(Object winObject)
 		CustomMult *= AmmoDamageMultiplier;
 	}
 	//str = VMDFormatFloatString(dmg*2*CustomMult, 0.1, "Damage Mod");
-	str = VMDFormatFloatString((float(HitDamage) + GetWM2FloatDamage()) * 2, 0.1, "Damage Mod");
+	str = VMDFormatFloatString((dmg + GetWM2FloatDamage()) * 2, 0.1, "Damage Mod");
 	
 	mod = VMDGetWeaponSkill("DAMAGE"); //1.0 - GetWeaponSkill();
+	if ((VMDIsMeleeWeapon()) && (DualWieldPartner != None))
+	{
+		Mod *= 0.75;
+	}
 	
 	if (mod != 1.0)
 	{
@@ -10963,6 +11013,11 @@ simulated function bool UpdateInfo(Object winObject)
 	
 	ARM = 1.0;
 	if ((GoverningSkill == class'SkillWeaponPistol') && (VMDHasSkillAugment('PistolScope')))
+	{
+		ARM = 1.35;
+	}
+	//MADDERS, 5/27/23: Cut taser slugs the same deal as crossbow darts.
+	if ((ProjectileClass == class'TaserSlug') && (VMDHasSkillAugment('RifleAltAmmos')))
 	{
 		ARM = 1.35;
 	}
@@ -11345,6 +11400,11 @@ simulated function bool HasRangeMod()
 	
 	ARM = 1.0;
 	if ((GoverningSkill == class'SkillWeaponPistol') && (VMDHasSkillAugment('PistolScope')))
+	{
+		ARM = 1.35;
+	}
+	//MADDERS, 5/27/23: Cut taser slugs the same deal as crossbow darts.
+	if ((ProjectileClass == class'TaserSlug') && (VMDHasSkillAugment('RifleAltAmmos')))
 	{
 		ARM = 1.35;
 	}
@@ -12299,9 +12359,20 @@ Begin:
 	bFiring = False;
 	if (!bNearWall)
 	{
-		if (HasAnim('Idle1'))
+		if (ShouldUseGP2())
 		{
-			PlayAnim('Idle1',,0.1);
+			PlayAnim('Still',,0.1);
+		}
+		else
+		{
+			if (HasAnim('Idle1'))
+			{
+				PlayAnim('Idle1',,0.1);
+			}
+			else
+			{
+				PlayAnim('Still',,0.1);
+			}
 		}
 	}
 	SetTimer(3.0, True);
@@ -12440,9 +12511,20 @@ Begin:
 	{
 		if (!bNearWall)
 		{
-			if (HasAnim('Idle1'))
+			if (ShouldUseGP2())
 			{
-				PlayAnim('Idle1',,0.1);
+				PlayAnim('Still',,0.1);
+			}
+			else
+			{
+				if (HasAnim('Idle1'))
+				{
+					PlayAnim('Idle1',,0.1);
+				}
+				else
+				{
+					PlayAnim('Still',,0.1);
+				}
 			}
 		}
 		SetTimer(3.0, True);
