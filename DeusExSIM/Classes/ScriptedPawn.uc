@@ -715,7 +715,7 @@ function InitializeInventory()
 					//MADDERS, 2/25/25: Nerf ammo count here.
 					if (WeaponHideAGun(Weapons[i]) != None)
 					{
-						Weapons[i].AmmoType.AmmoAmount = 2;
+						Weapons[i].AmmoType.AmmoAmount = 1;
 					}
 					else
 					{
@@ -14886,7 +14886,7 @@ State Fleeing
 				{
 					//MADDERS, 8/14/24: Don't take ladders TOWARDS enemies, you dingus. Very bad.
 					TPoint = VMBP.VMDFindNearestLadder();
-					if ((TPoint != None) && (VSize(TPoint.OppositePoint.Location - Enemy.Location) > (VSize(Location - Enemy.Location))))
+					if ((TPoint != None) && (VSize(TPoint.OppositePoint.Location - Enemy.Location) > (VSize(Location - Enemy.Location))) && (!TPoint.Region.Zone.bWaterZone))
 					{
 						MoveTarget = GetNextWaypoint(TPoint);
 						if (MoveTarget != None)
