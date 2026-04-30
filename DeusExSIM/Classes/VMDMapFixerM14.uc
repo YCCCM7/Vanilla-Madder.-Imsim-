@@ -242,6 +242,15 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				}
 			}
 			
+			for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
+			{
+				SP = ScriptedPawn(TPawn);
+				if (BobPage(SP) != None)
+				{
+					DumbAllReactions(SP);
+				}
+			}
+			
 			if (!bRevisionMapSet)
 			{
 			}
