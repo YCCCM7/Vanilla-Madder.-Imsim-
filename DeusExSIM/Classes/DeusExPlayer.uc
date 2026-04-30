@@ -11222,16 +11222,16 @@ function bool InConversation()
 
 function bool CanStartConversation()
 {
-	if	(((conPlay != None) && (conPlay.CanInterrupt() == False)) ||
-		((conPlay != None) && (conPlay.con.bFirstPerson != True)) ||
-		 (( bForceDuck == True ) && ((HealthLegLeft > 0) || (HealthLegRight > 0))) ||
-		 ( IsInState('Dying') ) ||
-		 ( IsInState('PlayerSwimming') ) ||  
-		 ( IsInState('CheatFlying') ) ||
-		 ( IsInState('Interpolating') ) || 
-		 ( Physics == PHYS_Falling ) || 
-		 ( Level.bPlayersOnly ) ||
-	     (!DeusExRootWindow(rootWindow).CanStartConversation()))
+	if	((conPlay != None && conPlay.CanInterrupt() == False) ||
+		(ConPlay != None && conPlay.con.bFirstPerson != True) ||
+		(bForceDuck == True && (HealthLegLeft > 0 || HealthLegRight > 0)) ||
+		IsInState('Dying') ||
+		IsInState('PlayerSwimming') ||  
+		IsInState('CheatFlying') ||
+		IsInState('Interpolating') || 
+		Physics == PHYS_Falling || 
+		Level.bPlayersOnly ||
+	     	!DeusExRootWindow(rootWindow).CanStartConversation())
 		return False;
 	else	
 		return True;
@@ -15500,8 +15500,8 @@ function CreateColorThemeManager()
 		// Add all default themes.
 
 		// Menus
-		ThemeManager.AddTheme(Class'ColorThemeMenu_VMDPhase1');
 		ThemeManager.AddTheme(Class'ColorThemeMenu_VMDPhase2');
+		ThemeManager.AddTheme(Class'ColorThemeMenu_VMDPhase1');
 		ThemeManager.AddTheme(Class'ColorThemeMenu_Default');
 		ThemeManager.AddTheme(Class'ColorThemeMenu_BlueAndGold');
 		ThemeManager.AddTheme(Class'ColorThemeMenu_CoolGreen');
@@ -15536,8 +15536,8 @@ function CreateColorThemeManager()
 		//ThemeManager.AddTheme(Class'ColorThemeMenu_VMD'); //Emergency fallback?
 
 		// HUD
-		ThemeManager.AddTheme(Class'ColorThemeHUD_VMDPhase1');
 		ThemeManager.AddTheme(Class'ColorThemeHUD_VMDPhase2');
+		ThemeManager.AddTheme(Class'ColorThemeHUD_VMDPhase1');
 		ThemeManager.AddTheme(Class'ColorThemeHUD_Default');
 		ThemeManager.AddTheme(Class'ColorThemeHUD_Amber');
 		ThemeManager.AddTheme(Class'ColorThemeHUD_Cops');
@@ -15566,10 +15566,10 @@ function CreateColorThemeManager()
 	}
 	else
 	{
-		ThemeManager.AddTheme(class'ColorThemeMenu_VMDPhase1');
-		ThemeManager.AddTheme(class'ColorThemeHUD_VMDPhase1');
 		ThemeManager.AddTheme(class'ColorThemeMenu_VMDPhase2');
 		ThemeManager.AddTheme(class'ColorThemeHUD_VMDPhase2');
+		ThemeManager.AddTheme(class'ColorThemeMenu_VMDPhase1');
+		ThemeManager.AddTheme(class'ColorThemeHUD_VMDPhase1');
 	}
 }
 
