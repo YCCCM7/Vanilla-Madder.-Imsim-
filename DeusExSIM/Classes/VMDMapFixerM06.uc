@@ -538,8 +538,8 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				SP = ScriptedPawn(TPawn);
 				if (Bartender(SP) != None)
 				{
-					SP.bFearHacking = true;
-					SP.bHateHacking = true;
+					//SP.bFearHacking = true;
+					//SP.bHateHacking = true;
 				}
 			}
 		break;
