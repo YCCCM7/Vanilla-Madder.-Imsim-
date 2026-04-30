@@ -5320,13 +5320,12 @@ function float VMDConfigureAimModifier()
 {
  	local float TAdd;
  	
-	if (IsInState('PlayerWalking'))
+	if ((IsInState('PlayerWalking')) && (Physics != PHYS_Falling))
 	{
  		TAdd = 0.05; //Balance the equation.
  		if ((bDuck == 1) && (!bForceDuck || HealthLegLeft > 0 || HealthLegRight > 0)) TAdd -= 0.15; //MADDERS: Provide a boost for crouch shooting!
  	}
-	
-	if (IsInState('PlayerSwimming'))
+	eles if (IsInState('PlayerSwimming'))
 	{
 		if (HasSkillAugment("SwimmingDrowningRate"))
 		{
@@ -6042,10 +6041,7 @@ function RegisterMissionUpdate()
  	{
   		if ((AddictionStates[i] > 0) && (AddictionKickTimers[i] <= 0))
   		{
-   			AddictionStates[i] = 0;
-			AddictionKickTimers[i] = 0;
    			CureAddiction(i);
-   			ClientMessage(SprintF(MsgKickedHabit, GetSubstanceName(i)));
   		}
   		else if (AddictionStates[i] > 0)
   		{
@@ -7989,7 +7985,7 @@ function String GetMissionLocation()
   		return LI.MissionLocation;
  	}
  	
- 	return "Uknown Location";
+ 	return "Unknown Location";
 }
 
 function BigClientMessage(string S)

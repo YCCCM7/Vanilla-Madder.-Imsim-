@@ -105,7 +105,6 @@ defaultproperties
      GrimeRateMult=1.250000
      
      RecoilStrength=1.400000
-     AimDecayMult=0.000000 //Don't actually decay aim on this one during firing.
      RecoilDecayRate=7.000000
      
      RecoilIndices(0)=(X=10.000000,Y=-45.000000)

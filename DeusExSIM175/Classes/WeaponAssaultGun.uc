@@ -235,7 +235,7 @@ defaultproperties
      largeIconHeight=65
      invSlotsX=2
      invSlotsY=2
-     Description="The 7.62x51mm assault rifle is designed for close-quarters combat, utilizing a shortened barrel and 'bullpup' design for increased maneuverability. An additional underhand 20mm HE launcher increases the rifle's effectiveness against a variety of targets."
+     Description="The 7.62x28mm assault rifle is designed for close-quarters combat, utilizing a shortened barrel and 'bullpup' design for increased maneuverability. An additional underhand 20mm HE launcher increases the rifle's effectiveness against a variety of targets."
      beltDescription="ASSAULT"
      Mesh=LodMesh'DeusExItems.AssaultGunPickup'
      CollisionRadius=15.000000

@@ -3354,6 +3354,15 @@ function CommitMapFixing()
 								ATur.bActive = true;
 							}
 						}
+						
+						forEach AllActors(class'ScriptedPawn', SP)
+						{
+							if (BobPage(SP) != None)
+							{
+								DumbAllReactions(SP);
+							}
+						}
+						
 						CreateHallucination(vect(1878, 6436, -3083), 6, false);
 					}
 				break;
