@@ -925,6 +925,23 @@ function CommitNakedSolutionNerfing()
 									}
 								}
 							break;
+							case 22: //Lock vent to medbot and repairbot
+								if (FakeFRand() < TFactor)
+								{
+									if (!DeusExMover(TAct).bLocked)
+									{
+										DeusExMover(TAct).bLocked = true;
+										DeusExMover(TAct).bPickable = true;
+										DeusExMover(TAct).LockStrength = 0.45;
+									}
+									if (!DeusExMover(TAct).bBreakable)
+									{
+										DeusExMover(TAct).bBreakable = true;
+										DeusExMover(TAct).MinDamageThreshold = 45;
+										SetMoverFragmentType(DeusExMover(TAct), "Metal");
+									}
+								}
+							break;
 						}
 					}
 					else if (CrateExplosiveSmall(TAct) != None)
