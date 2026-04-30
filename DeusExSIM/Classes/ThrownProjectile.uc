@@ -910,7 +910,7 @@ function ProcessVMDChanges()
 			bExplodeForAnything = True;
 		break;
 		default:
-			Log("MAP NAME FOR LAM?"@class'VMDStaticFunctions'.Static.VMDGetMapName(Self));
+			//Log("MAP NAME FOR LAM?"@class'VMDStaticFunctions'.Static.VMDGetMapName(Self));
 		break;
 	}
 }
