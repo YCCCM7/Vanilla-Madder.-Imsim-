@@ -7,6 +7,8 @@ class Containers extends VMDBufferDeco
 var() int numThings;
 var() bool bGenerateTrash;
 
+var float ChemMult, ScrapMult; //MADDERS, 4/20/25: Only used temporarily.
+
 //
 // copied from Engine.Decoration
 //
@@ -149,6 +151,14 @@ simulated function Frag(class<fragment> FragType, vector Momentum, float DSize, 
 					//MADDERS: Only swap out pickups based on the parent crate, and not their own seed.
 					//This stops non-linear replacement locations from occuring.
 					DeusExPickup(Dropped).VMDAttemptCrateSwap(StoredSeed);
+					if (VMDChemicals(Dropped) != None)
+					{
+						VMDChemicals(Dropped).NumCopies = VMDChemicals(Dropped).NumCopies * ChemMult;
+					}
+					if (VMDScrapMetal(Dropped) != None)
+					{
+						VMDScrapMetal(Dropped).NumCopies = VMDScrapMetal(Dropped).NumCopies * ScrapMult;
+					}
 				}
 				if (inventory(dropped) != None)
 				{
@@ -295,6 +305,19 @@ function VMDLootSwapContents()
 					case 'AmmoNapalm':
 					case 'AmmoPepper':
 					case 'AmmoPlasma':
+						TCon = class'VMDChemicals';
+					break;
+					
+					//MADDERS, 4/20/26: Nerf for Revision smuggler.
+					case 'Flare':
+					case 'Cigarettes':
+					case 'Liquor40Oz':
+					case 'LiquorBottle':
+					case 'WineBottle':
+						if (NumThings > 1)
+						{
+							ChemMult = 0.3;
+						}
 						TCon = class'VMDChemicals';
 					break;
 					
