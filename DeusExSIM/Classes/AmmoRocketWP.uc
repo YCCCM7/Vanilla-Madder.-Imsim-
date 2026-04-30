@@ -21,20 +21,20 @@ function ProcessVMDChanges()
 	VMP = VMDBufferPlayer(GetPlayerPawn());
 	if ((VMP != None) && (Owner == None))
 	{
-		AltSeed[0] = class'VMDStaticFunctions'.Static.DeriveActorSeed(Self, 5, True);
-		AltSeed[1] = class'VMDStaticFunctions'.Static.DeriveActorSeed(Self, 3, True);
-		AltSeed[2] = class'VMDStaticFunctions'.Static.DeriveActorSeed(Self, 2, True);
+		AltSeed[0] = class'VMDStaticFunctions'.Static.DeriveActorSeed(Self, 7, True);
+		AltSeed[1] = class'VMDStaticFunctions'.Static.DeriveActorSeed(Self, 5, True);
+		AltSeed[2] = class'VMDStaticFunctions'.Static.DeriveActorSeed(Self, 3, True);
 		if (class'VMDStaticFunctions'.Static.VMDUseDifficultyModifier(VMP, "Loot Swap") || class'VMDStaticFunctions'.Static.VMDUseDifficultyModifier(VMP, "Loot Deletion"))
 		{
-			if ((AltSeed[1] == 2) && (VMP.SavedLootSwapSeverity > 0))
+			if ((AltSeed[1] == 4) && (VMP.SavedLootSwapSeverity > 0))
 			{
 				bTripped = true;
 			}
-			if ((AltSeed[1] == 4) && (VMP.SavedLootSwapSeverity > 1))
+			if ((AltSeed[1] == 3) && (VMP.SavedLootSwapSeverity > 1))
 			{
 				bTripped = true;
 			}
-			if ((AltSeed[2] == 2) && (VMP.SavedLootSwapSeverity > 2))
+			if ((AltSeed[2] == 1) && (VMP.SavedLootSwapSeverity > 2))
 			{
 				bTripped = true;
 			}
