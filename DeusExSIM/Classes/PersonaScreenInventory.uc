@@ -1040,22 +1040,24 @@ function SelectObjectBeltItem(Inventory item, bool bNewToggle)
 
 function UseSelectedItem()
 {
-	local Inventory inv;
 	local int numCopies;
+	local DeusExWeapon DXW;
+	local Inventory inv;
 
 	inv = Inventory(selectedItem.GetClientObject());
 
 	if ((inv != None) && (Player != None))
 	{
-		if ((DeusExWeapon(Inv) != None) && (DeusExWeapon(Inv).DualWieldPartner != None))
+		DXW = DeusExWeapon(Inv);
+		if ((DXW != None) && (DXW.DualWieldPartner != None) && (DXW.DualWieldPartner.DualWieldPartner == DXW))
 		{
-			DeusExWeapon(Inv).GP2UnlinkDualWieldPartner();
+			DXW.GP2UnlinkDualWieldPartner();
 			EnableButtons();
 			return;
 		}
-		if ((DeusExWeapon(Inv) != None) && (DeusExWeapon(Inv).ShouldUseWM2()))
+		if ((DXW != None) && (DXW.ShouldUseWM2()))
 		{
-			DeusExWeapon(Inv).InvokeWM2Window(Player, DeusExWeapon(Inv));
+			DXW.InvokeWM2Window(Player, DXW);
 			return;
 		}
 		
@@ -1514,6 +1516,7 @@ function ClearSlotItem(Inventory item)
 
 function EnableButtons()
 {
+	local DeusExWeapon DXW;
 	local Inventory inv;
 
 	// Make sure all the buttons exist!
@@ -1535,8 +1538,9 @@ function EnableButtons()
 		btnUse.EnableWindow();
 		btnUse.SetButtonText(UseButtonLabel);
 		btnDrop.EnableWindow();
-
+		
 		inv = Inventory(selectedItem.GetClientObject());
+		DXW = DeusExWeapon(Inv);
 
 		if (inv != None)
 		{
@@ -1588,13 +1592,13 @@ function EnableButtons()
 			// If this is a weapon, check to see if this item has more than 
 			// one type of ammo in the player's inventory that can be
 			// equipped.  If so, enable the "AMMO" button.
-			if (inv.IsA('DeusExWeapon'))
+			if (DXW != None)
 			{
-				if ((DeusExWeapon(Inv).DualWieldPartner != None) && (DeusExWeapon(Inv).DualWieldPartner.DualWieldPartner != None))
+				if ((DXW.DualWieldPartner != None) && (DXW.DualWieldPartner.DualWieldPartner == DXW))
 				{
 					BtnUse.SetButtonText(UnlinkWeaponLabel);
 				}
-				else if (DeusExWeapon(Inv).ShouldUseWM2())
+				else if (DXW.ShouldUseWM2())
 				{
 					BtnUse.SetButtonText(ModWeaponLabel);
 				}
@@ -1604,7 +1608,7 @@ function EnableButtons()
 					btnUse.SetButtonText(UseButtonLabel);
 				}
 				
-				if ( DeusExWeapon(inv).NumAmmoTypesAvailable() < 2 )
+				if ( DXW.NumAmmoTypesAvailable() < 2 )
 				{
 					btnChangeAmmo.DisableWindow();
 				}
