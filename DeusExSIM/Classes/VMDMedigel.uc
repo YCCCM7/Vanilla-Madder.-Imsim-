@@ -36,7 +36,7 @@ function VMDAddMedigelEffect(VMDBufferPlayer VMP)
 	MGA = Spawn(class'MedigelAura');
 	if (MGA != None)
 	{
-		MGA.Frob(VMP, None);
+		MGA.GiveTo(VMP);
 		MGA.Activate();
 		
 		if (VMP.HeadRegion.Zone.bWaterZone)
@@ -75,7 +75,7 @@ function VMDAddNPCMedigelEffect(VMDBufferPawn VMBP)
 	MGA = Spawn(class'MedigelAura');
 	if (MGA != None)
 	{
-		MGA.Frob(VMBP, None);
+		MGA.GiveTo(VMBP);
 		MGA.Activate();
 		
 		if (VMBP.HeadRegion.Zone.bWaterZone)
