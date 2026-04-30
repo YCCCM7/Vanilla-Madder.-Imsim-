@@ -3505,7 +3505,7 @@ function bool AddToInitialInventory(class<Inventory> NewClass, int NewCount, opt
 				}
 				else if (WeaponHideAGun(Inv) != None)
 				{
-					WeaponHideAGun(Inv).PickupAmmoCount = 2;
+					WeaponHideAGun(Inv).PickupAmmoCount = 1;
 				}
 				
 				if (DeusExAmmo(Inv) != None)
