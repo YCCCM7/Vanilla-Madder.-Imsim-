@@ -38,8 +38,16 @@ function InvokeCrime()
 
 function InvokeRadialAnger()
 {
- 	local VMDBufferPawn VP;
+	local float GMult, TRand;
+	local VMDBufferPawn VP;
  	
+	GMult = 1.0;
+	if ((Level != None) && (Level.Game != None)) GMult = Level.Game.GameSpeed;
+	TRand = 1.0 * GMult;
+	
+	Player.PlaySound(Sound'CaughtStealing', SLOT_Interface, 15.0,, 2048, TRand);
+	Player.PlaySound(Sound'CaughtStealing', SLOT_Interact, 15.0,, 2048, TRand);
+	
  	//Always enrage the offended party, and get them angry 2x as fast!
  	Pawn.IncreaseAgitation(Player, 1);
 	Pawn.SwitchToBestWeapon();
