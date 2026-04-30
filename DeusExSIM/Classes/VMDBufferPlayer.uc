@@ -329,7 +329,7 @@ var localized string MutationsMapTip;
 //!!!!!!!!!!!!!!!!!!!!!!!!
 //12/15/21: CRAFTING!
 var travel int CurScrap, CurChemicals;
-var int MaxScrap, MaxChemicals;
+var travel int MaxScrap, MaxChemicals;
 
 var travel string LastMedicalBreakdown, LastMechanicalBreakdown;
 
@@ -9145,7 +9145,7 @@ function float VMDConfigureAimModifier()
 {
  	local float TAdd, TMult;
  	
-	if (IsInState('PlayerWalking'))
+	if ((IsInState('PlayerWalking')) && (Physics != PHYS_Falling))
 	{
 		if (bUseGunplayVersionTwo)
 		{
@@ -9174,8 +9174,7 @@ function float VMDConfigureAimModifier()
 			}
 		}
  	}
-	
-	if (IsInState('PlayerSwimming'))
+	else if (IsInState('PlayerSwimming'))
 	{
 		if (HasSkillAugment('SwimmingDrowningRate'))
 		{
@@ -9532,6 +9531,7 @@ function CureAddiction(int TIndex)
 	if ((bAddictionEnabled >= 1 && TIndex >= 2) || (bAddictionEnabled >= 2 && TIndex < 2))
 	{
    		ClientMessage(SprintF(MsgKickedHabit, GetSubstanceName(TIndex)));
+		PlaySound(Sound'KickAddiction',,1.1,,,0.95 + (FRand() * 0.1));
 	}
 }
 
@@ -9899,10 +9899,7 @@ function RegisterMissionUpdate()
  	{
   		if ((AddictionStates[i] > 0) && (AddictionKickTimers[i] <= 0))
   		{
-   			AddictionStates[i] = 0;
-			AddictionKickTimers[i] = 0;
    			CureAddiction(i);
-   			ClientMessage(SprintF(MsgKickedHabit, GetSubstanceName(i)));
   		}
   		else if (AddictionStates[i] > 0)
   		{
@@ -10783,7 +10780,7 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(ZymeSmellDesc[1]);
-				//PlaySound(Sound'ZymeSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				PlaySound(Sound'ZymeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
 			}
 		}
 		if (bSmellsEnabled) bZS = true;
@@ -10793,7 +10790,7 @@ function UpdateSmells()
 		if (bSmellsEnabled)
 		{
 			ClientMessage(ZymeSmellDesc[0]);
-			//PlaySound(Sound'ZymeSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+			PlaySound(Sound'ZymeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
 		}
 	}
 	
@@ -10804,7 +10801,7 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(SmokeSmellDesc[3]);
-				//PlaySound(Sound'SmokeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				PlaySound(Sound'SmokeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
 			}
 		}
 		if (bSmellsEnabled) bSSS = true;
@@ -10816,7 +10813,7 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(SmokeSmellDesc[1]);
-				//PlaySound(Sound'SmokeSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				PlaySound(Sound'SmokeSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
 			}
 		}
 		else if (LastSmokeSmellLevel >= 90*SmellMults[0])
@@ -10824,7 +10821,7 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(SmokeSmellDesc[2]);
-				//PlaySound(Sound'SmokeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+				PlaySound(Sound'SmokeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
 			}
 		}
 		if (bSmellsEnabled) bSS = true;
@@ -10834,7 +10831,7 @@ function UpdateSmells()
 		if (bSmellsEnabled)
 		{
 			ClientMessage(SmokeSmellDesc[0]);
-			//PlaySound(Sound'SmokeSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+			PlaySound(Sound'SmokeSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
 		}
 	}
 	
@@ -13231,6 +13228,8 @@ function VMDAutoSave()
 		if ((GallowsSaveGateTime > 1000) && (class'VMDStaticFunctions'.Static.UseGallowsSaveGate(Self)))
 		{
   			SaveGame(9999, "RESUME CONDEMNED:"@TruePlayerName@"("$TGender$","@TClass$")"$TNGPlus$" -"@GetMissionLocation());
+			PlaySound(Sound'CondemnedSaveGame', SLOT_Interface, 3.0,,, 1.0);
+			PlaySound(Sound'CondemnedSaveGame', SLOT_Interact, 3.0,,, 1.0);
 		}
 		else
 		{
@@ -13292,7 +13291,7 @@ function String GetMissionLocation()
   		return LI.MissionLocation;
  	}
  	
- 	return "Uknown Location";
+ 	return "Unknown Location";
 }
 
 function BigClientMessage(string S)
