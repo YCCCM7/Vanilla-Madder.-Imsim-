@@ -245,16 +245,19 @@ function Mesh ParseMesh(Mesh StartingMesh)
 		case 'VMDGM_Trench':
 		case 'GM_TrenchLeft':
 		case 'VMDGM_TrenchLeft':
+		case 'VMDTransGM_Trench':
 			StartingMesh = LODMesh'GM_Trench';
 		break;
 		case 'VMDGM_Trench_F':
 		case 'GM_Trench_FLeft':
 		case 'VMDGM_Trench_FLeft':
+		case 'VMDTransGM_Trench_F':
 			StartingMesh = LODMesh'GM_Trench_F';
 		break;
 		case 'MP_Jumpsuit':
 		case 'VMDMP_Jumpsuit':
 		case 'MP_JumpsuitLeft':
+		case 'VMDTransGM_Jumpsuit':
 			StartingMesh = LODMesh'GM_Jumpsuit';
 		break;
 		case 'VMDGM_Suit':
@@ -276,6 +279,7 @@ function Mesh ParseMesh(Mesh StartingMesh)
 		case 'VMDGFM_Trench':
 		case 'GFM_TrenchLeft':
 		case 'VMDGFM_TrenchLeft':
+		case 'VMDTransGFM_Trench':
 			StartingMesh = LODMesh'GFM_Trench';
 		break;
 		case 'VMDGFM_SuitSkirt':
