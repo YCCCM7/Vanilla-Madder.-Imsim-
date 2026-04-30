@@ -73,7 +73,7 @@ defaultproperties
      largeIconWidth=43
      largeIconHeight=31
      Description="Bordering on unusual, these 30.06 rounds feature soft bodied flechettes that dissolve large doses of a tranquilizing agent after impact. However, this munition is prone to producing a lethal effect at less than 20 feet, and due to issues with stabilization, the flechettes themselves exhibit abnormally large spread at range. Additionally, due to the different pressure curves during ignition, the cartridge is slightly quieter than firing stock munitions."
-     beltDescription="3006 TRANQ"
+     beltDescription="3006 TRNQ"
      Mesh=LodMesh'DeusExItems.Ammo3006'
      CollisionRadius=8.000000
      CollisionHeight=3.860000
