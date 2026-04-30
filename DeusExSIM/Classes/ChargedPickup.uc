@@ -31,7 +31,7 @@ simulated function bool UpdateInfo(Object winObject)
 {
 	local PersonaInfoWindow winInfo;
 	local DeusExPlayer player;
-	local String outText;
+	local String outText, TStr;
 	local float TDrainRate;
 	local int i;
 	
@@ -57,13 +57,16 @@ simulated function bool UpdateInfo(Object winObject)
 		{
 			for (i=0; i<NumCopies; i++)
 			{
+				TStr = "";
+				if (i >= (NumCopies-1)) TStr = ">";
+				
 				if (bLatentChargeCost)
 				{
-					outText = OutText$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel@SprintF(StrSecondsLeft, int((Default.Charge / (10 * TDrainRate) * VMDGetCurrentCharge(i) / 100)+0.5));
+					outText = OutText$TStr$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel@SprintF(StrSecondsLeft, int((Default.Charge / (10 * TDrainRate) * VMDGetCurrentCharge(i) / 100)+0.5));
 				}
 				else
 				{
-					outText = OutText$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel;
+					outText = OutText$TStr$"#"$((i+1))@Int(VMDGetCurrentCharge(i) + 0.5) $ "%"@ChargeLabel;
 				}
 				if (i < (NumCopies-1)) OutText = OutText$winInfo.CR();
 			}
