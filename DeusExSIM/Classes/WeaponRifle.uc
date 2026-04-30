@@ -60,8 +60,8 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	{
      		PenetrationHitDamage = 0 * EvoMod;
      		RicochetHitDamage = 0 * EvoMod;
-		HitDamage = Default.HitDamage * EvoMod * 0.5;
-		AmmoDamageMultiplier = 0.5 * EvoMod;
+		HitDamage = Default.HitDamage * 0.5;
+		AmmoDamageMultiplier = 1.0 * EvoMod;
 	}
 	else if (Ammo3006HEAT(AmmoType) != None)
 	{
