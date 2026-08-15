@@ -142,8 +142,8 @@ defaultproperties
      bOneUseOnly=True
      
      //MADDERS, 1/30/21: 40 charge per second, AKA 60 seconds.
-     Charge=2400
      MaxLootCharge=0
+     Charge=2400
      PickupMessage=""
      ExpireMessage=""
      skillNeeded=None
