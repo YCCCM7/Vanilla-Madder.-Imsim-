@@ -5,8 +5,7 @@ class WeaponFlamethrower extends DeusExWeapon;
 
 var int BurnTime, BurnDamage;
 
-var int		mpBurnTime;
-var int		mpBurnDamage;
+var int	mpBurnTime, mpBurnDamage;
 
 simulated function PreBeginPlay()
 {

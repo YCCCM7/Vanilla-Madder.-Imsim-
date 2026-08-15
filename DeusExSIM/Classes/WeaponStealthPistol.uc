@@ -43,22 +43,22 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	{
 		AmmoDamageMultiplier = 1.0;
 		HitDamage = Default.HitDamage;
-     		PenetrationHitDamage = 8;
-     		RicochetHitDamage = 0;
+		PenetrationHitDamage = 8;
+ 		RicochetHitDamage = 0;
 	}
 	else if (Ammo10mmGasCap(AmmoType) != None)
 	{
 		AmmoDamageMultiplier = 1.0;
 		HitDamage = 8;
-     		PenetrationHitDamage = 0;
-     		RicochetHitDamage = 8;
+		PenetrationHitDamage = 0;
+		RicochetHitDamage = 8;
 	}
 	else
 	{
 		AmmoDamageMultiplier = 1.0;
 		HitDamage = Default.HitDamage;
-     		PenetrationHitDamage = Default.PenetrationHitDamage;
-     		RicochetHitDamage = Default.RicochetHitDamage;
+		PenetrationHitDamage = Default.PenetrationHitDamage;
+		RicochetHitDamage = Default.RicochetHitDamage;
 	}
 }
 

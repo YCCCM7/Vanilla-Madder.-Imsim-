@@ -18,22 +18,22 @@ simulated function PlayFiringSound()
 	{
 		OldFire = FireSound;
 		FireSound = Sound'MediumExplosion1';
-     		FirePitchMin = 1.900000;
-     		FirePitchMax = 2.100000;
+		FirePitchMin = 1.900000;
+		FirePitchMax = 2.100000;
 		Super.PlayFiringSound();
-     		FirePitchMin = 0.900000;
-     		FirePitchMax = 1.100000;
+		FirePitchMin = 0.900000;
+		FirePitchMax = 1.100000;
 		FireSound = OldFire;
 	}
 	else if ((Ammo3006Tranq(AmmoType) != None) && (!bHasSilencer))
 	{
 		OldFire = FireSound;
 		FireSound = Sound'StealthPistolFire';
-     		FirePitchMin = 0.700000;
-     		FirePitchMax = 0.800000;
+		FirePitchMin = 0.700000;
+		FirePitchMax = 0.800000;
 		Super.PlayFiringSound();
-     		FirePitchMin = 1.200000;
-     		FirePitchMax = 1.400000;
+		FirePitchMin = 1.200000;
+		FirePitchMax = 1.400000;
 		FireSound = OldFire;
 	}
 	else if (Ammo3006HEAT(AmmoType) != None)
@@ -59,34 +59,34 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	
 	if (Ammo3006AP(AmmoType) != None)
 	{
-     		FirePitchMin = 0.900000;
-     		FirePitchMax = 1.100000;
-     		PenetrationHitDamage = 25 * EvoMod;
-     		RicochetHitDamage = 10 * EvoMod;
+		FirePitchMin = 0.900000;
+		FirePitchMax = 1.100000;
+		PenetrationHitDamage = 25 * EvoMod;
+		RicochetHitDamage = 10 * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod;
 	}
 	if (Ammo3006Tranq(AmmoType) != None)
 	{
-     		FirePitchMin = 1.200000;
-     		FirePitchMax = 1.400000;
-     		PenetrationHitDamage = 0 * EvoMod;
-     		RicochetHitDamage = 0 * EvoMod;
+		FirePitchMin = 1.200000;
+		FirePitchMax = 1.400000;
+		PenetrationHitDamage = 0 * EvoMod;
+		RicochetHitDamage = 0 * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod * 0.5;
 	}
 	else if (Ammo3006HEAT(AmmoType) != None)
 	{
-     		FirePitchMin = 0.700000;
-     		FirePitchMax = 0.900000;
-     		PenetrationHitDamage = 20 * EvoMod;
-     		RicochetHitDamage = 0 * EvoMod;
+		FirePitchMin = 0.700000;
+		FirePitchMax = 0.900000;
+		PenetrationHitDamage = 20 * EvoMod;
+		RicochetHitDamage = 0 * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod;
 	}
 	else
 	{
-     		FirePitchMin = 0.900000;
-     		FirePitchMax = 1.100000;
-     		PenetrationHitDamage = Default.PenetrationHitDamage * EvoMod;
-     		RicochetHitDamage = Default.RicochetHitDamage * EvoMod;
+		FirePitchMin = 0.900000;
+		FirePitchMax = 1.100000;
+		PenetrationHitDamage = Default.PenetrationHitDamage * EvoMod;
+		RicochetHitDamage = Default.RicochetHitDamage * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod;
 	}
 	ShotTime = Default.ShotTime;

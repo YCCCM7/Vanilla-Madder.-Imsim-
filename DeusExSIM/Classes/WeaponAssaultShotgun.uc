@@ -70,8 +70,8 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	{
 		MoverDamageMult = 4.0;
 		MinSpreadAcc = 0.075000;
-     		PenetrationHitDamage = Default.PenetrationHitDamage;
-     		RicochetHitDamage = Default.RicochetHitDamage;
+		PenetrationHitDamage = Default.PenetrationHitDamage;
+		RicochetHitDamage = Default.RicochetHitDamage;
 		HitDamage = Default.HitDamage;
 		BulletHoleSize = 0.075000;
 		MaxRange = 4800;
@@ -279,7 +279,7 @@ defaultproperties
      MaximumAccuracy=0.5500000
      FalloffStartRange=900
      MoverDamageMult=4.000000
-          
+     
      //MADDERS: Actual spam cannon.
      //HandSkinIndex=1
      //ProjectileClass=class'RocketGEP'

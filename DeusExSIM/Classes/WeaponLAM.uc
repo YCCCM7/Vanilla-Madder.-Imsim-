@@ -60,8 +60,12 @@ function BecomePickup()
 {
 	Super.BecomePickup();
    	if (Level.NetMode != NM_Standalone)
-      		if (bTossedOut)
-         		Lifespan = 0.0;
+	{
+		if (bTossedOut)
+		{
+			Lifespan = 0.0;
+		}
+	}
 }
 
 // ----------------------------------------------------------------------

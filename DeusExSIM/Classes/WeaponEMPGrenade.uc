@@ -59,7 +59,9 @@ function Projectile ProjectileFire(class<projectile> ProjClass, float ProjSpeed,
 	proj = Super.ProjectileFire(ProjClass, ProjSpeed, bWarn);
 	
 	if (proj != None)
+	{
 		proj.PlayAnim('Open');
+	}
 	
 	return Proj;
 }
@@ -70,8 +72,12 @@ function BecomePickup()
 {
 	Super.BecomePickup();
    	if (Level.NetMode != NM_Standalone)
-      		if (bTossedOut)
-         		Lifespan = 0.0;
+	{
+		if (bTossedOut)
+		{
+			Lifespan = 0.0;
+		}
+	}
 }
 
 // ----------------------------------------------------------------------

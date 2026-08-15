@@ -21,26 +21,26 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 {
 	if (AmmoSabot(AmmoType) != None)
 	{
-     		FirePitchMin = 0.900000;
-     		FirePitchMax = 1.100000;
+		FirePitchMin = 0.900000;
+		FirePitchMax = 1.100000;
 		
 		//MADDERS: Note that this is multiplied by pellet count later.
-     		PenetrationHitDamage = 2;
-     		RicochetHitDamage = 1;
+		PenetrationHitDamage = 2;
+		RicochetHitDamage = 1;
 		BulletHoleSize = 0.175000;
 	}
 	else if (AmmoTaserSlug(AmmoType) != None)
 	{
-     		FirePitchMin = 1.150000;
-     		FirePitchMax = 1.400000;
+		FirePitchMin = 1.150000;
+		FirePitchMax = 1.400000;
 	}
 	else
 	{
-     		FirePitchMin = 0.900000;
-     		FirePitchMax = 1.100000;
+		FirePitchMin = 0.900000;
+		FirePitchMax = 1.100000;
 		
-     		PenetrationHitDamage = Default.PenetrationHitDamage;
-     		RicochetHitDamage = Default.RicochetHitDamage;
+		PenetrationHitDamage = Default.PenetrationHitDamage;
+		RicochetHitDamage = Default.RicochetHitDamage;
 		BulletHoleSize = 0.075000;
 	}
 }

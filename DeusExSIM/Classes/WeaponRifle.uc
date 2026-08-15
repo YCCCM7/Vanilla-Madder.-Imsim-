@@ -51,29 +51,29 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	
 	if (Ammo3006AP(AmmoType) != None)
 	{
-     		PenetrationHitDamage = 25 * EvoMod;
-     		RicochetHitDamage = 10 * EvoMod;
+		PenetrationHitDamage = 25 * EvoMod;
+		RicochetHitDamage = 10 * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod;
 		AmmoDamageMultiplier = 1.0 * EvoMod;
 	}
 	if (Ammo3006Tranq(AmmoType) != None)
 	{
-     		PenetrationHitDamage = 0 * EvoMod;
-     		RicochetHitDamage = 0 * EvoMod;
+		PenetrationHitDamage = 0 * EvoMod;
+		RicochetHitDamage = 0 * EvoMod;
 		HitDamage = Default.HitDamage * 0.5;
 		AmmoDamageMultiplier = 1.0 * EvoMod;
 	}
 	else if (Ammo3006HEAT(AmmoType) != None)
 	{
-     		PenetrationHitDamage = 20 * EvoMod;
-     		RicochetHitDamage = 0 * EvoMod;
+		PenetrationHitDamage = 20 * EvoMod;
+		RicochetHitDamage = 0 * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod;
 		AmmoDamageMultiplier = 1.0 * EvoMod;
 	}
 	else
 	{
-     		PenetrationHitDamage = Default.PenetrationHitDamage * EvoMod;
-     		RicochetHitDamage = Default.RicochetHitDamage * EvoMod;
+		PenetrationHitDamage = Default.PenetrationHitDamage * EvoMod;
+		RicochetHitDamage = Default.RicochetHitDamage * EvoMod;
 		HitDamage = Default.HitDamage * EvoMod;
 		AmmoDamageMultiplier = 1.0 * EvoMod;
 	}
@@ -93,9 +93,9 @@ simulated function PreBeginPlay()
 		AccurateRange = mpAccurateRange;
 		MaxRange = mpMaxRange;
 		ReloadCount = mpReloadCount;
-      		bHasMuzzleFlash = True;
-      		ReloadCount = 1;
-      		ReloadTime = ShotTime;
+		bHasMuzzleFlash = True;
+		ReloadCount = 1;
+		ReloadTime = ShotTime;
 	}
 }
 
