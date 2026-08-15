@@ -67,5 +67,5 @@ defaultproperties
      Style=STY_Translucent
      Texture=FireTexture'FirePelletTex'
      Skin=FireTexture'FirePelletTex'
-     DrawScale=0.1250000
+     DrawScale=0.125000
 }
