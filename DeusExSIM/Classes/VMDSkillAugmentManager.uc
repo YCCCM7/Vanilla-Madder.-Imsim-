@@ -912,7 +912,7 @@ defaultproperties
      SkillAugmentSkillRequired(36)=class'SkillTech'
      //5.) Hacked turrets change alliance (master)
      SkillAugmentNames(37)="IFF Override"
-     SkillAugmentDescs(37)="~Turrets bypassed via multitool or Megahertz will attack hostiles instead of being deactivated."
+     SkillAugmentDescs(37)="~Turrets bypassed via multitool or Mega Hertz will attack hostiles instead of being deactivated."
      SkillAugmentIDs(37)=ElectronicsTurrets
      SkillAugmentAssumed(37)=0
      SkillAugmentLevel(37)=2
@@ -986,7 +986,7 @@ defaultproperties
      SkillAugmentSkillRequired(44)=class'SkillSwimming'
      //5.) Bundle of various improvements
      SkillAugmentNames(45)="Fit as a Fiddle"
-     SkillAugmentDescs(45)="~You can duck while jumping.|n~Most types of damage taken while rolling are halved."
+     SkillAugmentDescs(45)="~You can duck while jumping, increasing jump height.|n~Most types of damage taken while rolling are halved."
      SkillAugmentIDs(45)=SwimmingFitness
      SkillAugmentAssumed(45)=1 //Keeping this for the sake of QOL.
      SkillAugmentLevel(45)=1
