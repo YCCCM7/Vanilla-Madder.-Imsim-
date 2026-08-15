@@ -67,7 +67,13 @@ event Tick(float deltaSeconds)
 	displayTimer += deltaSeconds;
 
 	if (displayTimer > displayLength)
+	{
 		RemoveItems();
+	}
+	else if (Player == None || DeusExRootWindow(Player.RootWindow) == None || DeusExRootWindow(Player.RootWindow).GetTopWindow() != None)
+	{
+		RemoveItems();
+	}
 }
 
 // ----------------------------------------------------------------------
