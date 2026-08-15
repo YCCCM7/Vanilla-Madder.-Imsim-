@@ -83,15 +83,18 @@ function float VMDGetCorrectHitDamage( float In )
 {
 	if (AmmoDartPoison(AmmoType) != None)
 	{
-		return 5.0;
+		return class'DartPoison'.Default.Damage;
+		//return 5.0;
 	}
 	else if (AmmoDartFlare(AmmoType) != None)
 	{
-		return 20.0;
+		return class'DartFlare'.Default.Damage;
+		//return 20.0;
 	}
 	else
 	{
-		return 20.0;
+		return class'Dart'.Default.Damage;
+		//return 20.0;
 	}
 }
 
@@ -209,7 +212,7 @@ defaultproperties
      Concealability=CONC_Visual //MADDERS: Used to be all
      ShotTime=0.800000
      reloadTime=2.000000
-     HitDamage=15
+     HitDamage=10
      maxRange=1600
      AccurateRange=800
      BaseAccuracy=0.700000 //MADDERS, 8/5/24: Used to be 0.8, but then nerf to 2x spread width.

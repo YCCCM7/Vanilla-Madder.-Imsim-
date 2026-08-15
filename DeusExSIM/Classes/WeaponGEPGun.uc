@@ -72,16 +72,16 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 {
 	if (AmmoRocketEMP(AmmoType) != None)
 	{
-     		MoverDamageMult = 1.0;
+		MoverDamageMult = 1.0;
 		bCanTrack = false;
 	}
 	else if (AmmoRocketWP(AmmoType) != None)
 	{
-     		MoverDamageMult = 0.1;
+		MoverDamageMult = 0.1;
 	}
 	else
 	{
-     		MoverDamageMult = 1.0;
+		MoverDamageMult = 1.0;
 		bCanTrack = true;
 	}
 	ShotTime = Default.ShotTime;
@@ -93,9 +93,14 @@ function float VMDGetCorrectHitDamage( float In )
 	{
 		return 0.0;
 	}
+	else if (AmmoRocketWP(AmmoType) != None)
+	{
+		return class'RocketWP'.Default.Damage;
+	}
 	else
 	{
-		return 150.0;
+		return class'Rocket'.Default.Damage;
+		//return 150.0;
 	}
 }
 
