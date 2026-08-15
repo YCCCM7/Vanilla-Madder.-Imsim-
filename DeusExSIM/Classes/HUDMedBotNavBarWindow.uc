@@ -126,9 +126,9 @@ function bool ButtonActivated(Window buttonPressed)
 
 function VMDInvokeCraftingScreen()
 {
-	local VMDMenuCraftingChemistrySetWindow CraftScreen;
+	local VMDMenuCraftingChemistrySetWindowMedicalBot CraftScreen;
 	
-	CraftScreen = VMDMenuCraftingChemistrySetWindow(root.InvokeUIScreen(Class'VMDMenuCraftingChemistrySetWindow', False));
+	CraftScreen = VMDMenuCraftingChemistrySetWindowMedicalBot(root.InvokeUIScreen(Class'VMDMenuCraftingChemistrySetWindowMedicalBot', False));
 	CraftScreen.SetMedbot(Medbot);
 }
 
