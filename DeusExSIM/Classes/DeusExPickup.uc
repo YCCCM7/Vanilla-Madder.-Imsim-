@@ -203,11 +203,7 @@ simulated function vector CalcDrawOffset()
 		
 		if ((VMP != None) && (VMP.bUseDynamicCamera))
 		{
-			AddGap = 5;
-			AddGap *= (VMP.CollisionRadius / VMP.Default.CollisionRadius);
-			
-			AddVect = Vector(VMP.ViewRotation) * AddGap;
-			AddVect.Z = 0;
+			//AddVect = VMP.VMDGetDynamicCameraOffset();
 			
 			DrawOffset += AddVect;
 		}
