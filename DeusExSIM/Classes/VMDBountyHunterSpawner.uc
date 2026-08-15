@@ -95,7 +95,7 @@ function bool SpawnHunters()
 	local string TMap;
 	local Vector BaseLoc, TLoc;
 	local Rotator TRot;
-	local HidePoint THide, HideList[32];
+	local Actor THide, HideList[32];
 	local Pawn TPawn;
 	local VMDBountyHunter THunters[10];
 	local VMDBufferPawn VMBP;
@@ -200,6 +200,7 @@ function bool SpawnHunters()
 	}
 	
 	TOdds = 0.4 + (VMP.AllureFactor * 0.15);
+	
 	if (TOdds > 1.45)
 	{
 		SpawnStrength = 2;
@@ -223,22 +224,37 @@ function bool SpawnHunters()
 	
 	if (SpawnStrength > 0)
 	{
-		ForEach AllActors(class'HidePoint', THide)
+		ForEach AllActors(class'Actor', THide)
 		{
-			if ((VSize(THide.Location - VMP.Location) > 800) && (!FastTrace(VMP.Location, THide.Location)))
+			if (HidePointMobile(THide) != None)
 			{
-				if (IsValidHidePoint(THide, TMap))
+				if ((VSize(THide.Location - VMP.Location) > 800) && (!FastTrace(VMP.Location, THide.Location)))
 				{
 					HideList[HideListSize] = THide;
 					HideListSize++;
 					if (HideListSize >= ArrayCount(HideList))
 					{
 						break;
-					}
+						}
 				}
-				else
+			}
+			else if (HidePoint(THide) != None)
+			{
+				if ((VSize(THide.Location - VMP.Location) > 800) && (!FastTrace(VMP.Location, THide.Location)))
 				{
-					if (bDebug) BroadcastMessage("INVALID HIDE POINT!"@THide);
+					if (IsValidHidePoint(HidePoint(THide), TMap))
+					{
+						HideList[HideListSize] = THide;
+						HideListSize++;
+						if (HideListSize >= ArrayCount(HideList))
+						{
+							break;
+						}
+					}
+					else
+					{
+						if (bDebug) BroadcastMessage("INVALID HIDE POINT!"@THide);
+					}
 				}
 			}
 		}
@@ -383,7 +399,7 @@ function bool IsValidHidePoint(HidePoint TPoint, string MapName)
 	
 	if (TPoint == None) return false;
 	
-	if (HidePointMobile(TPoint) != None) return true;
+	//if (HidePointMobile(TPoint) != None) return true;
 	
 	TSeed = class'VMDStaticFunctions'.Static.StripBaseActorSeed(TPoint);
 	switch(MapName)
