@@ -520,6 +520,17 @@ function bool CanReinforcePawn(VMDBufferPawn SP)
 				return true;
 			}
 		break;
+		//MADDERS, 6/11/26: Stop adding instacamps to tiffany.
+		case "12_VANDENBERG_GAS":
+			if ((SP.IsA('MJ12Troop')) && (SP.Orders == 'Sitting'))
+			{
+				return false;
+			}
+		break;
+		//MADDERS, 8/2/26: Don't reinforce these guys. Sigh.
+		case "06_HONGKONG_ENTERINGSCENE":
+			return false;
+		break;
 	}
 	
 	//MADDERS, 9/17/22: Moved here so we can use the UNATCO cheat.
