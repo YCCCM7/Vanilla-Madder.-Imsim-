@@ -591,6 +591,10 @@ function PageExplosionEffects()
 	// bobble the player around
 	bobble = vect(300.0,300.0,200.0) + 500.0 * size * VRand();
 	Player.Velocity += bobble;
+	if (bool(VMDBufferPlayer(Player)))
+	{
+		VMDBufferPlayer(Player).bFlingFrameException = True;
+	}
 	
 	// have random metal fragments fall from the ceiling
 	for (i=0; i<Int(size*10.0); i++)
