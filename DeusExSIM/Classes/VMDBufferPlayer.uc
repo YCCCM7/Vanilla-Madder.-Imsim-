@@ -36,7 +36,13 @@ var travel bool bPendingNGPlusSave;
 var int LastMissionNumber;
 var travel string LastAutoSaveLoc; //Fix for map save spam.
 
+//Misc
 var travel float SkillNotifierDisplayTimes[11];
+var float FireQueueTime, ToggleScopeQueueTime;
+
+//Fling prevention
+var bool bFlingFrameException;
+var Vector LastFrameVelocity;
 
 //Debilitation
 //---------------
@@ -57,11 +63,14 @@ var float LastWeaponDamageSkillMult, FloatDamageValues[6]; //Same as starting he
 var float TiltEffectPitchFloat, TiltEffectYawFloat;
 
 var localized string MsgNeedMoreTools, MsgNoTools, MsgNeedMorePicks, MsgNoPicks, MsgDontHaveKey,
-			MsgNoArmsToCarry, MsgCraving, MsgNewHabit, MsgKickedHabit, MsgHungerReduced,
+			MsgQuicksaved,
+			MsgNoArmsToCarry,
+			MsgCraving, MsgNewHabit, MsgKickedHabit, MsgHungerReduced,
 			SugarName, CaffeineName, AlcoholName, NicotineName, CrackName,
 			MsgSkillUpgradeAvailable;
 
 //Temp usage only!
+var bool bThrowingDecoration;
 var int BroadUpdateQuarter;
 var float KSWobbleTimer, BroadUpdateTimer;
 var float StressTimer, StarvationTimer;
@@ -234,6 +243,9 @@ var() globalconfig int bDamageGateFeedback; //11/30/25: Allow us to turn this of
 var() globalconfig bool bLightweightScopeView; //1/29/26: Use DXMP style scope in SP, for visibility reasons.
 var() globalconfig bool bDatalinkVisible; //2/27/26: One last option for showing or not showing a HUD element. Oops.
 var() globalconfig bool bReceivedItemsVisible; //2/28/26: Aaand one more. Wow I didn't test this enough.
+var() globalconfig bool bSmellLevelFeedback; //5/16/26: For people who want less feedback.
+var() globalconfig int bTacticalGearFeedback; //5/18/26: For less audible feedback on tactical gear.
+var() globalconfig bool bMineModeFeedback; //5/18/26: For more or less audible mines.
 
 var() globalconfig bool bAimFocuserVisible, bDroneAllianceVisible, bHUDVisible, bFrobDisplayBordersVisible, bLogVisible, bSmellIndicatorVisible, bLightGemVisible, bSkillNotifierVisible;
 var bool VSyncBarf;
@@ -994,7 +1006,7 @@ function int GetItemRefusalSetting(inventory anItem)
 		checkString = "bRefuse"$className;
 	}
 	result = int(GetPropertyText(checkString));
-		return result;
+	return result;
 }
 
 function string GetItemRefusalName(inventory anItem)
@@ -1034,10 +1046,8 @@ function string GetItemRefusalName(inventory anItem)
 
 singular function DripWater(float deltaTime)
 {
-	local float  dripPeriod;
-	local float  adjustedRate;
-	local vector waterVector;
-	local vector vel;
+	local float dripPeriod, adjustedRate;
+	local vector waterVector, vel;
 	local rotator SpawnRotation;
 	local WaterDrop WD;
 	
@@ -1092,6 +1102,13 @@ singular function DripWater(float deltaTime)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Deus Ex: Transcended end [HACKZ]
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+function VMDThrowDecoration()
+{
+	bThrowingDecoration = True;
+	DropDecoration();
+	bThrowingDecoration = False;
+}
 
 function VMDOGGManagerStub GetOGGStub()
 {
@@ -1151,7 +1168,7 @@ function StartVMDTrainingMission()
 	Level.Game.SendPlayer(Self, "00_VMDTraining");
 }
 
-function UpdateItemRefsualGP2()
+function UpdateItemRefusalGP2()
 {
 	//Update to multiple copes logic.
 	if (bUseGunplayVersionTwo)
@@ -2741,7 +2758,7 @@ function VMDMegh FindProperMegh()
 	
 	ForEach AllActors(class'VMDMegh', TMegh)
 	{
-		if ((TMegh != None) && (TMegh.EMPHitPoints > 0))
+		if ((TMegh != None) && (TMegh.EMPHitPoints > 0) && (!TMegh.bDeleteMe))
 		{
 			return TMegh;
 		}
@@ -2766,7 +2783,7 @@ function bool HasAnyMegh()
 	
 	for(TInv = Inventory; TInv != None; TInv = TInv.Inventory)
 	{
-		if (VMDMeghPickup(TInv) != None)
+		if ((VMDMeghPickup(TInv) != None) && (!TInv.bDeleteMe))
 		{
 			return true;
 		}
@@ -3668,6 +3685,13 @@ exec function OpenMechanicalCraftingWindow()
 		return;
 	}
 	
+	CA = VMDCraftingAura(FindInventoryType(class'VMDMedicalCraftingAura'));
+	if (CA != None)
+	{
+		VMDCancelCrafting();
+		return;
+	}
+	
 	if (HasImprovCraftingTarget(False, TItem, QuanMult))
 	{
 		MarkItemDiscovered(TItem);
@@ -3736,6 +3760,13 @@ exec function OpenMedicalCraftingWindow()
 	}
 	
 	CA = VMDCraftingAura(FindInventoryType(class'VMDMedicalCraftingAura'));
+	if (CA != None)
+	{
+		VMDCancelCrafting();
+		return;
+	}
+	
+	CA = VMDCraftingAura(FindInventoryType(class'VMDMechanicalCraftingAura'));
 	if (CA != None)
 	{
 		VMDCancelCrafting();
@@ -4638,7 +4669,14 @@ function VMDInvokeToolboxWindow(optional bool bHasRepairBot, optional RepairBot 
 	if (DXRW != None)
 	{
 		DXRW.PopWindow();
-		DXRW.InvokeUIScreen(Class'VMDMenuCraftingToolboxWindow', False);
+		if (bHasRepairBot)
+		{
+			DXRW.InvokeUIScreen(Class'VMDMenuCraftingToolboxWindowRepairBot', False);
+		}
+		else
+		{
+			DXRW.InvokeUIScreen(Class'VMDMenuCraftingToolboxWindow', False);
+		}
 		
 		CTBW = VMDMenuCraftingToolboxWindow(DXRW.GetTopWindow());
 		if (CTBW != None)
@@ -6900,6 +6938,12 @@ function VMDResetPlayerHook(bool bTraining)
 	//MADDERS, 12/14/25: Clear this for NG+ Revision.
 	VMDClearRecordedMapsBefore(999);
 	
+	if (KeyRing != None)
+	{
+		KeyRing.bInObjectBelt = True;
+		KeyRing.BeltPos = 0;
+	}
+	
 	//MADDERS, 10/5/22: This now travels, so reset it.
 	RollCooldownTimer = 0;
 	DodgeRollCooldownTimer = 0;
@@ -7696,15 +7740,29 @@ function VMDSignalSkillAugmentUpdate(Name S, bool bUnlock)
 			}
 		break;
 		case 'TAGTEAMMINITURRET':
-			if ((CraftingManager != None) && (bUnlock))
+			if (CraftingManager != None)
 			{
-				CraftingManager.MarkItemDiscovered(class'VMDSIDDPickup');
+				if (bUnlock)
+				{
+					CraftingManager.MarkItemDiscovered(class'VMDSIDDPickup');
+				}
+				else
+				{
+					CraftingManager.MarkItemUndiscovered(class'VMDSIDDPickup');
+				}
 			}
 		break;
 		case 'ELECTRONICSDRONES':
-			if ((CraftingManager != None) && (bUnlock))
+			if (CraftingManager != None)
 			{
-				CraftingManager.MarkItemDiscovered(class'VMDMEGHPickup');
+				if (bUnlock)
+				{
+					CraftingManager.MarkItemDiscovered(class'VMDMEGHPickup');
+				}
+				else
+				{
+					CraftingManager.MarkItemUndiscovered(class'VMDMEGHPickup');
+				}
 			}
 		break;
 		case 'ELECTRONICSDRONEARMOR':
@@ -7736,9 +7794,16 @@ function VMDSignalSkillAugmentUpdate(Name S, bool bUnlock)
 			}
 		break;
 		case 'TAGTEAMMEDICALSYRINGE':
-			if ((CraftingManager != None) && (bUnlock))
+			if (CraftingManager != None)
 			{
-				CraftingManager.MarkItemDiscovered(class'VMDMedigel');
+				if (bUnlock)
+				{
+					CraftingManager.MarkItemDiscovered(class'VMDMedigel');
+				}
+				else
+				{
+					CraftingManager.MarkItemUndiscovered(class'VMDMedigel');
+				}
 			}
 			
 			TMegh = FindProperMegh();
@@ -7748,9 +7813,16 @@ function VMDSignalSkillAugmentUpdate(Name S, bool bUnlock)
 			}
 		break;
 		case 'MEDICINECOMBATDRUGS':
-			if ((CraftingManager != None) && (bUnlock))
+			if (CraftingManager != None)
 			{
-				CraftingManager.MarkItemDiscovered(class'VMDCombatStim');
+				if (bUnlock)
+				{
+					CraftingManager.MarkItemDiscovered(class'VMDCombatStim');
+				}
+				else
+				{
+					CraftingManager.MarkItemUndiscovered(class'VMDCombatStim');
+				}
 			}
 		break;
 		
@@ -8551,11 +8623,11 @@ exec function HoldPlayerDodge()
 {
 }
 
-function UpdateDodgeKeys()
+function UpdateReadableKeys()
 {	
 	if (DeusExRootWindow(RootWindow) != None)
 	{
-		DeusExRootWindow(RootWindow).VMDUpdateDodgeKeys();
+		DeusExRootWindow(RootWindow).VMDUpdateReadableKeys();
 	}
 }
 
@@ -9851,7 +9923,7 @@ function RunAddictionEffects(float DT)
 		
   		if (AddictionTimers[i] > 0)
 		{
-			if (i == 3)
+			if ((i == 3) && (AddictionStates[i] < 1))
 			{
 				AddictionTimers[i] -= DT * 0.015; //MADDERS, 11/16/24: Alcohol addiction builds slower, is released slower.
 			}
@@ -10633,8 +10705,16 @@ function bool VMDUsingLadder(optional bool bIgnoreFrames)
 	return false;*/
 }
 
+function WalkTexture(Texture Texture, vector StepLocation, vector StepNormal)
+{
+	bLastTouchingLadder = False;
+	if ((bool(Texture)) && (bool(Texture.Outer)) && (Texture.Outer.Name == 'Ladder'))
+	{
+        	bLastTouchingLadder = True;
+	}
+}
 
-function bool UpdateLastTouchingLadder()
+/*function bool UpdateLastTouchingLadder()
 {
 	local int TexFlags, i, Cycles;
 	local float GrabDist;
@@ -10677,7 +10757,7 @@ function bool UpdateLastTouchingLadder()
 	}
 	
 	return bLastTouchingLadder;
-}
+}*/
 
 
 simulated function bool VMDIsOpenSky()
@@ -10739,7 +10819,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(BloodSmellDesc[3]);
-				PlaySound(Sound'BloodSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'BloodSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		BL = 2;
@@ -10751,7 +10834,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(BloodSmellDesc[1]);
-				PlaySound(Sound'BloodSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'BloodSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		else if (LastBloodSmellLevel >= 90*SmellMults[0])
@@ -10759,7 +10845,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(BloodSmellDesc[2]);
-				PlaySound(Sound'BloodSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'BloodSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		BL = 1;
@@ -10769,7 +10858,10 @@ function UpdateSmells()
 		if (bSmellsEnabled)
 		{
 			ClientMessage(BloodSmellDesc[0]);
-			PlaySound(Sound'BloodSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+			if (bSmellLevelFeedback)
+			{
+				PlaySound(Sound'BloodSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+			}
 		}
 	}
 	
@@ -10780,7 +10872,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(ZymeSmellDesc[1]);
-				PlaySound(Sound'ZymeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'ZymeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		if (bSmellsEnabled) bZS = true;
@@ -10790,7 +10885,10 @@ function UpdateSmells()
 		if (bSmellsEnabled)
 		{
 			ClientMessage(ZymeSmellDesc[0]);
-			PlaySound(Sound'ZymeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+			if (bSmellLevelFeedback)
+			{
+				PlaySound(Sound'ZymeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+			}
 		}
 	}
 	
@@ -10801,7 +10899,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(SmokeSmellDesc[3]);
-				PlaySound(Sound'SmokeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'SmokeSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		if (bSmellsEnabled) bSSS = true;
@@ -10813,7 +10914,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(SmokeSmellDesc[1]);
-				PlaySound(Sound'SmokeSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'SmokeSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		else if (LastSmokeSmellLevel >= 90*SmellMults[0])
@@ -10821,7 +10925,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(SmokeSmellDesc[2]);
-				PlaySound(Sound'SmokeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'SmokeSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
 		if (bSmellsEnabled) bSS = true;
@@ -10831,7 +10938,10 @@ function UpdateSmells()
 		if (bSmellsEnabled)
 		{
 			ClientMessage(SmokeSmellDesc[0]);
-			PlaySound(Sound'SmokeSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+			if (bSmellLevelFeedback)
+			{
+				PlaySound(Sound'SmokeSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+			}
 		}
 	}
 	
@@ -10853,7 +10963,10 @@ function UpdateSmells()
 				if (bSmellsEnabled)
 				{
 					ClientMessage(FoodSmellDesc[3]);
-					PlaySound(Sound'FoodSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+					if (bSmellLevelFeedback)
+					{
+						PlaySound(Sound'FoodSmellIncrease',,1.1,,,0.95 + (FRand() * 0.1));
+					}
 				}
 			}
 			bSFS = true;
@@ -10866,7 +10979,10 @@ function UpdateSmells()
 				if (bSmellsEnabled)
 				{
 					ClientMessage(FoodSmellDesc[1]);
-					PlaySound(Sound'FoodSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+					if (bSmellLevelFeedback)
+					{
+						PlaySound(Sound'FoodSmellDecrease',,1.1,,,0.95 + (FRand() * 0.1));
+					}
 				}
 			}
 			else if (LastFoodSmellLevel >= FoodSmellThresholds[1]*SmellMults[1])
@@ -10874,7 +10990,10 @@ function UpdateSmells()
 				if (bSmellsEnabled)
 				{
 					ClientMessage(FoodSmellDesc[2]);
-					PlaySound(Sound'FoodSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+					if (bSmellLevelFeedback)
+					{
+						PlaySound(Sound'FoodSmellIncreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+					}
 				}
 			}
 			bFS = true;
@@ -10884,7 +11003,10 @@ function UpdateSmells()
 			if (bSmellsEnabled)
 			{
 				ClientMessage(FoodSmellDesc[0]);
-				PlaySound(Sound'FoodSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				if (bSmellLevelFeedback)
+				{
+					PlaySound(Sound'FoodSmellDecreaseSmall',,1.1,,,0.95 + (FRand() * 0.1));
+				}
 			}
 		}
  	}
@@ -11357,6 +11479,7 @@ function VMDTravelPostAcceptHook(bool bTravel)
 	local VMDBufferPawn VMBP;
 	local VMDHousingScriptedTextureManager VHSTM;
 	local VMDMEGHIntentionActor IA;
+	local VMDOGGManagerStub TStub;
 	
 	Info = GetLevelInfo();
 	if (Info != None)
@@ -11397,6 +11520,12 @@ function VMDTravelPostAcceptHook(bool bTravel)
 		}
 	}
 	
+	TStub = GetOGGStub();
+	if (TStub != None)
+	{
+		TStub.RebootRetroOGGMusic(Self);
+	}
+	
 	//MADDERS, 8/10/25: Undo this bad boy fast, so we can accurately let us touch things soon after travel completes.
 	FlagBase.DeleteFlag('VMDPlayerTraveling', FLAG_Bool);
 	
@@ -11432,7 +11561,7 @@ function VMDTravelPostAcceptHook(bool bTravel)
 	}*/
 	
 	//MADDERS, 11/24/25: For dodge roll antics.
-	UpdateDodgeKeys();
+	UpdateReadableKeys();
 	
 	//MADDERS, 5/29/23: I, uh... Think this should work? Hmm...
 	Handedness = PreferredHandedness;
@@ -12136,12 +12265,15 @@ function VMDRunTickHook( float DT )
 	local Actor A;
 	local bool bMetTiming;
  	local int TFactor, HungerDamage, i, SkillLevel;
-	local float HUP, LHUP, AppMod, BreathMod, AugLevel, TBreath1, TBreath2, TDist, SmellMults[2], FoodScore, TMult;
- 	local Vector TVect, TVect2;
+	local float HUP, LHUP, AppMod, BreathMod, AugLevel, TBreath1, TBreath2, TDist, SmellMults[2], FoodScore, TMult,
+			VelSize, LastVelSize;
+ 	local Vector TVect, TVect2, Vel, LastVel;
 	local Actor TAct;
 	local Computers TComp;
 	local DeusExDecoration DXD;
 	local DeusExLevelInfo Info;
+	local DeusExRootWindow DXRW;
+	local DeusExWeapon DXW, DWP;
 	local MedicalBot TMed;
 	local Pawn TPawn;
 	local RepairBot TRep;
@@ -12151,6 +12283,24 @@ function VMDRunTickHook( float DT )
 	local VMDLadderPoint TLadder;
 	
 	VMDTransientLevelTime += DT;
+	DXRW = DeusExRootWindow(RootWindow);
+	
+	/*DXW = DeusExWeapon(InHand);
+	if (DXW != None)
+	{
+		DWP = DXW.DualWieldPartner;
+		if (DXW.VMDIsShooting() || (DWP != None && DWP.VMDIsShooting()))
+		{
+			if (bFire != 0)
+			{
+				FireQueueTime = Level.TimeSeconds;
+			}
+			if ((DXRW != None) && (DXRW.ReadableKeyIsDown('Scope')))
+			{
+				ToggleScopeQueueTime = Level.TimeSeconds;
+			}
+		}
+	}*/
 	
 	if (bUpdateTravelTalents)
 	{
@@ -12333,6 +12483,24 @@ function VMDRunTickHook( float DT )
 	{
 		CurTickDamageTaken[i] = 0;
 	}
+	
+	//MADDERS, 7/31/26: Detect weirdass launching of player.
+	if ((Physics == PHYS_Walking || Physics == PHYS_Falling) && (DT < 0.016) && (!bFlingFrameException) && (!bool(Region.Zone) || VSize(Region.Zone.ZoneVelocity) < 50.0) && (Base == None || Base == Level))
+	{
+		LastVel = LastFrameVelocity;
+		LastVel.Z = 0;
+		Vel = Velocity;
+		Vel.Z = 0;
+		
+		VelSize = VSize(Vel);
+		LastVelSize = VSize(LastVel);
+		if ((VelSize - LastVelSize) > 50.0 * 200.0 * DT)
+		{
+			Velocity *= (50.0 / VelSize);
+		}
+	}
+	LastFrameVelocity = Velocity;
+	bFlingFrameException = False;
 	
 	if (Level.Netmode == NM_Standalone)
 	{
@@ -12617,7 +12785,7 @@ function VMDRunTickHook( float DT )
  	//MADDERS: Handle acrobatics and air
  	if ((!HeadRegion.Zone.bWaterZone) && (SwimTimer < SwimDuration))
 	{
-		AugLevel = 1.0;
+		AugLevel = 0.0;
 		if (VMDBufferAugmentationManager(AugmentationSystem) != None)
 		{
 			AugLevel = (VMDBufferAugmentationManager(AugmentationSystem).VMDConfigureLungMod(true));
@@ -12648,20 +12816,9 @@ function VMDRunTickHook( float DT )
 	}
 	
 	bHoldingDodge = false;
-	if (DeusExRootWindow(RootWindow) != None)
+	if ((DXRW != None) && (DXRW.ReadableKeyIsDown('Dodge')))
 	{
-		if ((DeusExRootWindow(RootWindow).DodgeKeys[0] != IK_None) && (RootWindow.IsKeyDown(DeusExRootWindow(RootWindow).DodgeKeys[0])))
-		{
-			bHoldingDodge = true;
-		}
-		else if ((DeusExRootWindow(RootWindow).DodgeKeys[1] != IK_None) && (RootWindow.IsKeyDown(DeusExRootWindow(RootWindow).DodgeKeys[1])))
-		{
-			bHoldingDodge = true;
-		}
-		else if ((DeusExRootWindow(RootWindow).DodgeKeys[2] != IK_None) && (RootWindow.IsKeyDown(DeusExRootWindow(RootWindow).DodgeKeys[2])))
-		{
-			bHoldingDodge = true;
-		}
+		bHoldingDodge = true;
 	}
 	
 	if (RollTimer > 0)
@@ -12700,9 +12857,9 @@ function VMDRunTickHook( float DT )
 		{
 		  	ShowHUD(False);
 			
-			if ((DeusExRootWindow(RootWindow) != None) && (DeusExRootWindow(RootWindow).AugDisplay != None))
+			if ((DXRW != None) && (DXRW.AugDisplay != None))
 			{
-				DeusExRootWindow(RootWindow).AugDisplay.Hide();
+				DXRW.AugDisplay.Hide();
 			}
 		}
 		
@@ -12711,18 +12868,18 @@ function VMDRunTickHook( float DT )
    			if ((FRand() < 0.65) && (!bEpilepsyReduction))
 			{
 				ShowHUD(True);
-				if ((DeusExRootWindow(RootWindow) != None) && (DeusExRootWindow(RootWindow).AugDisplay != None))
+				if ((DXRW != None) && (DXRW.AugDisplay != None))
 				{
-					DeusExRootWindow(RootWindow).AugDisplay.Show();
+					DXRW.AugDisplay.Show();
 				}
 			}
   		}
 	  	if (HUDEMPTimer <= 0)
   		{
    			ShowHUD(True);
-			if ((DeusExRootWindow(RootWindow) != None) && (DeusExRootWindow(RootWindow).AugDisplay != None))
+			if ((DXRW != None) && (DXRW.AugDisplay != None))
 			{
-				DeusExRootWindow(RootWindow).AugDisplay.Show();
+				DXRW.AugDisplay.Show();
 			}
 		}
  	}
@@ -12751,7 +12908,7 @@ function VMDRunTickHook( float DT )
 			}
 		}
 	}
-
+	
 	bAlarmInfamyAddedThisTick = False;
 }
 
@@ -12769,6 +12926,8 @@ function VMDRunTickHookLight(float DT)
 	local Actor A;
 	local DeusExDecoration DXD;
 	local DeusExLevelInfo Info;
+	local DeusExRootWindow DXRW;
+	local DeusExWeapon DXW, DWP;
 	local DodgeRollCooldownAura DRCA;
 	local Inventory Inv;
 	local Pawn TPawn;
@@ -12776,6 +12935,24 @@ function VMDRunTickHookLight(float DT)
 	local Window TWindow;
 	
 	VMDTransientLevelTime += DT;
+	DXRW = DeusExRootWindow(RootWindow);
+	
+	/*DXW = DeusExWeapon(InHand);
+	if (DXW != None)
+	{
+		DWP = DXW.DualWieldPartner;
+		if (DXW.VMDIsShooting() || (DWP != None && DWP.VMDIsShooting()))
+		{
+			if (bFire != 0)
+			{
+				FireQueueTime = Level.TimeSeconds;
+			}
+			if ((DXRW != None) && (DXRW.ReadableKeyIsDown('Scope')))
+			{
+				ToggleScopeQueueTime = Level.TimeSeconds;
+			}
+		}
+	}*/
 	
 	if (bUpdateTravelTalents)
 	{
@@ -12927,7 +13104,7 @@ function VMDRunTickHookLight(float DT)
 	
 	DripWater(DT);
 	
-	UpdateLastTouchingLadder();
+	//UpdateLastTouchingLadder();
 	
 	if ((Level != None) && (Level.bPlayersOnly))
 	{
@@ -12954,7 +13131,7 @@ function VMDRunTickHookLight(float DT)
 		PlayerHandsLevel = FMin(PlayerHandsCap, PlayerHandsLevel + DT);
 	}
 	
-	if ((UIForceDuckTimer > 0) && (DeusExRootWindow(RootWindow) != None) && (DeusExRootWindow(RootWindow).GetTopWindow() == None))
+	if ((UIForceDuckTimer > 0) && (DXRW != None) && (DXRW.GetTopWindow() == None))
 	{
 		UIForceDuckTimer -= DT;
 	}
@@ -13024,20 +13201,9 @@ function VMDRunTickHookLight(float DT)
 	}
 	
 	bHoldingDodge = false;
-	if (DeusExRootWindow(RootWindow) != None)
+	if ((DXRW != None) && (DXRW.ReadableKeyIsDown('Dodge')))
 	{
-		if ((DeusExRootWindow(RootWindow).DodgeKeys[0] != IK_None) && (RootWindow.IsKeyDown(DeusExRootWindow(RootWindow).DodgeKeys[0])))
-		{
-			bHoldingDodge = true;
-		}
-		else if ((DeusExRootWindow(RootWindow).DodgeKeys[1] != IK_None) && (RootWindow.IsKeyDown(DeusExRootWindow(RootWindow).DodgeKeys[1])))
-		{
-			bHoldingDodge = true;
-		}
-		else if ((DeusExRootWindow(RootWindow).DodgeKeys[2] != IK_None) && (RootWindow.IsKeyDown(DeusExRootWindow(RootWindow).DodgeKeys[2])))
-		{
-			bHoldingDodge = true;
-		}
+		bHoldingDodge = true;
 	}
 	
 	//MADDERS, 4/18/24: Hey guys, WCCC here again to mention the importance of not referencing things cleared from memory.
@@ -13159,8 +13325,8 @@ function VMDQueueAutoSave()
 // Handle auto save.
 function VMDAutoSave()
 {
-	local DeusExLevelInfo info;
 	local string TClass, TDiff, TGender, TNGPlus;
+	local DeusExLevelInfo info;
 	
 	VMDCheckLadderPoints();
 	VMDCheckFastMapFixer();
@@ -13451,7 +13617,7 @@ function VMDRegisterFoodEaten( int FoodPoints, string FoodType )
    		//MADDERS: Eating this is sometimes toxic. CON-SE-QUEN-CES!
    		//Also, nobody likes dead rats, so handle stress, as well.
    		case "DEAD ANIMAL":
-     			if (bStressEnabled > 0) VMDModPlayerStress(25,,,true);
+  			if (bStressEnabled > 0) VMDModPlayerStress(25,,,true);
 			ClientMessage(AnimalEatenDesc);
    		break;
    		//MADDERS: Why would you do this to yourself?
@@ -13981,6 +14147,7 @@ exec function AllAmmo()
 	{
 		// DEUS_EX CNN - make this be limited by the MaxAmmo per ammo instead of 999
 		for( Inv=Inventory; Inv!=None; Inv=Inv.Inventory ) 
+		{
 			if (Ammo(Inv)!=None) 
 			{
 				if (DeusExAmmo(Inv) != None)
@@ -13992,7 +14159,7 @@ exec function AllAmmo()
 					Ammo(Inv).AmmoAmount = Ammo(Inv).MaxAmmo;
 				}
 			}
-
+		}
 		for(item = Inventory; item != None; item = nextItem)
 		{
 			nextItem = item.Inventory;
@@ -14015,7 +14182,7 @@ exec function AllAmmo()
 		for(item = Inventory; item != None; item = nextItem)
 		{
 			nextItem = item.Inventory;
-
+			
 			if (DeusExWeapon(item) != None)
 			{
 				for (j=0;j < ArrayCount(DeusExWeapon(item).AmmoNames);j++)
@@ -14026,10 +14193,13 @@ exec function AllAmmo()
 						for(i=0;i < ArrayCount(foundAmmos);i++)
 						{
 							if (foundAmmos[i] == None)
+							{
 								break;
-
+							}
 							if (foundAmmos[i].Class == DeusExWeapon(item).AmmoNames[j])
+							{
 								bAmmoFound = True;
+							}
 						}
 						if (!bAmmoFound)
 						{
@@ -14040,7 +14210,7 @@ exec function AllAmmo()
 					}
 				}
 			}
-
+			
 			if (!item.IsA('Ammo') && !item.IsA('NanoKeyRing') && !item.IsA('Nanokey') && !item.IsA('DataVaultImage'))
 			{
 				nextItem = item.Inventory;
@@ -14406,6 +14576,7 @@ defaultproperties
      MsgNeedMorePicks="You need %d more lockpick(s)"
      MsgNoPicks="You don't have any lockpicks"
      MsgDontHaveKey="You don't have the right key"
+     MsgQuicksaved="Quicksave successful!"
      
      bAddictionEnabled=1
      bGrimeEnabled=True
@@ -14437,7 +14608,7 @@ defaultproperties
      bRealisticRollCamera=0
      bMEGHRadarPing=True
      bAllowPickupTiltEffects=True
-     bPlayerHandsEnabled=True
+     bPlayerHandsEnabled=False
      bAllowPlayerHandsTiltEffects=True
      bDecorationFrobHolster=True
      bDoorFrobKeyring=True
@@ -14446,12 +14617,15 @@ defaultproperties
      bUpdateVanillaSkins=True
      bJumpDuckFeedbackNoise=True
      bDamageGateBreakNoise=True
-     bUseGunplayVersionTwo=False
+     bUseGunplayVersionTwo=True
      bFrobEmptyLowersWeapon=True
      bDisplayUncraftableItems=False
      VMDbNoFlash=True
      bDamageGateFeedback=1
      bLightweightScopeView=False
+     bSmellLevelFeedback=True
+     bTacticalGearFeedback=1
+     bMineModeFeedback=True
      CustomUIScale=2
      
      bHousingAnticheat=True
@@ -14602,6 +14776,8 @@ defaultproperties
      DodgeClickTime=0.100000
      TacticalRollTime=0.150000
      UIForceDuckTime=0.350000
+     FireQueueTime=-1.000000
+     ToggleScopeQueueTime=-1.000000
      InventoryFullNull="You cannot remove the %s"
      InventoryFullFeedback="You don't have enough room in your inventory to pick up the %s. You require %dx%d in space"
      
