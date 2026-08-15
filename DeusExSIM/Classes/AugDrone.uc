@@ -15,6 +15,8 @@ var localized String LowEnergy;
 
 var int timeLeft;
 
+var localized string MsgReady;
+
 function UpdateDroneTo(int NewLevel)
 {
 	if (Player != None)
@@ -39,6 +41,11 @@ function Tick(float DT)
 	if (LastDroneTime > 0)
 	{
 		LastDroneTime -= DT;
+		if ((LastDroneTime <= 0.0) && (Player != None))
+		{
+			Player.PlaySound(Sound'AugActivate', SLOT_None, 0.65,,, 1.5);
+			Player.ClientMessage(MsgReady);
+		}
 	}
 }
 
@@ -54,14 +61,14 @@ Begin:
 	{
 		if (Player != None)
 		{
-			timeLeft = int((reconstructTime - (Level.TimeSeconds - lastDroneTime)) + 0.99);
+			timeLeft = int(LastDroneTime + 0.99);
 			if (timeLeft == 1)
 			{
-				Player.ClientMessage(ReconstructionPrefix @ int(LastDroneTime+0.99) @ ReconstructionSecond);
+				Player.ClientMessage(ReconstructionPrefix @ TimeLeft @ ReconstructionSecond);
 			}
 			else
 			{
-				Player.ClientMessage(ReconstructionPrefix @ int(LastDroneTime+0.99) @ ReconstructionSeconds);
+				Player.ClientMessage(ReconstructionPrefix @ TimeLeft @ ReconstructionSeconds);
 			}
 		}
 		Deactivate();
@@ -89,6 +96,7 @@ function Deactivate()
 		if (Player.bSpyDroneActive)
 		{
 			lastDroneTime = ReconstructTime;
+			DroneAddDroneCooldownAura(ReconstructTime);
 		}
 		
 		aLight = AugLight(Player.AugmentationSystem.FindAugmentation(class'AugLight'));
@@ -148,8 +156,22 @@ function string VMDGetAdvancedDescription()
 	return Ret;
 }
 
+function DroneAddDroneCooldownAura(float ReconTime)
+{
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Player);
+	
+	if (VMP != None)
+	{
+		VMP.VMDGiveBuffType(class'SpyDroneCooldownAura', ReconTime * 40.0);
+	}
+}
+
 defaultproperties
 {
+     MsgReady="Spydrone reconstruction complete"
+     
      bBulkAugException=True
      AdvancedDescription="Advanced nanofactories can assemble a spy drone upon demand which can then be remotely controlled by the agent until released or destroyed, at which a point a new drone will be assembled."
      AdvancedDescLevels(0)="TECH ONE: Drone speed is standard. It possesses an EMP blast of 100 damage out to a 10 ft radius."
