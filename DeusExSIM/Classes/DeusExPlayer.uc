@@ -1029,6 +1029,8 @@ exec function QuickSave()
 	local int QuickSaveNum;
 	local string TNGPlus;
 	local DeusExLevelInfo info;
+	local DeusExRootWindow DXRW;
+	local Rotator OldRot;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Self);
@@ -1043,6 +1045,7 @@ exec function QuickSave()
 	}
 	
 	info = GetLevelInfo();
+	DXRW = DeusExRootWindow(RootWindow);
 	
 	// Don't allow saving if:
 	//
@@ -1052,28 +1055,35 @@ exec function QuickSave()
 	// 3) A datalink is playing
 	// 4) We're in a multiplayer game
 	
-	if (((info != None) && (info.MissionNumber < 0)) || 
-	   (IsInState('Dying') || IsInState('Paralyzed') || IsInState('Interpolating') || IsInState('TrulyParalyzed')) || 
-	   (Level.Netmode != NM_Standalone))
+	if ((info != None && info.MissionNumber < 0) || 
+	   IsInState('Dying') || IsInState('Paralyzed') || IsInState('Interpolating') || IsInState('TrulyParalyzed') || 
+	   Level.Netmode != NM_Standalone)
 	{
 	   	return;
 	}
 	
 	//MADDERS: Allow saving during datalinks.
 	//Update, 10/26/24: But not during the small period where bad stuff happens.
-	if ((DataLinkPlay != None) && (DataLinkPlay.bStartTransmission || (DataLinkPlay.bEndTransmission && DataLinkPlay.DataLinkQueue[0] != None)))
+	if (DataLinkPlay != None && (DataLinkPlay.bStartTransmission || (DataLinkPlay.bEndTransmission && DataLinkPlay.DataLinkQueue[0] != None)))
+	{
+		return;
+	}
+	
+	if (DXRW == None)
 	{
 		return;
 	}
 	
 	//MADDERS, 4/26/25: Block phony keyboard inputs attempting to quick save/load the moment we travel. Input related bug, native side.
-	if ((VMDBufferPlayer(Self) != None) && (VMDBufferPlayer(Self).bUpdateTravelTalents))
+	if ((VMP != None) && (VMP.bUpdateTravelTalents))
 	{
 		return;
 	}
 	
 	if (dataLinkPlay != None)
+	{
 		dataLinkPlay.AbortAndSaveHistory();
+	}
 	
 	SaveSkillPoints();
 	
@@ -1099,6 +1109,7 @@ exec function QuickSave()
 	}
 	
 	QuickSaveNum = int(ConsoleCommand("get VMDBufferPlayer QuickSaveNumber"));
+	DXRW.OldViewRotation = ViewRotation;
 	
 	// Save up to three copies of the quicksave.
 	// As -1 is the quicksave by default this will be used, however since -3 is already used for AutoSave other values will be used.
@@ -1129,9 +1140,19 @@ exec function QuickSave()
 			break;
 	}
 	
+	if (VMP != None)
+	{
+		ClientMessage(VMP.MsgQuicksaved);
+	}
+	
 	// SaveGame(-1, QuickSaveGameTitle);
 	
 	RestoreSkillPoints();
+	if (DXRW != None)
+	{
+		ViewRotation = DXRW.OldViewRotation;
+		DXRW.AddTimer(0.01, False,, 'VMDCorrectRotation');
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -1531,31 +1552,35 @@ function ResetPlayer(optional bool bTraining)
 
 function ResetPlayerToDefaults()
 {
-	local inventory anItem;
-	local inventory nextItem;
 	local int i;
+	local inventory anItem, nextItem;
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Self);
 	
 	//MADDERS additions.
-	if (VMDBufferPlayer(Self) != None)
+	if (VMP != None)
 	{
-		VMDBufferPlayer(Self).VMDResetPlayerToDefaultsHook();
+		VMP.VMDResetPlayerToDefaultsHook();
 	}
 	
    	// reset the image linked list
 	FirstImage = None;
 	
 	if (DeusExRootWindow(rootWindow) != None)
+	{
 		DeusExRootWindow(rootWindow).ResetFlags();
+	}
 	
 	// Remove all the keys from the keyring before
 	// it gets destroyed
 	if (KeyRing != None)
 	{
 		KeyRing.RemoveAllKeys();
-      		if ((Role == ROLE_Authority) && (Level.NetMode != NM_Standalone))
-      		{
-         		KeyRing.ClientRemoveAllKeys();
-      		}
+		if ((Role == ROLE_Authority) && (Level.NetMode != NM_Standalone))
+		{
+			KeyRing.ClientRemoveAllKeys();
+		}
 		KeyRing = None;
 	}
 	
@@ -1568,7 +1593,9 @@ function ResetPlayerToDefaults()
 	
 	// Clear object belt
 	if (DeusExRootWindow(rootWindow) != None)
+	{
 		DeusExRootWindow(rootWindow).hud.belt.ClearBelt();
+	}
 	
 	// clear the notes and the goals
 	DeleteAllNotes();
@@ -1579,12 +1606,12 @@ function ResetPlayerToDefaults()
 	
 	// Other defaults
 	Credits = Default.Credits;
-	Energy  = Default.Energy;
+	Energy = Default.Energy;
 	SkillPointsTotal = Default.SkillPointsTotal;
 	SkillPointsAvail = Default.SkillPointsAvail;
-	if (VMDBufferPlayer(Self) != None)
+	if (VMP != None)
 	{
-		VMDBufferPlayer(Self).SkillPointsSpent = 0;
+		VMP.SkillPointsSpent = 0;
 	}
 	
 	SetInHandPending(None);
@@ -1606,7 +1633,7 @@ function ResetPlayerToDefaults()
    	if (Level.Netmode != NM_Standalone)
 	{
 		NintendoImmunityEffect( True );
-      		GiveInitialInventory();
+		GiveInitialInventory();
 	}
 }
 
@@ -1821,7 +1848,7 @@ simulated function DrugEffects(float deltaTime)
 				else fov = TBase - TTimer + Rand(2);
 			}
 			
-			fov = FClamp(fov, 30, Default.DesiredFOV);
+			fov = FClamp(fov, TBase * 0.45, Default.DesiredFOV);
 			DesiredFOV = fov;
 		}
 	}
@@ -2348,8 +2375,10 @@ function StartPoison( Pawn poisoner, int Damage )
 		else
 		{
 			augLevel = AugmentationSystem.GetAugLevelValue(class'AugEnviro');
-			if ( augLevel != -1.0 )
+			if (augLevel != -1.0)
+			{
 				return;
+			}
 		}
 	}
 	
@@ -3810,16 +3839,19 @@ function Landed(vector HitNormal)
 					dmg = 0;
 				}
 				
-				legLocation = Location + vect(-1,0,-1);			// damage left leg
-				TakeDamage(dmg, None, legLocation, vect(0,0,0), 'fell');
-
-				legLocation = Location + vect(1,0,-1);			// damage right leg
-				TakeDamage(dmg, None, legLocation, vect(0,0,0), 'fell');
-
-				dmg = Max((-0.06 * (Velocity.Z + 700)) - augReduce, 0);
-				legLocation = Location + vect(0,0,1);			// damage torso
-				TakeDamage(dmg, None, legLocation, vect(0,0,0), 'fell');
-            		}
+				if (dmg > 0)
+				{
+					legLocation = Location + vect(-1,0,-1);			// damage left leg
+					TakeDamage(dmg, None, legLocation, vect(0,0,0), 'fell');
+					
+					legLocation = Location + vect(1,0,-1);			// damage right leg
+					TakeDamage(dmg, None, legLocation, vect(0,0,0), 'fell');
+					
+					dmg = Max((-0.06 * (Velocity.Z + 700)) - augReduce, 0);
+					legLocation = Location + vect(0,0,1);			// damage torso
+					TakeDamage(dmg, None, legLocation, vect(0,0,0), 'fell');
+				}
+			}
 		}
 	}
 	else if ((Level.Game != None) && (Level.Game.Difficulty > 1) && (Velocity.Z > 0.5 * JumpZ))
@@ -4327,8 +4359,10 @@ function DoJump(optional float F)
 				PlaySound(JumpSound, SLOT_None, 1.5, true, 1200, UsePitch);
 			}
 		}
-		if ( (Level.Game != None) && (Level.Game.Difficulty > 0) )
+		if ((Level.Game != None) && (Level.Game.Difficulty > 0))
+		{
 			MakeNoise(0.1 * Level.Game.Difficulty);
+		}
 		PlayInAir();
 		
 		if (VMDBufferPlayer(Self) != None)
@@ -4340,7 +4374,7 @@ function DoJump(optional float F)
 			Velocity.Z = JumpZ;
 		}
 		
-		if ( Level.NetMode != NM_Standalone )
+		if (Level.NetMode != NM_Standalone)
 		{
 			AugLevel = -1.0;
 			if (VMDBufferAugmentationManager(AugmentationSystem) != None)
@@ -4376,7 +4410,9 @@ function DoJump(optional float F)
 		SetPhysics(PHYS_Falling);
 		
 		if ((bCountJumps) && (Role == ROLE_Authority))
+		{
 			Inventory.OwnerJumped();
+		}
 	}
 }
 
@@ -4817,6 +4853,7 @@ state PlayerWalking
 				Acceleration.Y = NewAccel.Y;
 				Velocity.X = NewAccel.X;
 				Velocity.Y = NewAccel.Y;
+				VMP.bFlingFrameException = True;
 			}
 			
 			//MADDERS, 8/28/23: Dodge rolling, too.
@@ -4929,6 +4966,7 @@ state PlayerWalking
 				Acceleration.Y = NewAccel.Y;
 				Velocity.X = NewAccel.X;
 				Velocity.Y = NewAccel.Y;
+				VMP.bFlingFrameException = True;
 			}
 		}
 
@@ -6687,6 +6725,12 @@ exec function ParseLeftClick()
 		return;
 	}
 	
+	if ((VMDPOVDeco(InHand) != None || CarriedDecoration != None) && VMDBufferPlayer(Self) != None)
+	{
+		VMDBufferPlayer(Self).VMDThrowDecoration();
+		return;
+	}
+	
 	VMP = VMDBufferPlayer(Self);
 	
 	if ((inHand != None) && (!bInHandTransition))
@@ -6857,18 +6901,22 @@ exec function ParseRightClick()
 				return;
 			
 			// if the frob succeeded, put it in the player's inventory
-         		//DEUS_EX AMSD ARGH! Because of the way respawning works, the item I pick up
-         		//is NOT the same as the frobtarget if I do a pickup.  So how do I tell that
-         		//I've successfully picked it up?  Well, if the first item in my inventory 
-         		//changed, I picked up a new item.
+			//DEUS_EX AMSD ARGH! Because of the way respawning works, the item I pick up
+			//is NOT the same as the frobtarget if I do a pickup.  So how do I tell that
+			//I've successfully picked it up?  Well, if the first item in my inventory 
+			//changed, I picked up a new item.
 			if (FrobTarget != None)
 			{
-				if ( ((Level.NetMode == NM_Standalone) && (Inventory(FrobTarget).Owner == Self)) || ((Level.NetMode != NM_Standalone) && (oldFirstItem != Inventory)) )
+				if ((Level.NetMode == NM_Standalone && Inventory(FrobTarget).Owner == Self) || (Level.NetMode != NM_Standalone && oldFirstItem != Inventory))
 				{
-            				if (Level.NetMode == NM_Standalone)
-               					FindInventorySlot(Inventory(FrobTarget));
-            				else
-               					FindInventorySlot(Inventory);
+					if (Level.NetMode == NM_Standalone)
+					{
+						FindInventorySlot(Inventory(FrobTarget));
+					}
+					else
+					{
+						FindInventorySlot(Inventory);
+					}
 					FrobTarget = None;
 				}
 			}
@@ -7736,6 +7784,7 @@ function DoFrob(Actor Frobber, Inventory frobWith)
 			}
 		}
 	}
+	
 	FrobTarget.Frob(Frobber, frobWith);
 	
 	// if the object destroyed itself, get out
@@ -7836,12 +7885,14 @@ exec function PutInHand(optional Inventory inv)
 function UpdateBeltText(Inventory item)
 {
 	local DeusExRootWindow root;
-
+	
 	root = DeusExRootWindow(rootWindow);
-
+	
 	// Update object belt text
 	if ((item.bInObjectBelt) && (root != None))
-		root.hud.belt.UpdateObjectText(item.beltPos);		
+	{
+		root.hud.belt.UpdateObjectText(item.beltPos);
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -7854,13 +7905,14 @@ function UpdateBeltText(Inventory item)
 function UpdateAmmoBeltText(Ammo ammo)
 {
 	local Inventory inv;
-
+	
 	inv = Inventory;
 	while(inv != None)
 	{
 		if ((inv.IsA('DeusExWeapon')) && (DeusExWeapon(inv).AmmoType == ammo))
+		{
 			UpdateBeltText(inv);
-
+		}
 		inv = inv.Inventory;
 	}
 }
@@ -7883,7 +7935,9 @@ function SetInHand(Inventory newInHand)
 	// Notify the hud
 	root = DeusExRootWindow(rootWindow);
 	if (root != None)
+	{
 		root.hud.belt.UpdateInHand();
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -7906,7 +7960,9 @@ function SetInHandPending(Inventory newInHandPending)
 
 	root = DeusExRootWindow(rootWindow);
 	if (root != None)
+	{
 		root.hud.belt.UpdateInHand();
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -8032,13 +8088,12 @@ function UpdateCarcassEvent()
 // Returns True if the item will fit in this slot
 // ----------------------------------------------------------------------
 
-function Bool IsEmptyItemSlot( Inventory anItem, int col, int row )
+function Bool IsEmptyItemSlot(Inventory anItem, int col, int row)
 {
-	local int slotsCol;
-	local int slotsRow;
 	local Bool bEmpty;
-	local Inventory inv;
+	local int slotsCol, slotsRow;
 	local DeusExRootWindow root;
+	local Inventory inv;
 	local PersonaScreenInventory winInv;
 	
 	if ( anItem == None )
@@ -8109,10 +8164,13 @@ function Bool IsEmptyItemSlot( Inventory anItem, int col, int row )
 				}
 			}
 		
-			if ( !bEmpty )
+			if (!bEmpty)
+			{
 				break;
+			}
 		}
 	}
+	
 	return bEmpty;
 }
 
@@ -8163,16 +8221,15 @@ function Bool IsEmptyItemSlotXY( int invSlotsX, int invSlotsY, int col, int row 
 // SetInvSlots()
 // ----------------------------------------------------------------------
 
-function SetInvSlots( Inventory anItem, int newValue )
+function SetInvSlots(Inventory anItem, int newValue)
 {
-	local int slotsCol;
-	local int slotsRow;
-
-	if ( anItem == None )
+	local int slotsCol, slotsRow;
+	
+	if (anItem == None)
 		return;
-
+	
 	// Make sure this item is located in a valid position
-	if (( anItem.invPosX != -1 ) && ( anItem.invPosY != -1 ))
+	if ((anItem.invPosX != -1) && (anItem.invPosY != -1))
 	{
 		if (VMDBufferPlayer(Self) != None)
 		{
@@ -8252,7 +8309,9 @@ function Bool FindInventorySlot(Inventory anItem, optional Bool bSearchOnly)
 	local VMDBufferPlayer VMP;
 
 	if (anItem == None)
+	{
 		return False;
+	}
 	
 	// Special checks for objects that do not require phsyical inventory
 	// in order to be picked up:
@@ -8262,8 +8321,10 @@ function Bool FindInventorySlot(Inventory anItem, optional Bool bSearchOnly)
 	// - Credits
 	// - Ammo
 
-	if ((anItem.IsA('DataVaultImage')) || (anItem.IsA('NanoKey')) || (anItem.IsA('Credits')) || (anItem.IsA('Ammo')))
+	if (anItem.IsA('DataVaultImage') || anItem.IsA('NanoKey') || anItem.IsA('Credits') || anItem.IsA('Ammo'))
+	{
 		return True;
+	}
 	
    	bPositionFound = False;
 	
@@ -8285,12 +8346,16 @@ function Bool FindInventorySlot(Inventory anItem, optional Bool bSearchOnly)
 		if (VMP != None)
 		{
 			if (row + VMP.VMDConfigureInvSlotsY(anItem) > maxInvRows)
+			{
 				break;
+			}
 		}
 		else
 		{
 			if (row + anItem.invSlotsY > maxInvRows)
+			{
 				break;
+			}
 		}
 		
 		// Make sure the item can fit vertically
@@ -8313,7 +8378,9 @@ function Bool FindInventorySlot(Inventory anItem, optional Bool bSearchOnly)
 		}
 		
 		if (bPositionFound)
+		{
 			break;
+		}
 	}
 
    	if ((Level.NetMode != NM_Standalone) && (bBeltIsMPInventory))
@@ -8324,7 +8391,7 @@ function Bool FindInventorySlot(Inventory anItem, optional Bool bSearchOnly)
       		{
          		for (beltpos = 0; beltpos < ArrayCount(DeusExRootWindow(rootWindow).hud.belt.objects); beltpos++)
          		{
-            			if ( (DeusExRootWindow(rootWindow).hud.belt.objects[beltpos].item == None) && (anItem.TestMPBeltSpot(beltpos)) )
+            			if ((DeusExRootWindow(rootWindow).hud.belt.objects[beltpos].item == None) && (anItem.TestMPBeltSpot(beltpos)))
             			{
                				bPositionFound = True;
             			}
@@ -8652,12 +8719,15 @@ exec function ReloadWeapon()
 
 exec function ToggleScope()
 {
-	local DeusExWeapon W;
+	local DeusExWeapon W, DXW, DWP;
 	local Inventory Binocs;
-
+	local VMDBufferPlayer VMP;
+	
 	if (RestrictInput())
+	{
 		return;
-
+	}
+	
 	W = DeusExWeapon(Weapon);
 	if (W != None)
 	{
@@ -8671,6 +8741,17 @@ exec function ToggleScope()
 			PutInHand(Binocs);
 			InHand = Binocs;
 			Binocs.Activate();
+		}
+	}
+	
+	VMP = VMDBufferPlayer(Self);
+	DXW = DeusExWeapon(InHand);
+	if (DXW != None)
+	{
+		DWP = DXW.DualWieldPartner;
+		if ((DWP != None) && (DWP.VMDShotTimeProgression() < DWP.ShotTime))
+		{
+			VMP.ToggleScopeQueueTime = Level.TimeSeconds;
 		}
 	}
 }
@@ -8910,7 +8991,7 @@ function DropDecoration()
 		{
 			// throw velocity is based on augmentation
 			AugMult = 1.0;
-			if (AugmentationSystem != None)
+			if (AugmentationSystem != None && (VMDBufferPlayer(Self) == None || VMDBufferPlayer(Self).bThrowingDecoration))
 			{
 				if (VMDBufferAugmentationManager(AugmentationSystem) != None)
 				{
@@ -9043,7 +9124,7 @@ function DropDecoration()
 			{
 				// throw velocity is based on augmentation
 				AugMult = 1.0;
-				if (AugmentationSystem != None)
+				if (AugmentationSystem != None && (VMDBufferPlayer(Self) == None || VMDBufferPlayer(Self).bThrowingDecoration))
 				{
 					if (VMDBufferAugmentationManager(AugmentationSystem) != None)
 					{
@@ -9289,10 +9370,10 @@ exec function bool DropItem(optional Inventory inv, optional bool bDrop)
 				bRemovedFromSlots = True;
 				itemPosX = item.invPosX;
 				itemPosY = item.invPosY;
-
+				
 				// Remove it from the inventory slot grid
 				RemoveItemFromSlot(item);
-
+				
 				// make sure we have one copy to throw!
 				DeusExPickup(item).NumCopies = 1;
 			}
@@ -9304,19 +9385,19 @@ exec function bool DropItem(optional Inventory inv, optional bool bDrop)
 			bRemovedFromSlots = True;
 			itemPosX = item.invPosX;
 			itemPosY = item.invPosY;
-
+			
 			// Remove it from the inventory slot grid
 			RemoveItemFromSlot(item);
 		}
-
+		
 		// if we are highlighting something, try to place the object on the target
 		if ((FrobTarget != None) && (Item != None) && (!item.IsA('POVCorpse')) && (!Item.IsA('VMDPOVDeco')))
 		{
 			item.Velocity = vect(0,0,0);
-
+			
 			// play the correct anim
 			PlayPickupAnim(FrobTarget.Location);
-
+			
 			// try to drop the object about one foot above the target
 			size = FrobTarget.CollisionRadius - item.CollisionRadius * 2;
 			dropVect.X = size/2 - FRand() * size;
@@ -9435,7 +9516,7 @@ exec function bool DropItem(optional Inventory inv, optional bool bDrop)
 		// if we failed to drop it, put it back inHand
 		if (item != None)
 		{
-			if (((inHand == None) || (inHandPending == None)) && (item.Physics != PHYS_Falling))
+			if ((inHand == None || inHandPending == None) && item.Physics != PHYS_Falling)
 			{
 				PutInHand(item);
 				ClientMessage(CannotDropHere);
@@ -10452,9 +10533,13 @@ exec function PrevBeltItem()
 
 exec function ShowMainMenu()
 {
+	local string TStr;
+	local CameraPoint CPoint;
 	local DeusExLevelInfo info;
 	local DeusExRootWindow root;
-	local MissionEndgame Script;
+	//local MissionEndgame Script;
+	local HUDMissionStartTextDisplay HMSTD;
+	local MissionScript MS;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Self);
@@ -10488,7 +10573,11 @@ exec function ShowMainMenu()
 	
 	// force the texture caches to flush
 	else ConsoleCommand("FLUSH");
-
+	
+	// DXRando: we just don't want to do vanilla behavior during the intro (mission 98)
+	// escape skips the conversation which still skips the intro anyways
+	// the vanilla code would skip the intro here as well even before the conversation started, which could also mean before flags are cleared
+	info = GetLevelInfo();
 	if ((info != None) && (info.MissionNumber == 98)) 
 	{
 		bIgnoreNextShowMenu = True;
@@ -10496,11 +10585,48 @@ exec function ShowMainMenu()
 	}
 	else if ((info != None) && (info.MissionNumber == 99))
 	{
-		foreach AllActors(class'MissionEndgame', Script)
+		/*foreach AllActors(class'MissionEndgame', Script)
+		{
 			break;
-
-		if (Script != None)
+		}
+		
+		// DXRando: make sure we have Script.Flags before skipping to avoid crashes
+		if (Script != None && Script.Flags != None)
+		{
 			Script.FinishCinematic();
+		}*/
+		
+		foreach AllActors(class'MissionScript', MS)
+		{
+			if (MS.IsA('MissionEndgame') || MS.IsA('RevisionMissionEndgame'))
+			{
+				break;
+			}
+		}
+		
+		if ((MS != None) && (MS.Flags != None))
+		{
+			TStr = MS.GetPropertyText("QuoteDisplay");
+			forEach AllObjects(class'HUDMissionStartTextDisplay', HMSTD)
+			{
+				if (String(HMSTD) == TStr)
+				{
+					HMSTD.Destroy();
+					MS.SetPropertyText("QuoteDisplay", "None");
+					break;
+				}
+			}
+			
+			forEach AllActors(class'CameraPoint', CPoint)
+			{
+				CPoint.NextPoint = None;
+			}
+			FlagBase.SetBool('EndgameExplosions', False);
+			MS.SetTimer(0, False);
+			ShowCredits(True);
+		}
+		
+		return;
 	}
 	else
 	{
@@ -10536,6 +10662,7 @@ exec function ShowMainMenu()
 
 function PostIntro()
 {
+	Log("MADDERS! RUNNING POST INTRO! "@bStartNewGameAfterIntro@StrStartMap);
 	if (bStartNewGameAfterIntro)
 	{
 		bStartNewGameAfterIntro = False;
@@ -10638,13 +10765,29 @@ exec function Ghost()
 
 exec function Fire(optional float F)
 {
+	local DeusExWeapon DXW, DWP;
+	local VMDBufferPlayer VMP;
+	
 	if (RestrictInput())
 	{
 		if (bHidden)
+		{
 			ShowMainMenu();
 			return;
+		}
 	}
-
+	
+	VMP = VMDBufferPlayer(Self);
+	DXW = DeusExWeapon(InHand);
+	if (DXW != None)
+	{
+		DWP = DXW.DualWieldPartner;
+		if (DXW.VMDShotTimeProgression() < DXW.ShotTime)
+		{
+			VMP.FireQueueTime = Level.TimeSeconds;
+		}
+	}
+	
 	Super.Fire(F);
 }
 
@@ -14351,10 +14494,10 @@ function PlayDXTakeDamageHit(float Damage, vector HitLocation, name damageType, 
 				switch(DamageType)
 				{
 					case 'Burned':
-						ClientFlash(rnd * 0.002, vect(200,100,100));
+						ClientFlash(rnd * 0.002, vect(50,25,25));
 					break;
 					case 'Flamed':
-						ClientFlash(rnd * 0.002, vect(200,100,100));
+						ClientFlash(rnd * 0.002, vect(100,50,50));
 					break;
 					case 'Radiation':
 						ClientFlash(rnd * 0.002, vect(100,100,0));
@@ -14370,6 +14513,8 @@ function PlayDXTakeDamageHit(float Damage, vector HitLocation, name damageType, 
 						ClientFlash(rnd * 0.002, vect(0,100,200));
 					break;
 					case 'EMP':
+						ClientFlash(rnd * 0.002, vect(0,100,100));
+					break;
 					case 'Stunned':
 						ClientFlash(rnd * 0.002, vect(0,200,200));
 					break;
