@@ -65,7 +65,7 @@ function Tick(float DT)
 		CloakDegradeTimer += DT;
 		if (CloakDegradeTimer > 1.0)
 		{
-			Charge -= 1*AIOwnershipDegradeRate;
+			Charge -= 10 * CalcChargeDrain(None);
 			CloakDegradeTimer -= 1.0;
 		}
 		
@@ -74,7 +74,10 @@ function Tick(float DT)
 		{
 			if (Charge <= 0)
 			{
-				Owner.AmbientSound = None;
+				if (NumCopies < 2)
+				{
+					Owner.AmbientSound = None;
+				}
 				Owner.PlaySound(DeactivateSound, SLOT_None);
 				UseOnce();
 			}
