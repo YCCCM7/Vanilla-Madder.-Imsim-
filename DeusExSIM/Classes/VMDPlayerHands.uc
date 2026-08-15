@@ -831,6 +831,15 @@ simulated event RenderOverlays( Canvas Can )
   		OldSG = ScaleGlow;
 		OldFatness = Fatness;
 		
+		if (bFemale)
+		{
+			Fatness = 125;
+		}
+		else
+		{
+			Fatness = 128;
+		}
+		
 		if (VMDOwnerIsRadarTrans())
 		{
 			Fatness = Rand(4) + 126;
