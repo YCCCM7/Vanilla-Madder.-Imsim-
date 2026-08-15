@@ -506,6 +506,11 @@ function VMDBufferAugmentation GiveVMBPAugmentation(Class<VMDBufferAugmentation>
 			VMBP.CurCombatAug = AnAug;
 		break;
 		
+		case 'AugEnviro':
+		//Case 'AugMechEnviro':
+			VMBP.CurEnviroAug = AnAug;
+		break;
+		
 		/*case 'AugHealing':
 			VMBP.CurHealingAug = AnAug;
 		break;*/
