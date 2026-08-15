@@ -24,10 +24,13 @@ var int SeedSet; //Binary sum.
 var int SelfAssessedSeed; //MADDERS, 10/2/25: New means of getting seeds - proves more reliable than other means.
 var float TimeSinceEngaged, TimeSincePickpocket; //If < 0.15
 
+//MADDERS, 7/3/26: Possible future tech?
+var bool bNegateStasis;
+
 //Silent kills yo.
 var bool bDoScream, bScreamStart, bStatusAlert,
 	bDamageGateInTact, bDamageGateBullshitFrame, bStunnedThisFrame, bResetBasedPawnSizeQueued; //Fast kills are now silent.
-var float ScreamTimer, StatusAlertTime, TurretFleeTimer;
+var float ScreamTimer, StatusAlertTime, TurretFleeTimer, GasSeenTimer;
 var float ArmorStrength; //How much damage reduction for armor hits?
 var name KilledDamageType;
 
@@ -154,7 +157,7 @@ var() float FootstepProjectMaxRadius;
 var transient int HousingScriptedTexcount;
 
 //MADDERS, 12/27/23: Aug system. Neato.
-var(VMDAugs) bool bHasAugmentations, bMechAugs, bKillswitchEngaged, bAugsGuardDown, bAugNoiseThisFrame; //Ayooo
+var(VMDAugs) bool bHasAugmentations, bMechAugs, bKillswitchEngaged, bAugsGuardDown, bAugNoiseThisFrame, bPsychicGasCheat; //Ayooo
 var(VMDAugs) int LastAugActivateSoundID, LastAugDeactivateSoundID;
 var(VMDAugs) float Energy, EnergyMax,
 			BiocellUseTime,
@@ -164,7 +167,7 @@ var(VMDAugs) string ActiveAugStr;
 
 //MADDERS, 12/27/23: Barf, but for selectively used augs, save them for faster reference.
 //Let's not go gouging into our entire aug chain 5 times every frame of the game.
-var(VMDAugs) VMDBufferAugmentation CurSpeedAug, CurTargetAug, CurCombatAug, CurCloakAug, CurVisionAug, CurStealthAug, BulkReferenceAug;
+var(VMDAugs) VMDBufferAugmentation BulkReferenceAug, CurCloakAug, CurCombatAug, CurEnviroAug, CurSpeedAug, CurStealthAug, CurTargetAug, CurVisionAug;
 			//CurRadarTransAug, CurSpydroneAug;
 
 var(VMDAugs) class<VMDBufferAugmentation> DefaultAugs[10];
@@ -1625,6 +1628,7 @@ state VMDPickingUpWeapon
 	}
 
 Begin:
+	Sleep(0.1);
 	Acceleration = vect(0, 0, 0);
 	if (LastSoughtWeapon == None || (LastSoughtWeapon.Owner != None && DeusExCarcass(LastSoughtWeapon.Owner) == None) || VSize(LastSoughtWeapon.Location - Location) < 112)
 	{
@@ -1721,6 +1725,7 @@ Done:
 
 ContinueRun:
 ContinueFromDoor:
+	Sleep(0.1);
 	PlayRunning();
 	Goto('Follow');
 }
@@ -2414,7 +2419,12 @@ singular function DripWater(float deltaTime)
 simulated function Tick(float deltaTime)
 {	
 	Super.Tick(deltaTime);
-
+	
+	if (bNegateStasis)
+	{
+		LastRenderTime = Level.TimeSeconds;
+	}
+	
 	VMDPawnTickHook(deltaTime);
 }
 
@@ -3276,7 +3286,9 @@ function int VMDConfigureCloakThresholdMod()
   		DXP = DeusExPickup(Inv);
 		//MADDERS: Mind the junk pile. Tuning this a bit.
   		if (DXP != None)
+		{
    			Ret += DXP.VMDConfigureCloakThresholdMod();
+		}
  	}
  	
  	return Ret;
@@ -3337,9 +3349,6 @@ function class<Inventory> ObtainRandomGoodie()
    			return class'CandyBar';
  		break;
   		case 1:
-			//MADDERS, 5/24/20: Don't do this anymore. The easter egg has been workshopped into a final form.
-   			//if (Frand() < 0.05) return class'WeaponModEvolution';
-   			//return class'Lockpick';
 			return class 'Sodacan';
   		break;
   		case 2:
@@ -3451,6 +3460,10 @@ function bool AddToInitialInventory(class<Inventory> NewClass, int NewCount, opt
 				{
 					if (DeusExPickup(Inv).bCanHaveMultipleCopies)
 					{
+						if (ChargedPickup(Inv) != None)
+						{
+							ChargedPickup(Inv).ChargeStacks[ChargedPickup(Inv).NumCopies-1] = ChargedPickup(Inv).Charge;
+						}
 						DeusExPickup(inv).NumCopies += 1;
 					}
 					else
@@ -4481,6 +4494,11 @@ function PostBeginPlay()
 {
 	Super.PostBeginPlay();
 	
+	if (bNegateStasis)
+	{
+		LastRenderTime = Level.TimeSeconds;
+	}
+	
 	VMDBeginPlayHook();
 	VMDInitializeSubsystems();
 }
@@ -4797,12 +4815,14 @@ function VMDPawnTickHook(float DeltaTime)
 	local Pawn TPawn;
 	local VMDMedigel TGel;
 	
-	local bool TDying;
+	local bool TDying, bGasCheck;
  	local int RotDif, TThreshold;
  	local float RDM, TRadius, TDrain, TDegrees, YawDiff;
 	local Vector X, Y, Z, Loc1, Loc2;
 	local Rotator TRot;
 	local Actor HitActor;
+	local BioelectricCell TCell;
+	local Cloud TCloud;
 	
 	LastTickDelta = DeltaTime;
 	TDying = IsInState('Dying');
@@ -4904,6 +4924,40 @@ function VMDPawnTickHook(float DeltaTime)
 					if (!CurCombatAug.bIsActive)
 					{
 						CurCombatAug.Activate();
+					}
+				}
+			}
+			
+			if (CurEnviroAug != None)
+			{
+				//Check for gas every 1.5 seconds.
+				bGasCheck = (GasSeenTimer > 0);
+				if (!bGasCheck)
+				{
+					forEach RadiusActors(class'Cloud', TCloud, CollisionRadius + 160, Location)
+					{
+						GasSeenTimer = 1.5;
+						bGasCheck = True;
+						break;
+					}
+				}
+				else
+				{
+					GasSeenTimer -= DeltaTime;
+				}
+				
+				if (bGasCheck || VMDShouldActivateAugs())
+				{
+					if (!CurEnviroAug.bIsActive)
+					{
+						CurEnviroAug.Activate();
+					}
+				}
+				else
+				{
+					if (CurEnviroAug.bIsActive)
+					{
+						CurEnviroAug.Deactivate();
 					}
 				}
 			}
@@ -5113,7 +5167,7 @@ function VMDPawnTickHook(float DeltaTime)
 				
 				forEach RadiusActors(class'Pawn', TPawn, TRadius, Location)
 				{
-					if (GetPawnAllianceType(TPawn) > 1)
+					if (GetPawnAllianceType(TPawn) > 1 && (PlayerPawn(TPawn) == None || !PlayerPawn(TPawn).bHidden))
 					{
 						TDegrees = (FOVAngle / 360.0) * 65536;
 						RotDif = Rotation.Yaw - Rotator(TPawn.Location - Location).Yaw;
@@ -5175,14 +5229,17 @@ function VMDPawnTickHook(float DeltaTime)
 					
 					if (ActiveGoggles.Charge <= 0)
 					{
-						if (AmbientSound == class'TechGoggles'.Default.LoopSound)
+						if (ActiveGoggles.NumCopies < 2)
 						{
-							AmbientSound = None;
+							if (AmbientSound == class'TechGoggles'.Default.LoopSound)
+							{
+								AmbientSound = None;
+							}
+							bTechGogglesActive = false;
+							RestoreGogglesTexture();
 						}
 						PlaySound(ActiveGoggles.DeactivateSound, SLOT_NONE,,, 512, GSpeed);
-						ActiveGoggles.UsedUp();
-						bTechGogglesActive = false;
-						RestoreGogglesTexture();
+						ActiveGoggles.UseOnce();
 					}
 				}
 				else //EMP may destroy our goggles early, thank you.
@@ -6962,6 +7019,8 @@ function Vector SitPosition(Seat seatActor, int slot);
 
 defaultproperties
 {
+     bNegateStasis=False //MADDERS, 7/3/26: To be used?
+     
      BiocellUseTime=3.000000
      bCanGrabWeapons=True
      bCanClimbLadders=True
