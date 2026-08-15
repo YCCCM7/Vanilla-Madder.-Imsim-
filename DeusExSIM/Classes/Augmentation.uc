@@ -152,7 +152,8 @@ function Activate()
 			
 			if (Player.AugmentationSystem != None && Player.AugmentationSystem.NumAugsActive() == 0 && (VMDBufferAugmentation(Self) == None || !VMDBufferAugmentation(Self).bPassive))
 			{
-				if (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bBoostAugNoise) Player.SoundVolume = 160;
+				//MADDERS, 6/8/12: This is now done in aug manager, to play depending on urgency.
+				//if (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bBoostAugNoise) Player.SoundVolume = 160;
 				Player.AmbientSound = LoopSound;
 			}
 		}
