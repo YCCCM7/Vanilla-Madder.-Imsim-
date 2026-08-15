@@ -8,9 +8,21 @@ function OpenCraftingWindow(VMDBufferPlayer VMP)
 {
 	local int QuanMult;
 	local Inventory TItem;
+	local VMDCraftingAura CA;
 	
 	if (VMP != None)
 	{
+		CA = VMDCraftingAura(VMP.FindInventoryType(class'VMDMechanicalCraftingAura'));
+		if (CA != None)
+		{
+			return;
+		}
+		CA = VMDCraftingAura(VMP.FindInventoryType(class'VMDMedicalCraftingAura'));
+		if (CA != None)
+		{
+			return;
+		}
+		
 		if (VMP.HasImprovCraftingTarget(False, TItem, QuanMult))
 		{
 			VMP.MarkItemDiscovered(TItem);
