@@ -54,41 +54,33 @@ function bool ButtonActivated( Window buttonPressed )
 	{
 		case btnInventory:
 			winClass = Class'PersonaScreenInventory';
-			break;
-			
+		break;
 		case btnHealth:
 			winClass = Class'PersonaScreenHealth';
-			break;
-			
+		break;
 		case btnAugs:
 			winClass = Class'PersonaScreenAugmentations';
-			break;
-			
+		break;
 		case btnSkills:
 			//MADDERS, 12/6/21: New skills screen, bby.
 			//winClass = Class'PersonaScreenSkills';
 			WinClass = Class'VMDPersonaScreenSkills';
-			break;
-			
+		break;
 		case btnGoals:
 			winClass = Class'PersonaScreenGoals';
-			break;
-			
+		break;
 		case btnCons:
 			winClass = Class'PersonaScreenConversations';
-			break;
-			
+		break;
 		case btnImages:
 			winClass = Class'PersonaScreenImages';
-			break;
-			
+		break;
 		case btnLogs:
 			winClass = Class'PersonaScreenLogs';
-			break;
-			
+		break;
 		default:
 			bHandled = False;
-			break;
+		break;
 	}
 
 	if (bHandled)
