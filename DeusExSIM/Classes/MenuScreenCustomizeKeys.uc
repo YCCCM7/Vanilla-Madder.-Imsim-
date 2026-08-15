@@ -180,7 +180,7 @@ function SaveSettings()
 	//MADDERS, 11/24/25: Update keybinds here.
 	if (VMDBufferPlayer(Player) != None)
 	{
-		VMDBufferPlayer(Player).UpdateDodgeKeys();
+		VMDBufferPlayer(Player).UpdateReadableKeys();
 	}
 }
 
