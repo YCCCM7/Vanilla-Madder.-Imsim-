@@ -174,7 +174,7 @@ function Actor TraceLOS(float checkDist, out vector HitLocation)
 		//Bjorn: View pickups that are projectile targets.
 		
 		FlagTarget = false;
-		if (Target.IsA('Pawn') || Target.IsA('ThrownProjectile') || target.IsA('ThrownProjectile')) FlagTarget = true;
+		if (Target.IsA('Pawn') || Target.IsA('ThrownProjectile')) FlagTarget = true;
 		else if ((target.IsA('DeusExDecoration')) && (!target.IsA('Trash'))) FlagTarget = true;
 		else if ((target.IsA('Inventory')) && (Inventory(target).bProjTarget)) FlagTarget = true;
 		else if ((target.IsA('DeusExMover')) && (DeusExMover(target).bBreakable)) FlagTarget = true;
@@ -968,7 +968,7 @@ function DrawTargetAugmentation(GC gc)
 	local String str, EMPStr, EnergyStr;
 	local Actor target;
 	local float boxCX, boxCY, boxTLX, boxTLY, boxBRX, boxBRY, boxW, boxH;
-	local float x, y, w, h, mult, EMPMult, EnergyMult;
+	local float x, y, w, h, mult, Mult2, EMPMult, EnergyMult;
 	local Vector v1, v2;
 	local int i, j, k;
 	local DeusExWeapon weapon;
@@ -991,7 +991,7 @@ function DrawTargetAugmentation(GC gc)
 	
 	local bool BarfRevealed, BarfDamRevealed, BarfDamaged, BarfBreakable;
 	local int BarfThreshold;
-	local float BarfStrength, BarfOrigStrength, SkillMod;
+	local float BarfStrength, BarfOrigStrength, SkillMod, AugMod;
 	
 	crossColor.R = 255; crossColor.G = 255; crossColor.B = 255;
 	
@@ -1144,25 +1144,40 @@ function DrawTargetAugmentation(GC gc)
 					}
 					
 					SkillMod *= (1.0 - Weapon.ModBaseAccuracy);
+					SkillMod += 2.5;
+					AugMod = (1.0 + (Weapon.VMDGetWeaponSkill("AUG ACCURACY") * 0.5));
+				}
+				else
+				{
+					SkillMod = 2.5;
+					AugMod = 1.0;
 				}
 				
 				// make sure it's not too close to the center unless you have a perfect accuracy
-				mult = FMax(mult, corner + 2.5 + SkillMod); //MADDERS: Used to be 4.
+				mult = FMax(mult, corner + SkillMod); //MADDERS: Used to be 4.
+				Mult *= AugMod;
 				if (weapon.currentAccuracy == 0.0)
+				{
 					mult = corner;
-
+				}
+				Mult2 = FMax(Corner, Mult-1);
+				
 				// draw the drop shadowed reticle
 				gc.SetTileColorRGB(0,0,0);
 				for (i=1; i>=0; i--)
 				{
-					gc.DrawBox(x+i, y-mult+i, 1, corner, 0, 0, 1, Texture'Solid');
+					//Vertical lines
+					gc.DrawBox(x+i, y-Mult2+i, 1, corner+1, 0, 0, 1, Texture'Solid');
 					gc.DrawBox(x+i, y+mult-corner+i, 1, corner, 0, 0, 1, Texture'Solid');
-					gc.DrawBox(x-(corner-1)/2+i, y-mult+i, corner, 1, 0, 0, 1, Texture'Solid');
+					//Vertical wings
+					gc.DrawBox(x-(corner-1)/2+i, y-Mult2+i, corner, 1, 0, 0, 1, Texture'Solid');
 					gc.DrawBox(x-(corner-1)/2+i, y+mult+i, corner, 1, 0, 0, 1, Texture'Solid');
-
-					gc.DrawBox(x-mult+i, y+i, corner, 1, 0, 0, 1, Texture'Solid');
+					
+					//Horizontal lines
+					gc.DrawBox(x-Mult2+i, y+i, corner+1, 1, 0, 0, 1, Texture'Solid');
 					gc.DrawBox(x+mult-corner+i, y+i, corner, 1, 0, 0, 1, Texture'Solid');
-					gc.DrawBox(x-mult+i, y-(corner-1)/2+i, 1, corner, 0, 0, 1, Texture'Solid');
+					//Horizontal wings
+					gc.DrawBox(x-Mult2+i, y-(corner-1)/2+i, 1, corner, 0, 0, 1, Texture'Solid');
 					gc.DrawBox(x+mult+i, y-(corner-1)/2+i, 1, corner, 0, 0, 1, Texture'Solid');
 
 					gc.SetTileColor(crossColor);
