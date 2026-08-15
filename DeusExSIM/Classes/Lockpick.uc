@@ -25,8 +25,10 @@ function GenerateSkilledBreak(float pickvalue)
 //MADDERS: Use render of overlays to show JC hands.
 simulated event RenderOverlays( Canvas Can )
 {
- 	local Texture TTex;
 	local bool bFemale;
+	local byte OldFatness;
+	local int i;
+	local Texture TTex, NonHandTex[8];
 	local VMDBufferPlayer VMBP;
 	
  	//Object load annoying. Do this instead.
@@ -93,8 +95,27 @@ simulated event RenderOverlays( Canvas Can )
    			break;
   		}
   		
+		OldFatness = Fatness;
+		if (bFemale)
+		{
+			Fatness = Max(0, Fatness - 3);
+		}
+		
+		for(i=0; i<ArrayCount(Multiskins); i++)
+		{
+			NonHandTex[i] = Multiskins[i];
+			Multiskins[i] = Texture'PinkMaskTex';
+		}
   		MultiSkins[HandSkinIndex] = TTex;
   		Super.RenderOverlays(Can);
+		
+		Fatness = OldFatness;
+		for(i=0; i<ArrayCount(Multiskins); i++)
+		{
+			Multiskins[i] = NonHandTex[i];
+		}
+   		MultiSkins[HandSkinIndex] = Texture'PinkMaskTex';
+ 		Super.RenderOverlays(Can);
   		
   		MultiSkins[HandSkinIndex] = Default.Multiskins[HandSkinIndex];
  	}
@@ -233,7 +254,7 @@ defaultproperties
      maxCopies=10
      bCanHaveMultipleCopies=True
      ItemName="Lockpick"
-     PlayerViewOffset=(X=16.000000,Y=8.000000,Z=-16.000000)
+     PlayerViewOffset=(X=26.000000,Y=10.000000,Z=-20.000000)
      PlayerViewMesh=LodMesh'DeusExItems.LockpickPOV'
      LeftPlayerViewMesh=LodMesh'LockpickPOVLeft'
      PickupViewMesh=LodMesh'VMDLockpick'
