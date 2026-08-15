@@ -119,7 +119,7 @@ function string VMDGetAdvancedDescription()
 
 defaultproperties
 {
-     AdvancedDescription="Muscle strength is amplified with ionic polymeric gel myofibrils that allow the agent to push and lift extraordinarily heavy objects, as well as move more fluidly with heavy weapons."
+     AdvancedDescription="Muscle strength is amplified with ionic polymeric gel myofibrils that allow the agent to push and lift extraordinarily heavy objects, as well as move more fluidly with heavy weapons. Objects can be thrown with more force by pressing the fire key."
      AdvancedDescLevels(0)="TECH ONE: Strength is increased slightly, at %d%% more lifting strength."
      AdvancedDescLevels(1)="TECH TWO: Strength is increased moderately, at %d%% more lifting strength."
      AdvancedDescLevels(2)="TECH THREE: Strength is increased significantly, at %d%% more lifting strength."
