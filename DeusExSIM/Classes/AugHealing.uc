@@ -226,12 +226,14 @@ function float GetNeededEnergy()
 	Ret = EnergyRate * GetVelMod() * GetPowerMult();
 	//MADDERS: Makes regen too strong. Whoopsies.
 	//Ret /= Sqrt(CurrentLevel+1);
+	
 	return Ret;
 }
 
 function float GetPowerMult()
 {
 	local Augmentation anAug;
+	local AugPower PAug;
 	local float Ret;
 	
 	Ret = 1.0;
@@ -241,13 +243,11 @@ function float GetPowerMult()
 		anAug = Player.AugmentationSystem.FirstAug;
 		while(anAug != None)
 		{
-			if ((anAug.bHasIt) && (anAug.bIsActive))
+			PAug = AugPower(AnAug);
+			if (PAug != None && PAug.bHasIt && (PAug.bIsActive || (PAug.bPassive && !PAug.bDisabled)))
 			{
-				if (anAug.IsA('AugPower'))
-        	 		{
-					Ret = anAug.LevelValues[anAug.CurrentLevel];
-					break;
-        	 		}
+				Ret = PAug.LevelValues[PAug.CurrentLevel];
+				break;
 			}
 			anAug = anAug.next;
 		}
@@ -257,13 +257,11 @@ function float GetPowerMult()
 		anAug = VMBP.AugmentationSystem.FirstAug;
 		while(anAug != None)
 		{
-			if ((anAug.bHasIt) && (anAug.bIsActive))
+			PAug = AugPower(AnAug);
+			if (PAug != None && PAug.bHasIt && (PAug.bIsActive || (PAug.bPassive && !PAug.bDisabled)))
 			{
-				if (anAug.IsA('AugPower'))
-        	 		{
-					Ret = anAug.LevelValues[anAug.CurrentLevel];
-					break;
-        	 		}
+				Ret = PAug.LevelValues[PAug.CurrentLevel];
+				break;
 			}
 			anAug = anAug.next;
 		}
@@ -469,7 +467,7 @@ function string VMDGetAdvancedHungerDescription()
 	
 	for (i=0; i<= MaxLevel; i++)
 	{
-		Ret = Ret$"|n|n"$SprintF(AdvancedDescLevels[i], int(LevelValues[i] + 0.5));
+		Ret = Ret$"|n|n"$SprintF(AdvancedDescLevels[i], int(LevelValues[i]));
 	}
 	
 	return Ret;
