@@ -576,8 +576,13 @@ function InitializeInventory()
 {
 	local int i, j, k, weaponCount;
 	local Vector TOffset;
+	local DeusExAmmo DXA;
+	local DeusExWeapon DXW;
 	local Inventory inv;
+	local VMDBufferPawn VMBP;
 	local Weapon weapons[8], firstWeapon;
+	
+	VMBP = VMDBufferPawn(Self);
 	
 	// Add initial inventory items
 	weaponCount = 0;
@@ -620,6 +625,10 @@ function InitializeInventory()
 					{
 						if (DeusExPickup(Inv).bCanHaveMultipleCopies)
 						{
+							if (ChargedPickup(Inv) != None)
+							{
+								ChargedPickup(Inv).ChargeStacks[ChargedPickup(Inv).NumCopies-1] = ChargedPickup(Inv).Charge;
+							}
 							DeusExPickup(inv).NumCopies += 1;
 						}
 						else
@@ -688,7 +697,7 @@ function InitializeInventory()
 							FirstWeapon = Weapon(inv);
 						}
 						
-						if ((Credits(Inv) != None) && (VMDBufferPawn(Self) == None || VMDBufferPawn(Self).bItemUnnatural[i] == 0))
+						if ((Credits(Inv) != None) && (VMBP == None || VMBP.bItemUnnatural[i] == 0))
 						{
 							Credits(Inv).NumCopies = 100;
 						}
@@ -703,33 +712,52 @@ function InitializeInventory()
 	}
 	for (i=0; i<Min(200, weaponCount); i++)
 	{
-		if ((weapons[i].AmmoType == None) && (weapons[i].AmmoName != None) &&
-			(weapons[i].AmmoName != Class'AmmoNone'))
+		DXW = DeusExWeapon(Weapons[i]);
+		if ((DXW != None) && (DXW.AmmoType == None) && (DXW.AmmoName != None) && (DXW.AmmoName != Class'AmmoNone'))
 		{
-			weapons[i].AmmoType = Ammo(FindInventoryType(weapons[i].AmmoName));
-			if (weapons[i].AmmoType == None)
+			if (DXW.AmmoNames[0] != None)
 			{
-				weapons[i].AmmoType = spawn(weapons[i].AmmoName);
-				if (Weapons[i].AmmoType != None)
+				for(j=ArrayCount(DXW.AmmoNames)-1; j>=0; j--)
+				{
+					DXA = DeusExAmmo(FindInventoryType(DXW.AmmoNames[j]));
+					if (DXA != None)
+					{
+						DXW.LoadAmmo(i);
+						break;
+					}
+				}
+			}
+			else
+			{
+				DXW.AmmoType = Ammo(FindInventoryType(DXW.AmmoName));
+			}
+			
+			if (DXW.AmmoType == None)
+			{
+				DXW.AmmoType = spawn(DXW.AmmoName);
+				if (DXW.AmmoType != None)
 				{
 					//MADDERS, 2/25/25: Nerf ammo count here.
-					if (WeaponHideAGun(Weapons[i]) != None)
+					if (WeaponHideAGun(DXW) != None)
 					{
-						Weapons[i].AmmoType.AmmoAmount = 1;
+						DXW.AmmoType.AmmoAmount = 1;
 					}
 					else
 					{
-						Weapons[i].AmmoType.AmmoAmount = Weapons[i].PickupAmmoCount;
+						DXW.AmmoType.AmmoAmount = DXW.PickupAmmoCount;
 					}
-					weapons[i].AmmoType.InitialState = 'Idle2';
-					weapons[i].AmmoType.GiveTo(Self);
-					weapons[i].AmmoType.SetBase(Self);
+					DXW.AmmoType.InitialState = 'Idle2';
+					DXW.AmmoType.GiveTo(Self);
+					DXW.AmmoType.SetBase(Self);
 				}
 			}
 		}
 	}
 	
-	if (VMDBufferPawn(Self) != None) VMDBufferPawn(Self).PostSpecialStatCheck();
+	if (VMBP != None)
+	{
+		VMBP.PostSpecialStatCheck();
+	}
 	SetupWeapon(false);
 
 }
@@ -816,32 +844,32 @@ function bool AddInitialInventory(class<Inventory> newInventory,
 function bool SetEnemy(Pawn newEnemy, optional float newSeenTime,
                        optional bool bForce)
 {
-	local bool FlagGo;
+	local bool FlagValid;
 	
-	FlagGo = false;
-	if (bForce) FlagGo = True;
+	FlagValid = false;
+	if (bForce) FlagValid = True;
 	
 	else if (IsValidEnemy(newEnemy))
 	{
-		FlagGo = true;
+		FlagValid = true;
 	}
 	
 	//MADDERS, 3/26/26: Hack. Let mil bots shoot other, EMPd milbots. Do this to help pathfinding in 12_Cmd if you fry the bot outsider the door.
 	if (Robot(NewEnemy) != None && Robot(NewEnemy).IsInState('Disabled') && (MilitaryBot(NewEnemy) == None || MilitaryBot(Self) == None))
 	{
-		FlagGo = False;
+		FlagValid = False;
 	}
 	else if ((Cat(Self) == None) && (VMDBufferPawn(NewEnemy) != None) && (VMDBufferPawn(NewEnemy).bInsignificant))
 	{
-		FlagGo = False;
+		FlagValid = False;
 	}
 	//MADDERS, 3/12/25: Don't allow us to attack drones when scramblered.
-	else if ((bReverseAlliances) && (VMDMEGH(NewEnemy) != None || VMDSidd(NewEnemy) != None))
+	else if (bReverseAlliances && (VMDMEGH(NewEnemy) != None || VMDSidd(NewEnemy) != None))
 	{
-		FlagGo = False;
+		FlagValid = False;
 	}
 	
-	if (FlagGo)
+	if (FlagValid)
 	{
 		if (newEnemy != Enemy)
 		{
@@ -1842,6 +1870,7 @@ function HandleSighting(Pawn pawnSighted)
 	//MADDERS, 6/26/24: After alarms go off, give us a couple minutes of reacting immediately to sightings by the player.
 	//For now, we're leaving sound out of the picture, since sound is much harder to be certain about...
 	//This is even truer after an alarm goes off and a bunch of things are happening very fast.
+	VMBP = VMDBufferPawn(Self);
 	if ((VMBP != None) && (VMBP.bStatusAlert))
 	{
 		if (SetEnemy(PawnSighted))
@@ -1886,22 +1915,22 @@ function FollowOrders(optional bool bDefer)
 	}
 	else if (Orders != '')
 	{
-		if ((Orders == 'Fleeing') || (Orders == 'Attacking'))
+		if (Orders == 'Fleeing' || Orders == 'Attacking')
 		{
-			bSetEnemy      = true;
+			bSetEnemy = true;
 			bUseOrderActor = true;
 		}
-		else if ((Orders == 'WaitingFor') || (Orders == 'GoingTo') ||
-		         (Orders == 'RunningTo') || (Orders == 'Following') ||
-		         (Orders == 'Sitting') || (Orders == 'Shadowing') ||
-		         (Orders == 'DebugFollowing') || (Orders == 'DebugPathfinding'))
+		else if (Orders == 'WaitingFor' || Orders == 'GoingTo' ||
+		         Orders == 'RunningTo' || Orders == 'Following' ||
+		         Orders == 'Sitting' || Orders == 'Shadowing' ||
+		         Orders == 'DebugFollowing' || Orders == 'DebugPathfinding')
 		{
-			bSetEnemy      = false;
+			bSetEnemy = false;
 			bUseOrderActor = true;
 		}
 		else
 		{
-			bSetEnemy      = false;
+			bSetEnemy = false;
 			bUseOrderActor = false;
 		}
 		if (bUseOrderActor)
@@ -1910,7 +1939,7 @@ function FollowOrders(optional bool bDefer)
 			if (bSetEnemy)
 				SetEnemy(Pawn(OrderActor), 0, true);
 		}
-		if (bDefer)  // hack
+		if (bDefer) // hack
 			SetState(Orders);
 		else
 			GotoState(Orders);
@@ -2125,7 +2154,11 @@ function StartPoison(int Damage, Pawn newPoisoner)
 		return;
 	
 	//MADDERS, 10/31/24: Halve this, rounding up. Slight buff for poison? I guess?
-	Damage = int((float(Damage) * 0.5) + 0.5);
+	//MADDERS, 5/1/26: Drug interactions make for a weakness to poison for physio pharmas.
+	if ((MIB(Self) == None) && (WIB(Self) == None))
+	{
+		Damage = int((float(Damage) * 0.5) + 0.5);
+	}
 	
 	//MADDERS, 10/31/24: Double this to 16, over 32 seconds.
 	poisonCounter = 16;    // take damage no more than eight times (over 16 seconds)
@@ -2260,10 +2293,11 @@ function UpdateReactionLevel(bool bRise, float deltaSeconds)
 
 function Pawn CheckCycle()
 {
-	local bool FlagRobotValid;
+	local bool FlagValid;
 	local float attackPeriod, maxAttackPeriod, sustainPeriod, decayPeriod, minCutoff;
 	local Pawn cycleEnemy;
 	local Robot TRobo;
+	local VMDBufferPawn VMBP;
 	
 	attackPeriod = 0.5;
 	maxAttackPeriod = 4.5;
@@ -2304,16 +2338,26 @@ function Pawn CheckCycle()
 		EnemyReadiness += CycleCumulative*CyclePeriod/attackPeriod;
 		
 		TRobo = Robot(CycleCandidate);
-		FlagRobotValid = True;
+		VMBP = VMDBufferPawn(CycleCandidate);
+		FlagValid = True;
 		if (TRobo != None && TRobo.IsInState('Disabled') && (MilitaryBot(TRobo) == None || MilitaryBot(Self) == None))
 		{
-			FlagRobotValid = False;
+			FlagValid = False;
+		}
+		else if ((Cat(Self) == None) && (VMBP != None) && (VMBP.bInsignificant))
+		{
+			FlagValid = False;
+		}
+		//MADDERS, 3/12/25: Don't allow us to attack drones when scramblered.
+		else if (bReverseAlliances && (VMDMEGH(CycleCandidate) != None || VMDSidd(CycleCandidate) != None))
+		{
+			FlagValid = False;
 		}
 		
 		if (EnemyReadiness >= 1.0)
 		{
 			EnemyReadiness = 1.0;
-			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagRobotValid))
+			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagValid))
 			{
 				cycleEnemy = Pawn(CycleCandidate);
 			}
@@ -2331,7 +2375,7 @@ function Pawn CheckCycle()
 		}
 		else if (EnemyReadiness >= SightPercentage)
 		{
-			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagRobotValid))
+			if ((Pawn(CycleCandidate) != None) && (IsValidEnemy(Pawn(CycleCandidate))) && (FlagValid))
 			{
 				HandleSighting(Pawn(CycleCandidate));
 			}
@@ -2526,7 +2570,7 @@ function bool CheckEnemyPresence(float deltaSeconds,
 
 	// Handle surprise levels...
 	//MADDERS: Patch for scream timer
-	UpdateReactionLevel((EnemyReadiness>0)||(GetStateName()=='Seeking')||(GetStateName()=='Attacking')||bDistressed, deltaSeconds);
+	UpdateReactionLevel((EnemyReadiness > 0) || (GetStateName() == 'Seeking') || (GetStateName() == 'Attacking') || bDistressed, deltaSeconds);
 
 	if (!bValid)
 	{
@@ -5274,16 +5318,16 @@ function EnableCloak(bool bEnable)  // beware! called from C++
 {
 	local Inventory Inv;
 	local VMDBufferPawn VMBP;
-	local bool CamoCheck, bOutOfBio;
+	local bool bCamoCheck, bOutOfBio;
 	
 	VMBP = VMDBufferPawn(Self);
 	if (VMBP != None)
 	{
 		if (VMBP.VMDConfigureCloakThresholdMod() > 0)
 		{
-			CamoCheck = true;
+			bCamoCheck = true;
 		}
-		if (VMBP.Energy <= 0)
+		if ((VMBP.Energy <= 0) && (!bCamoCheck))
 		{
 			bOutOfBio = true;
 		}
@@ -5291,7 +5335,7 @@ function EnableCloak(bool bEnable)  // beware! called from C++
 	
 	if (VMBP == None || VMBP.CurCloakAug == None)
 	{
-		if ((!bHasCloak && !CamoCheck) || CloakEMPTimer > 0 || Health <= 0 || bOnFire || bOutOfBio)
+		if ((!bHasCloak && !bCamoCheck) || CloakEMPTimer > 0 || Health <= 0 || bOnFire || bOutOfBio)
 		{
 			bEnable = false;
 		}
@@ -9349,9 +9393,11 @@ function EDestinationType ComputeBestFiringPosition(out vector newPosition)
 	
 	//MADDERS shit.
 	local float MeleeHomeDistance;
+	local DeusExWeapon DXW;
 	local VMDBufferPawn VMBP;
 
 	destType = DEST_Failure;
+	DXW = DeusExWeapon(Weapon);
 	VMBP = VMDBufferPawn(Self);
 
 	extraDist   = enemy.CollisionRadius*0.5;
@@ -9474,12 +9520,12 @@ function EDestinationType ComputeBestFiringPosition(out vector newPosition)
 	// Used to determine whether NPCs should sprint/avoid aim
 	moveMult = 1.0;
 	MeleeHomeDistance = 180;
-	if ((VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).AugmentationSystem != None))
+	if ((VMBP != None) && (VMBP.AugmentationSystem != None))
 	{
-		MeleeHomeDistance *= VMDBufferPawn(Self).AugmentationSystem.VMDConfigureSpeedMult(Physics == PHYS_Swimming);
+		MeleeHomeDistance *= VMBP.AugmentationSystem.VMDConfigureSpeedMult(Physics == PHYS_Swimming);
 	}
 	
-	if (DeusExWeapon(Weapon) == None || !DeusExWeapon(Weapon).bHandToHand || !DeusExWeapon(Weapon).bInstantHit || VMBP == None || !VMBP.VMDShouldUseAdvancedMelee())
+	if (DXW == None || (!DXW.bHandToHand && DXW.MaxRange >= 256) || !DXW.bInstantHit || VMBP == None || !VMBP.VMDShouldUseAdvancedMelee())
 	{
 		MeleeHomeDistance = -99;
 	}
@@ -10398,6 +10444,7 @@ function bool SwitchToBestWeapon()
 	local Rotator CheekyRotation;
 	local Ammo PossibleAmmo;
 	local VMDBufferPawn VMBP;
+	local bool FlagEnemyValid, FlagCQCWeapon, FlagMeleeWeapon;
 	
 	if (ShouldDropWeapon())
 	{
@@ -10576,18 +10623,22 @@ function bool SwitchToBestWeapon()
 				
 				IdealMeleeRange = 160;
 				
+				FlagEnemyValid = (ScriptedPawn(Enemy) == None || ScriptedPawn(Enemy).Weapon != None);
+				FlagMeleeWeapon = ((CurWeapon.bHandToHand || CurWeapon.MaxRange < 256) && CurWeapon.bInstantHit);
+				FlagCQCWeapon = (FlagMeleeWeapon || CurWeapon.VMDGetCorrectNumProj(TProj) >= 3 || CurWeapon.bAutomatic);
+				
 				//MADDERS, 8/6/24: Do some shit to make melee a good pick.
 				//Note: Weapons that shoot in full auto or that are shotguns are great picks for closer ranges, other factors allowing.
-				if ((CurWeapon.bHandToHand) && (CurWeapon.bInstantHit) && (EnemyRange > IdealMeleeRange) && (ScriptedPawn(Enemy) == None || ScriptedPawn(Enemy).Weapon != None))
+				if ((FlagMeleeWeapon) && (EnemyRange > IdealMeleeRange) && (FlagEnemyValid))
 				{
 					Score += 1.0;
 				}
-				else if (((!CurWeapon.bHandToHand && CurWeapon.VMDGetCorrectNumProj(TProj) < 2 && !CurWeapon.bAutomatic) || !CurWeapon.bInstantHit) && EnemyRange <= IdealMeleeRange && (ScriptedPawn(Enemy) == None || ScriptedPawn(Enemy).Weapon != None))
+				else if ((!FlagCQCWeapon || !CurWeapon.bInstantHit) && EnemyRange <= IdealMeleeRange && FlagEnemyValid)
 				{
 					Score += 1.0;
 				}
 				//At close ranges, don't tree melee as purely a downside.
-				else if ((CurWeapon.bHandToHand) && (CurWeapon.bInstantHit) && (EnemyRange <= IdealMeleeRange) && (EnemyRobot == None))
+				else if ((FlagMeleeWeapon) && (EnemyRange <= IdealMeleeRange) && (EnemyRobot == None))
 				{
 					CurFallbackLevel += 1;
 				}
@@ -11560,7 +11611,13 @@ function HandToHandAttack()
 
 function Killed(pawn Killer, pawn Other, name damageType)
 {
+	local MissionScript TMission;
 	local VMDBufferPawn VMBP;
+	
+	forEach AllActors(class'MissionScript', TMission)
+	{
+		TMission.Killed(Killer, Other, DamageType);
+	}
 	
 	VMBP = VMDBufferPawn(Other);
 	if ((VMBP != None) && (VMBP == Self))
@@ -13715,7 +13772,6 @@ State Seeking
 		
 		if (!bLOS)
 		{
-			//BroadcastMessage("NO LOS!");
 			if (PointReachable(destLoc))
 			{
 				rotation = Rotator(destLoc - Location);
@@ -13795,8 +13851,6 @@ State Seeking
 		}
 		else if (VMBP != None && VMBP.VMDGetGuessingFudge() > 0 && VMDBufferPlayer(SeekPawn) != None && 1 == 2)
 		{
-			//BroadcastMessage("HAS LOS AND FUDGE!");
-			
 			//MADDERS, 3/16/25: Don't do this at close range, since it'll just backtrack and fuck up.
 			if (VSize(SeekPawn.Location - Location) < 160)
 			{
@@ -14428,7 +14482,7 @@ State Fleeing
 		local bool bFearThisInjury;
 		local bool bAttack;
 		
-		if ((DamageType == 'AutoShot') && (VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TurretFleeTimer > 0))
+		if ((Health > 0) && (DamageType == 'AutoShot') && (VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TurretFleeTimer > 0))
 		{
 			VMDBufferPawn(Self).TurretFleeTimer = 7.5;
 			IncreaseFear(instigatedBy, 2.0);
@@ -14533,6 +14587,12 @@ State Fleeing
 
 	function Tick(float deltaSeconds)
 	{
+		if (Health <= 0)
+		{
+			GoToState('Dying');
+			return;
+		}
+		
 		UpdateActorVisibility(Enemy, deltaSeconds, 1.0, false);
 		if ((VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TurretFleeTimer > 0))
 		{
@@ -17873,8 +17933,9 @@ state RunningTo
 Begin:
 	Acceleration = vect(0, 0, 0);
 	if (orderActor == None)
+	{
 		Goto('Done');
-
+	}
 Follow:
 	if ((VMDBufferPawn(Self) != None) && (VMDBufferPawn(Self).TargetedLadderPoint != None) && (VMDBufferPawn(Self).TargetedLadderPoint == OrderActor))
 	{
@@ -17905,17 +17966,23 @@ Follow:
 			if (GetNextVector(orderActor, useLoc))
 			{
 				if (ShouldPlayWalk(useLoc))
+				{
 					PlayRunning();
+				}
 				MoveTo(useLoc, MaxDesiredSpeed);
 				CheckDestLoc(useLoc);
 			}
 			else
+			{
 				Goto('Pause');
+			}
 		}
 		else
 		{
 			if (ShouldPlayWalk(MoveTarget.Location))
+			{
 				PlayRunning();
+			}
 			MoveToward(MoveTarget, MaxDesiredSpeed);
 			CheckDestLoc(MoveTarget.Location, true);
 		}
@@ -17938,7 +18005,9 @@ Pause:
 
 Done:
 	if (orderActor.IsA('PatrolPoint'))
+	{
 		TurnTo(Location + PatrolPoint(orderActor).lookdir);
+	}
 	GotoState('Standing');
 
 ContinueRun:
