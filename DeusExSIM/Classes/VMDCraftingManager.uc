@@ -172,6 +172,25 @@ function MarkItemDiscovered(class<Inventory> TItem)
 	}
 }
 
+function MarkItemUndiscovered(class<Inventory> TItem)
+{
+	local bool bGaveMessage;
+	local int i, TType;
+	local string TStr;
+	
+	if (TItem == None) return;
+	
+	TStr = string(TItem);
+	
+	for (i=0; i<ArrayCount(DiscoverableItems); i++)
+	{
+		if ((GetDiscoverableItem(i) == TStr) && (bDiscoveredItems[i] == 1))
+		{
+			bDiscoveredItems[i] = 0;
+		}
+	}
+}
+
 function DiscoverAllItems()
 {
 	local int i;
