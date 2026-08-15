@@ -73,8 +73,10 @@ function CopyObjectBeltInventory()
 	local int objectIndex;
 
 	// Now copy the items
-	for (objectIndex=1;objectIndex<10;objectIndex++)
+	for (objectIndex=0;objectIndex<10;objectIndex++)
+	{
 		objBelt.AddObjectToBelt(hudBelt.GetObjectFromBelt(objectIndex), objectIndex, True);
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -97,44 +99,49 @@ function AssignObjectBeltByKey(Inventory invItem, EInputKey key)
 {
 	local int objectNum;
 
-	if ((key < IK_1) || ( key > IK_9 ))
+	if ((key < IK_0) || ( key > IK_9 ))
+	{
 		return;
-
+	}
+	
 	// Typecasting EInputKey to int doesn't seem to work.
 	// All I have to say to that is BAH.
-
+	
 	// 0 (Zero) cannot be assigned because that position is used
 	// by the NanoKeyRing
-
+	
 	switch( key ) 
 	{
+		case IK_0:
+			objectNum = 0;
+		break;
 		case IK_1:
 			objectNum = 1;
-			break;
+		break;
 		case IK_2:
 			objectNum = 2;
-			break;
+		break;
 		case IK_3:
 			objectNum = 3;
-			break;
+		break;
 		case IK_4:
 			objectNum = 4;
-			break;
+		break;
 		case IK_5:
 			objectNum = 5;
-			break;
+		break;
 		case IK_6:
 			objectNum = 6;
-			break;
+		break;
 		case IK_7:
 			objectNum = 7;
-			break;
+		break;
 		case IK_8:
 			objectNum = 8;
-			break;
+		break;
 		case IK_9:
 			objectNum = 9;
-			break;
+		break;
 	}
 
 	AddObject(invItem, objectNum);
@@ -147,13 +154,13 @@ function AssignObjectBeltByKey(Inventory invItem, EInputKey key)
 function AddObject(Inventory inv, int objectNum)
 {
 	// Don't allow this if it's the NanoKeyRing object
-
-	if (( inv != None ) && (objectNum != 0))
+	
+	if (inv != None) // && (objectNum != 0)
 	{
-      //DEUS_EX AMSD Changed so hudbelt call propagates through player
-      DeusExPlayer(GetRootWindow().ParentPawn).RemoveObjectFromBelt(inv);
+		//DEUS_EX AMSD Changed so hudbelt call propagates through player
+		DeusExPlayer(GetRootWindow().ParentPawn).RemoveObjectFromBelt(inv);
 		//hudBelt.RemoveObjectFromBelt(inv);
-      DeusExPlayer(GetRootWindow().ParentPawn).AddObjectToBelt(inv, objectNum, True);
+		DeusExPlayer(GetRootWindow().ParentPawn).AddObjectToBelt(inv, objectNum, True);
 		//hudBelt.objects[objectNum].SetItem(inv);
 		objBelt.RemoveObjectFromBelt(inv);
 		objBelt.AddObjectToBelt(inv, objectNum, True);
@@ -167,7 +174,7 @@ function AddObject(Inventory inv, int objectNum)
 function RemoveObject(Inventory inv)
 {
 	objBelt.RemoveObjectFromBelt(inv);      
-   DeusExPlayer(GetRootWindow().ParentPawn).RemoveObjectFromBelt(inv);
+	DeusExPlayer(GetRootWindow().ParentPawn).RemoveObjectFromBelt(inv);
 	//hudBelt.RemoveObjectFromBelt(inv);
 }
 
