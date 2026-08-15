@@ -7,6 +7,8 @@ function SpawnDXOGG();
 
 function VMDSetDXOGG(string NewMusic);
 
+function RebootRetroOGGMusic(Actor TempTether);
+
 function VMDPauseOGG();
 
 function VMDUnpauseOGG();
