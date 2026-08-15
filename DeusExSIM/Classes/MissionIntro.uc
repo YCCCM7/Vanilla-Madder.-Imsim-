@@ -3,6 +3,7 @@
 //=============================================================================
 class MissionIntro extends MissionScript;
 
+var bool bDidSecondFrame; //MADDERS, 6/16/26: Avoids looping convos, in theory.
 var byte savedSoundVolume;
 
 // ----------------------------------------------------------------------
@@ -58,6 +59,10 @@ function FirstFrame()
 function VMDSecondFrame()
 {
 	local BobPage bob;
+	
+	if (bDidSecondFrame) return;
+	
+	bDidSecondFrame = True;
 	
 	if (player != None)
 	{
