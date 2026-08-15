@@ -17,7 +17,7 @@ function Tick(float DT)
  		if (BarfTimer < 0.6)
 		{
 			BarfTimer += DT;
-		} 
+		}
 		else if (BarfTimer > -10)
  		{
 			if (VMP.VMDUnpackDrones())
