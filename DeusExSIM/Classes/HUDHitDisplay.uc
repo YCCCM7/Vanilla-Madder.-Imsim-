@@ -366,7 +366,7 @@ event DrawWindow(GC gc)
 	
 	VMP = VMDBufferPlayer(Player);
 	if ((VMP != None) && (VMP.bKillswitchEngaged)) bKS = True;
-
+	
 	if (IsA('TNMHUDHitDisplay')) bBlockExtra = true;
 	
 	// Draw energy bar
