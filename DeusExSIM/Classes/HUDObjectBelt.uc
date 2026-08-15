@@ -21,13 +21,13 @@ var Texture texBorder[3];
 event InitWindow()
 {
 	Super.InitWindow();
-
+	
 	// Hardcoded size, baby!
 	SetSize(541, 69);
 	
 	CreateSlots();
-	CreateNanoKeySlot();
-
+	//CreateNanoKeySlot();
+	
 	PopulateBelt();
 }
 
@@ -63,7 +63,9 @@ function CreateSlots()
 
 		// Last item is a little shorter
 		if ( i == 0 )
+		{
 			objects[i].SetWidth(44);
+		}
 	}
 	objects[0].Lower();
 
@@ -106,8 +108,9 @@ function DrawBackground(GC gc)
 		gc.SetTileColor(newBackground);
 	}
 	else
+	{
 		gc.SetTileColor(colBackground);
-
+	}
 	gc.DrawTexture(  2, 6, 9, 54, 0, 0, texBackgroundLeft);
 	gc.DrawTexture(514, 6, 8, 54, 0, 0, texBackgroundRight);
 }
@@ -131,8 +134,9 @@ function DrawBorder(GC gc)
 			gc.SetTileColor(newCol);
 		}
 		else
+		{
 			gc.SetTileColor(colBorder);
-
+		}
 		gc.DrawTexture(  0, 0, 256, 69, 0, 0, texBorder[0]);
 		gc.DrawTexture(256, 0, 256, 69, 0, 0, texBorder[1]);
 		gc.DrawTexture(512, 0,  29, 69, 0, 0, texBorder[2]);
@@ -224,9 +228,12 @@ function RemoveObjectFromBelt(Inventory item)
 	local int i;
    	local int StartPos;
 	
-   	StartPos = 1;
-   	if ( (Player != None) && (Player.Level.NetMode != NM_Standalone) && (Player.bBeltIsMPInventory) )
+   	//StartPos = 1;
+	StartPos = 0;
+	if ((Player != None) && (Player.Level.NetMode != NM_Standalone) && (Player.bBeltIsMPInventory))
+	{
       		StartPos = 0;
+	}
 	
 	for (i=StartPos; IsValidPos(i); i++)
 	{
@@ -258,13 +265,12 @@ function UpdateObjectText(int pos)
 
 function bool AddObjectToBelt(Inventory newItem, int pos, bool bOverride)
 {
-	local int  i;
-   	local int FirstPos;
-	local bool retval;
-
+	local bool retval, bWon;
+	local int i, FirstPos;
+	
 	retval = true;
 	
-	if ((newItem != None ) && (newItem.Icon != None))
+	if ((newItem != None) && (newItem.Icon != None))
 	{
 		// If this is the NanoKeyRing, force it into slot 0
 		if (newItem.IsA('NanoKeyRing'))
@@ -275,33 +281,45 @@ function bool AddObjectToBelt(Inventory newItem, int pos, bool bOverride)
 		
 		if (!IsValidPos(pos) || (Player.Level.NetMode != NM_Standalone && Player.bBeltIsMPInventory && !newItem.TestMPBeltSpot(pos)))
 		{
-         		FirstPos = 1;
-         		if ((Player.Level.NetMode != NM_Standalone) && (Player.bBeltIsMPInventory))
+			FirstPos = 1;
+			if ((Player.Level.NetMode != NM_Standalone) && (Player.bBeltIsMPInventory))
+			{
             			FirstPos = 0;
+			}
 			for (i=FirstPos; IsValidPos(i); i++)
-         		{
-				if ((objects[i].GetItem() == None) && ( (Player.Level.NetMode == NM_Standalone) || (!Player.bBeltIsMPInventory) || (newItem.TestMPBeltSpot(i))))
-            			{
+			{
+				if (objects[i].GetItem() == None && (Player.Level.NetMode == NM_Standalone || !Player.bBeltIsMPInventory || newItem.TestMPBeltSpot(i)))
+				{
 					break;
-            			}
-         		}
+				}
+			}
 			if (!IsValidPos(i))
 			{
 				if (bOverride)
+				{
 					pos = 1;
+				}
+				else
+				{
+					if (objects[0].GetItem() == None && (Player.Level.NetMode == NM_Standalone || !Player.bBeltIsMPInventory || newItem.TestMPBeltSpot(0)))
+            				{
+						Pos = 0;
+					}
+				}
 			}
 			else
 			{
 				pos = i;
 			}
 		}
-
+		
 		if (IsValidPos(pos))
 		{
 			// If there's already an object here, remove it
 			if ( objects[pos].GetItem() != None )
+			{
 				RemoveObjectFromBelt(objects[pos].GetItem());
-			
+			}
 			objects[pos].SetItem(newItem);
 		}
 		else
@@ -334,9 +352,13 @@ function bool AddObjectToBelt(Inventory newItem, int pos, bool bOverride)
 function Inventory GetObjectFromBelt(int pos)
 {
 	if (IsValidPos(pos))
+	{
 		return (objects[pos].GetItem());
+	}
 	else
+	{
 		return (None);
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -358,18 +380,20 @@ function SetVisibility( bool bNewVisibility )
 
 function PopulateBelt()
 {
-	local Inventory anItem;
-	local HUDObjectBelt belt;
 	local DeusExPlayer player;
-
+	local HUDObjectBelt belt;
+	local Inventory anItem;
+	
 	// Get a pointer to the player
 	player = DeusExPlayer(DeusExRootWindow(GetRootWindow()).parentPawn);
-
+	
 	for (anItem=player.Inventory; anItem!=None; anItem=anItem.Inventory)
+	{
 		if (anItem.bInObjectBelt)
-      {
+		{
 			AddObjectToBelt(anItem, anItem.beltPos, True);
-      }
+		}
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -378,10 +402,10 @@ function PopulateBelt()
 
 function RefreshHUDDisplay(float DeltaTime)
 {
-    ClearBelt();
-    PopulateBelt();
-    UpdateInHand();
-    Super.RefreshHUDDisplay(DeltaTime);
+	ClearBelt();
+	PopulateBelt();
+	UpdateInHand();
+	Super.RefreshHUDDisplay(DeltaTime);
 }
 
 // ----------------------------------------------------------------------
@@ -391,11 +415,13 @@ function RefreshHUDDisplay(float DeltaTime)
 function AssignWinInv(PersonaScreenInventory newWinInventory)
 {
 	local Int slotIndex;
-
+	
 	// Update the individual slots
 	for (slotIndex=0; slotIndex<10; slotIndex++)
+	{
 		objects[slotIndex].AssignWinInv(newWinInventory);
-
+	}
+	
 	UpdateInHand();
 }
 
