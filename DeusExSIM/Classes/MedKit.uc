@@ -90,8 +90,8 @@ state Activated
 	
 	function BeginState()
 	{
-		local VMDBufferPawn VMBP;
 		local DeusExPlayer player;
+		local VMDBufferPawn VMBP;
 		local VMDBufferPlayer VMP;
 		
 		Super.BeginState();
