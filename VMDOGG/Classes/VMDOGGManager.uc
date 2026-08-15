@@ -27,6 +27,21 @@ function VMDSetDXOGG(string NewMusic)
 	}
 }
 
+function RebootRetroOGGMusic(Actor TempTether)
+{
+	local DXOggMusicManager TOGG;
+	
+	if (TempTether == None) return;
+	
+	forEach TempTether.AllActors(class'DXOggMusicManager', TOgg)
+	{
+		TOgg.bRetroLoad = True;
+		TOgg.UnPause();
+	}
+	VMDPauseOgg();
+	VMDUnpauseOgg();
+}
+
 function SetOGGMusic(DXOGGMusicManager TarOgg, string NewMusic)
 {
 	local VMDBufferPlayer VMP;
