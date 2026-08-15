@@ -105,6 +105,27 @@ function PostAddLadderPoints()
 	bRanFixes = true;
 }
 
+//MADDERS, 5/13/26: Swap these bad boys out for Rando folks. Gotta love edge cases.
+function SwapCollisionReferences(Actor TarActor, Actor NewActor)
+{
+	local int i;
+	
+	for(i=0; i<ArrayCount(CollisionHoes); i++)
+	{
+		if (CollisionHoes[i] == TarActor)
+		{
+			CollisionHoes[i] = NewActor;
+			break;
+		}
+	}
+}
+
+//MADDERS, 6/29/26: Allow returning of set indices, for compat reasons as well.
+function Actor GetCollisionHoe(int i)
+{
+	return CollisionHoes[i];
+}
+
 function InitiateRebuild()
 {
 	local bool bDebug;
