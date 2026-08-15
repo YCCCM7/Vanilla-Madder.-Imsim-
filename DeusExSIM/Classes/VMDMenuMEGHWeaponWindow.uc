@@ -364,7 +364,6 @@ function EquipCurrentItem()
 							}
 						}
 					}
-					
 					else if (class<DeusExAmmo>(DXW.Default.AmmoName) != None)
 					{
 						OldDXA = DeusExAmmo(VMP.FindInventoryType(DXW.Default.AmmoName));
