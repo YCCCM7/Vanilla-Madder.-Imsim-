@@ -136,6 +136,10 @@ function SetCompOwner(ElectronicDevices newCompOwner)
 	}
 	
 	winInstructions.SetText(test);
+	if (WinTerm.bHacked)
+	{
+		editWithdraw.SetText(editBalance.GetText()); // Transcended - Added
+	}
 	
 	EnableButtons();
 	SetFocusWindow(editWithdraw);
