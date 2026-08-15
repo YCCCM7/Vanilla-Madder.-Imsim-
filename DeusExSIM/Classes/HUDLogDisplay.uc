@@ -307,10 +307,19 @@ event StyleChanged()
 function bool VMDShouldShow()
 {
 	local bool FlagShouldBeVisible;
+	local DeusExRootWindow DXRW;
 	local VMDBufferPlayer VMP;
 	
 	VMP = VMDBufferPlayer(Player);
 	FlagShouldBeVisible = (VMP == None || (VMP.bLogVisible && VMP.bHUDVisible));
+	if (VMP != None)
+	{
+		DXRW = DeusExRootWindow(VMP.RootWindow);
+		if (DXRW == None || (DXRW.GetTopWindow() != None && VMP != None && VMP.bRealTimeUI))
+		{
+			FlagShouldBeVisible = False;
+		}
+	}
 	
 	return FlagShouldBeVisible;
 }
