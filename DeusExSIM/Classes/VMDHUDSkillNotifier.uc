@@ -90,18 +90,28 @@ function UpdateAnimations()
 	local int i, ResX, ResWidth, ResHeight, UIScale;
 	local float TWidth, THeight;
 	local string CurRes;
+	local Window TopWindow;
+	
+	if (!bool(VMP) || !bool(VMP.Level) || DeusExRootWindow(VMP.RootWindow) == None) return;
 	
 	//MADDERS, 11/11/24: We need to move ourselves around a little better now. Ugly, I know.
 	CurRes = VMP.ConsoleCommand("GetCurrentRes");
 	
-	if (VMP.Level.Pauser != "" || (DeusExRootWindow(VMP.RootWindow) != None && DeusExRootWindow(VMP.RootWindow).GetTopWindow() != None))
+	TopWindow = DeusExRootWindow(VMP.RootWindow).GetTopWindow();
+	if (VMP.Level.Pauser != "" || TopWindow != None)
 	{
 		ResX = InStr(CurRes,"x");
 		ResWidth = int(Left(CurRes, ResX)) / VMP.CustomUIScale;
 		ResHeight = int(Right(CurRes,Len(CurRes)-ResX-1)) / VMP.CustomUIScale;
 		
-		SetPos(ResWidth * 0.5 - 360, ResHeight*0.5 - 154);
-		
+		if (MenuScreenLoadGame(TopWindow) != None)
+		{
+			SetPos(ResWidth * 0.5 - 440, ResHeight*0.5 - 154);
+		}
+		else
+		{
+			SetPos(ResWidth * 0.5 - 360, ResHeight*0.5 - 154);
+		}
 		LastUIScale = -10;
 	}
 	else if (VMP.IsInState('Conversation') || (InformationDevices(VMP.FrobTarget) != None && InformationDevices(VMP.FrobTarget).InfoWindow != None))
