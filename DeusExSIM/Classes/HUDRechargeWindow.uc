@@ -456,9 +456,13 @@ function EnableButtons()
 	if (repairBot != None)
 	{
 		if (player.Energy >= player.EnergyMax)
+		{
 			btnRecharge.EnableWindow(False);
+		}
 		else
+		{
 			btnRecharge.EnableWindow(repairBot.CanCharge());
+		}
 	}
 }
 
