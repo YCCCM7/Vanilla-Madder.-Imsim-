@@ -78,6 +78,7 @@ function string VMDGetAdvancedDescription()
 
 defaultproperties
 {
+     bBulkAugException=True
      AdvancedDescription="Induced keratin production strengthens all epithelial tissues and reduces the agent's vulnerability to radiation and other toxins."
      AdvancedDescLevels(0)="TECH ONE: Toxic damage is reduced by %d%%."
      AdvancedDescLevels(1)="TECH TWO: Toxic damage is reduced by %d%%."
