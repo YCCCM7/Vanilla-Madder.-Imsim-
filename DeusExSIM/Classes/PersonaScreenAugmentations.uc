@@ -69,9 +69,12 @@ event InitWindow()
 	EnableButtons();
 	
 	VMP = VMDBufferPlayer(GetPlayerPawn());
-	if ((VMP != None) && (VMP.bAssignedFemale))
+	if (VMP != None)
 	{
-		bFemale = true;
+		if (VMP.bAssignedFemale)
+		{
+			bFemale = true;
+		}
 		
 		if (VMP.bRealTimeUI)
 		{
