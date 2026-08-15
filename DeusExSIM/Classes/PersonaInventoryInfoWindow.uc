@@ -51,6 +51,7 @@ function AddAmmoInfoWindow(DeusExAmmo ammo, bool bShowDescriptions)
 		winText.SetTextAlignments(HALIGN_Left, VALIGN_Top);
 		
 		winText.AppendText(Ammo.ItemName$CR()$SprintF(ammo.msgInfoRounds, Ammo.AmmoAmount$"/"$Ammo.VMDConfigureMaxAmmo()));
+		
 		if (bShowDescriptions)
 		{
 			winText.AppendText(CR()$""$ammo.description);

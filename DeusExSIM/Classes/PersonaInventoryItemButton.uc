@@ -62,9 +62,11 @@ event DrawWindow(GC gc)
 	local Inventory anItem;
 	
 	if (bDeleteMe || GC == None || Actor(GetClientObject()) == None || Actor(GetClientObject()).bDeleteMe)
+	{
 		return;
+	}
 	
-	if ((!bDragging) || ((bDragging) && (bValidSlot)))
+	if (!bDragging || (bDragging && bValidSlot))
 	{
 		// Draw the background
 		SetFillColor();
@@ -91,7 +93,7 @@ event DrawWindow(GC gc)
 		// belt, draw a small number in the 
 		// upper-right corner designating it's position in the belt
 		
-		if ( anItem.bInObjectBelt )
+		if (anItem.bInObjectBelt)
 		{
 			gc.SetFont(Font'DXRFontMenuSmall_DS');
 			gc.SetAlignments(HALIGN_Right, VALIGN_Center);
@@ -121,18 +123,26 @@ event DrawWindow(GC gc)
 				{
 					str = String(weapon.AmmoType.AmmoAmount);
 					if (str == "1")
+					{
 						str = Sprintf(RoundLabel, str);
+					}
 					else
+					{
 						str = Sprintf(RoundsLabel, str);
+					}
 				}
 			}
 			else if (anItem.IsA('DeusExAmmo'))
 			{
 				str = String(DeusExAmmo(anItem).AmmoAmount);
 				if (str == "1")
+				{
 					str = Sprintf(RoundLabel, str);
+				}
 				else
+				{
 					str = Sprintf(RoundsLabel, str);
+				}
 			}
 			else if ((weapon != None) && (!weapon.bHandToHand))
 			{
@@ -174,7 +184,7 @@ event DrawWindow(GC gc)
 		}
 		
 		// Check to see if we need to print "x copies"
-		if (anItem.IsA('DeusExPickup') && (!anItem.IsA('NanoKeyRing')))
+		if ((anItem.IsA('DeusExPickup')) && (!anItem.IsA('NanoKeyRing')))
 		{
 			if (ChargedPickup(AnItem) != None)
 			{
@@ -416,13 +426,12 @@ function RemoteDropContents()
 function RotateContents()
 {
 	local bool bFlipped;
-	local DeusExWeapon DXW;
-	local DeusExPickup DXP;
-	
 	local float HackX, HackY;
+	local DeusExPickup DXP;	
+	local DeusExWeapon DXW;
 	
-	DXW = DeusExWeapon(ClientObject);
 	DXP = DeusExPickup(ClientObject);
+	DXW = DeusExWeapon(ClientObject);
 	if ((DXW != None) && (DXW.bCanRotateInInventory))
 	{
 		bAttemptedRotation = !bAttemptedRotation;
@@ -556,7 +565,9 @@ function StartButtonDrag()
 	bDragging  = True;
 	
 	if (winInv != None)
+	{
 		winInv.StartButtonDrag(Self);
+	}
 }
 
 // ----------------------------------------------------------------------
