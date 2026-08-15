@@ -605,6 +605,10 @@ function TransVMDCredits()
 	PrintText("Moreover, the best GMDX dev.");
 	PrintText("");
 	PrintText("");
+	PrintText("DeusNSF");
+	PrintText("Updated D3D10 settings, for a better user experience");
+	PrintText("");
+	PrintText("");
 	PrintText("Some microscopic code from Biomod:");
 	PrintText("Clorf");
 	PrintText("");
@@ -787,7 +791,7 @@ function RevisionCredits()
 	PrintText("David Hobbes2424 Merrill");
 	PrintText("");
 	PrintText("");
-	PrintText("Thank you to all of the following people at Square Enix Europe, Eidos Montreeal, Square Enix America and Valve Corporation for all of your support, help, and patience in helping us get this project out to the world.");
+	PrintText("Thank you to all of the following people at Square Enix Europe, Eidos Montreal, Square Enix America and Valve Corporation for all of your support, help, and patience in helping us get this project out to the world.");
 	PrintText("");
 	PrintText("");
 	PrintHeader("Square Enix Europe");
@@ -809,7 +813,7 @@ function RevisionCredits()
 	PrintText("Jason Walker");
 	PrintText("");
 	PrintText("");
-	PrintHeader("Eidos Montreeal");
+	PrintHeader("Eidos Montreal");
 	PrintText("");
 	PrintText("");
 	PrintText("Community Manager");
