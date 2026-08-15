@@ -17,7 +17,9 @@ simulated function bool UpdateInfo(Object winObject)
 	
 	winInfo = PersonaInfoWindow(winObject);
 	if (winInfo == None)
+	{
 		return False;
+	}
 	
 	player = DeusExPlayer(Owner);
 	
@@ -230,11 +232,14 @@ function VMDSignalDamageTaken(int Damage, name DamageType, vector HitLocation, b
 	{
 		if (Charge <= 0)
 		{
-			if (VMDBufferPawn(Owner) != None)
+			if (NumCopies < 2)
 			{
-				VMDBufferPawn(Owner).RestoreHazmatSuitModel();
+				if (VMDBufferPawn(Owner) != None)
+				{
+					VMDBufferPawn(Owner).RestoreHazmatSuitModel();
+				}
+				Owner.AmbientSound = None;
 			}
-			Owner.AmbientSound = None;
 			Owner.PlaySound(DeactivateSound, SLOT_None);
 			UseOnce();
 		}
