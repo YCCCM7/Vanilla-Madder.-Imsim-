@@ -387,7 +387,9 @@ function Frob(Actor Frobber, Inventory frobWith)
 {
 	// if the player frobs it and it's disabled, the player can grab it
 	if (bDisabled)
+	{
 		Super.Frob(Frobber, frobWith);
+	}
 	else if (bProximityTriggered && bArmed && (skillTime >= 0))
 	{
 		// if the player frobs it and has the demolition skill, disarm the explosive

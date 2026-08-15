@@ -9,7 +9,7 @@ state Activated
 	{
 		// can't turn it off
 	}
-
+	
 	function BeginState()
 	{
 		local DeusExPlayer player;
@@ -36,7 +36,7 @@ state Activated
 				}
 			 	VMP.VMDAddToAddiction("Zyme", 180.0 + (18 * GetAddictionSeed(11)));
 			}
-						
+			
 			player.drugEffectTimer += 60.0;
 			if (VMP != None)
 			{

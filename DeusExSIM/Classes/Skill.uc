@@ -241,11 +241,11 @@ function bool DecLevel(optional bool bGiveUserPoints, optional DeusExPlayer UseP
 	{
 		// Decrement the skill level 
 		CurrentLevel--;
-
+		
 		// If "usePlayer" is passed in, then we want to use this 
 		// as the basis for making our calculations, temporarily
 		// overriding whatever this skill's player is set to.
-
+		
 		if (UsePlayer != None)
 		{
 			LocalPlayer = UsePlayer;
