@@ -106,12 +106,14 @@ function ChargedPickupBegin(DeusExPlayer Player)
 	Player.AddChargedDisplay(Self);
 	SetLocation(Player.Location); // Transcended - Center on the player when activated to prevent the sound coming from inside a wall etc
 	PlaySound(ActivateSound, SLOT_None);
-	if (LoopSound != None)
+	/*if (LoopSound != None)
 	{
 		AmbientSound = LoopSound;
 		if (bLatentChargeCost) SoundVolume = 128;
 		else SoundVolume = 32;
-	}
+	}*/
+	
+	VMDUpdateLatentSound(True);
 	
    	//DEUS_EX AMSD In multiplayer, remove it from the belt if the belt
    	//is the only inventory.
@@ -169,14 +171,25 @@ function ChargedPickupUpdate(DeusExPlayer Player)
 
 simulated function int CalcChargeDrain(DeusExPlayer Player)
 {
-	local float skillValue;
-	local float drain;
+	local float skillValue, drain;
+	local VMDBufferPawn VMBP;
 	
 	drain = 4.0;
 	skillValue = 1.0;
 	
+	VMBP = VMDBufferPawn(Owner);
 	if (skillNeeded != None)
-		skillValue = Player.SkillSystem.GetSkillLevelValue(skillNeeded);
+	{
+		if (Player != None)
+		{
+			skillValue = Player.SkillSystem.GetSkillLevelValue(skillNeeded);
+		}
+		else if (VMBP != None)
+		{
+			SkillValue = SkillNeeded.Default.LevelValues[VMBP.EnviroSkillLevel];
+		}
+	}
+	
 	drain *= skillValue;
 	if (Int(Drain) < 1) Drain = 1.0;
 	
@@ -599,6 +612,60 @@ function VMDActivateHook()
 	if (!bIsActive)
 	{
 		LastActivationCharge = Charge;
+	}
+}
+
+function VMDUpdateLatentSound(optional bool bMidActivation)
+{
+	local int CurSetting;
+	local VMDBufferPlayer VMP;
+	
+	//MADDERS, 6/5/26: Fix for tactical gear calling this if we edit options.
+	if ((!bIsActive) && (!bMidActivation))
+	{
+		AmbientSound = None;
+		return;
+	}
+	
+	VMP = VMDBufferPlayer(Owner);
+	if (VMP != None)
+	{
+		CurSetting = VMP.bTacticalGearFeedback;
+	}
+	else
+	{
+		CurSetting = 2;
+	}
+	
+	if (Charge <= 0)
+	{
+		CurSetting = 0;
+	}
+	
+	switch(CurSetting)
+	{
+		case 0:
+			AmbientSound = None;
+		break;
+		case 1:
+			if ((LoopSound != None) && (bLatentChargeCost))
+			{
+				AmbientSound = LoopSound;
+				SoundVolume = 128;
+			}
+			else
+			{
+				AmbientSound = None;
+			}
+		break;
+		case 2:
+			if ((LoopSound != None) && (bIsActive))
+			{
+				AmbientSound = LoopSound;
+				if (bLatentChargeCost) SoundVolume = 128;
+				else SoundVolume = 32;
+			}
+		break;
 	}
 }
 
