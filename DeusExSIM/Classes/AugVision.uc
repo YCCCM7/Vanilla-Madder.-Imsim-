@@ -169,7 +169,7 @@ function VMDAugWasPoked()
 	if (FakebIsActive)
 	{
 		bLastActive = false;
-		SetVisionAugStatus(CurrentLevel, LevelValues[CurrentLevel], bIsActive);
+		SetVisionAugStatus(CurrentLevel, LevelValues[CurrentLevel], FakebIsActive);
 	}
 }
 
