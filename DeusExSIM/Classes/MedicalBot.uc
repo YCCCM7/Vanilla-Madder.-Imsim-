@@ -322,12 +322,12 @@ function Tick(float DT)
 
 function VMDInvokeCraftingScreen(DeusExRootWindow Root)
 {
-	local VMDMenuCraftingChemistrySetWindow CraftScreen;
+	local VMDMenuCraftingChemistrySetWindowMedicalBot CraftScreen;
 	
 	if (Root != None)
 	{
-		CraftScreen = VMDMenuCraftingChemistrySetWindow(Root.InvokeUIScreen(Class'VMDMenuCraftingChemistrySetWindow', True));
-		CraftScreen.bHasMedbot = true;
+		CraftScreen = VMDMenuCraftingChemistrySetWindowMedicalBot(Root.InvokeUIScreen(Class'VMDMenuCraftingChemistrySetWindowMedicalBot', True));
+		CraftScreen.SetMedbot(Self);
 	}
 }
 
