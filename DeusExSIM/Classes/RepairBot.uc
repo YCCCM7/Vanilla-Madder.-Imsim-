@@ -313,7 +313,7 @@ function VMDInvokeCraftingScreen(DeusExRootWindow Root)
 	if (Root != None)
 	{
 		CraftScreen = VMDMenuCraftingToolboxWindow(Root.InvokeUIScreen(Class'VMDMenuCraftingToolboxWindow', False));
-		CraftScreen.bHasRepairBot = true;
+		CraftScreen.SetRepairBot(Self);
 	}
 }
 
