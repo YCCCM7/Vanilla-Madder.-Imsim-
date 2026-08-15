@@ -3,7 +3,7 @@
 //=============================================================================
 class AmbrosiaBuffAura extends VMDFakeBuffAura;
 
-var int StartingSteps;
+var travel int StartingSteps;
 var float EnergySteps[6];
 
 //--------------------
