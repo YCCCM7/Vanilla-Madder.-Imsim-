@@ -18,15 +18,6 @@ function VMDFakeAuraTimerHook(bool bWhole)
 		VMBP = VMDBufferPawn(Owner);
 		if (DXP != None)
 		{
-			/*if (NumHeals < 3)
-			{
-				HealPlayer(DXP, 19);
-			}
-			else
-			{
-				HealPlayer(DXP, 18);
-			}*/
-			
 			HealPlayer(DXP, 15);
 			NumHeals++;
 		}
