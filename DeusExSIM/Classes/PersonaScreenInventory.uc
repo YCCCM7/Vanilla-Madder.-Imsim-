@@ -737,7 +737,7 @@ event bool VirtualKeyPressed(EInputKey key, bool bRepeat)
 	VMP = VMDBufferPlayer(Player);
 	// If a number key was pressed and we have a selected inventory item,
 	// then assign the hotkey
-	if (( key >= IK_1 ) && ( key <= IK_9 ) && (TItem != None))
+	if (( key >= IK_0 ) && ( key <= IK_9 ) && (TItem != None))
 	{
 		invBelt.AssignObjectBeltByKey(TItem, key);
 	}
