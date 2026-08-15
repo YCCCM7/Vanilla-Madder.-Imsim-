@@ -2302,23 +2302,26 @@ function GiveReconPulse()
 	for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 	{
 		SP = ScriptedPawn(TPawn);
-		FlagReconable = (SP.GetPawnAllianceType(RenderPlayer) == ALLIANCE_Hostile);
-		if ((!FlagReconable) && (class'VMDStaticFunctions'.Static.VMDGetMapName(Self) == "00_VMDTRAINING"))
+		if (SP != None)
 		{
-			FlagReconable = true;
-		}
-		
-		if ((SP != None) && (FlagReconable) && (FastTrace(SP.Location, Location)) && (AICanSee(orderActor, , false, false, false, true) > 0))
-		{
-			if (AddReconTarget(SP))
+			FlagReconable = (SP.GetPawnAllianceType(RenderPlayer) == ALLIANCE_Hostile);
+			if ((!FlagReconable) && (class'VMDStaticFunctions'.Static.VMDGetMapName(Self) == "00_VMDTRAINING"))
 			{
-				if (ReconPingSoundTimer <= 0)
+				FlagReconable = true;
+			}
+			
+			if ((SP != None) && (FlagReconable) && (FastTrace(SP.Location, Location)) && (AICanSee(orderActor, , false, false, false, true) > 0))
+			{
+				if (AddReconTarget(SP))
 				{
-					if (RenderPlayer.bMEGHRadarPing)
+					if (ReconPingSoundTimer <= 0)
 					{
-						RenderPlayer.PlaySound(Sound'Beep5', SLOT_None, 0.6,, 2048, GSpeed);
+						if (RenderPlayer.bMEGHRadarPing)
+						{
+							RenderPlayer.PlaySound(Sound'Beep5', SLOT_None, 0.6,, 2048, GSpeed);
+						}
+						ReconPingSoundTimer = 0.75;
 					}
-					ReconPingSoundTimer = 0.75;
 				}
 			}
 		}
@@ -2387,27 +2390,13 @@ function HealOtherPawn(Pawn TarPawn)
 	
 	if (VMDBufferPawn(TarPawn) != None)
 	{
-		VMDBufferPawn(TarPawn).ReceiveMedicalHealing(75);
+		VMDBufferPawn(TarPawn).ReceiveMedicalHealing(60);
 	}
 	else
 	{
 		MGA = MedigelAura(VMP.FindInventoryType(class'MedigelAura'));
 		if (MGA != None)
 		{
-			/*for (i=MGA.NumHeals; i<4; i++)
-			{
-				if (i < 3)
-				{
-					MGA.NumHeals++;
-					THeal += 19;
-				}
-				else if (i == 3)
-				{
-					MGA.NumHeals++;
-					THeal += 18;
-				}
-			}*/
-			
 			THeal = 15*(4-MGA.NumHeals);
 			
 			if (THeal > 0)
@@ -2419,7 +2408,7 @@ function HealOtherPawn(Pawn TarPawn)
 		MGA = Spawn(class'MedigelAura');
 		if (MGA != None)
 		{
-			MGA.Frob(VMP, None);
+			MGA.GiveTo(VMP);
 			MGA.Activate();
 		}
 	}
