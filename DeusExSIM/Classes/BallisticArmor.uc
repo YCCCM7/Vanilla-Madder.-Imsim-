@@ -225,11 +225,14 @@ function VMDSignalDamageTaken(int Damage, name DamageType, vector HitLocation, b
 	{
 		if (Charge <= 0)
 		{
-			if (VMDBufferPawn(Owner) != None)
+			if (NumCopies < 2)
 			{
-				VMDBufferPawn(Owner).RestoreBallisticArmorTexture();
+				if (VMDBufferPawn(Owner) != None)
+				{
+					VMDBufferPawn(Owner).RestoreBallisticArmorTexture();
+				}
+				Owner.AmbientSound = None;
 			}
-			Owner.AmbientSound = None;
 			Owner.PlaySound(DeactivateSound, SLOT_None);
 			UseOnce();
 		}
