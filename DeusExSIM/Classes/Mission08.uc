@@ -3,7 +3,9 @@
 //=============================================================================
 class Mission08 extends MissionScript;
 
+var bool bHighlanderThisFrame;
 var int AugCanCount;
+var Actor LastHighlanderSpawn;
 
 // ----------------------------------------------------------------------
 // FirstFrame()
@@ -100,6 +102,8 @@ function Timer()
 	local ThugMale Thug;
 	local UNATCOTroop troop;
 	
+	bHighlanderThisFrame = False;
+	
 	Super.Timer();
 	
 	if (localURL == "08_NYC_FREECLINIC")
@@ -118,13 +122,17 @@ function Timer()
 		{
 			count = 0;
 			foreach AllActors(class'RiotCop', cop, 'Cop1')
+			{
 				count++;
-
+			}
+			
 			if (count == 0)
 			{
 				foreach AllActors(class'UNATCOTroop', troop, 'troop1')
-					troop.EnterWorld();
-
+				{
+					VMDInitiateUNATCOSearch(Troop);
+				}
+				
 				flags.SetBool('MS_UnhideTroop1', True,, 9);
 			}
 		}
@@ -132,13 +140,17 @@ function Timer()
 		{
 			count = 0;
 			foreach AllActors(class'RiotCop', cop, 'Cop2')
+			{
 				count++;
-
+			}
+			
 			if (count == 0)
 			{
 				foreach AllActors(class'UNATCOTroop', troop, 'troop2')
-					troop.EnterWorld();
-
+				{
+					VMDInitiateUNATCOSearch(Troop);
+				}
+				
 				flags.SetBool('MS_UnhideTroop2', True,, 9);
 			}
 		}
@@ -146,13 +158,17 @@ function Timer()
 		{
 			count = 0;
 			foreach AllActors(class'RiotCop', cop, 'Cop3')
+			{
 				count++;
-
+			}
+			
 			if (count == 0)
 			{
 				foreach AllActors(class'UNATCOTroop', troop, 'troop3')
-					troop.EnterWorld();
-
+				{
+					VMDInitiateUNATCOSearch(Troop);
+				}
+				
 				flags.SetBool('MS_UnhideTroop3', True,, 9);
 			}
 		}
@@ -160,13 +176,17 @@ function Timer()
 		{
 			count = 0;
 			foreach AllActors(class'RiotCop', cop, 'Cop4')
+			{
 				count++;
-
+			}
+			
 			if (count == 0)
 			{
 				foreach AllActors(class'UNATCOTroop', troop, 'troop4')
-					troop.EnterWorld();
-
+				{
+					VMDInitiateUNATCOSearch(Troop);
+				}
+				
 				flags.SetBool('MS_UnhideTroop4', True,, 9);
 			}
 		}
@@ -174,13 +194,17 @@ function Timer()
 		{
 			count = 0;
 			foreach AllActors(class'RiotCop', cop, 'Cop5')
+			{
 				count++;
-
+			}
+			
 			if (count == 0)
 			{
 				foreach AllActors(class'UNATCOTroop', troop, 'troop5')
-					troop.EnterWorld();
-
+				{
+					VMDInitiateUNATCOSearch(Troop);
+				}
+				
 				flags.SetBool('MS_UnhideTroop5', True,, 9);
 			}
 		}
@@ -188,13 +212,17 @@ function Timer()
 		{
 			count = 0;
 			foreach AllActors(class'RiotCop', cop, 'Cop6')
+			{
 				count++;
-
+			}
+			
 			if (count == 0)
 			{
 				foreach AllActors(class'UNATCOTroop', troop, 'troop6')
-					troop.EnterWorld();
-
+				{
+					VMDInitiateUNATCOSearch(Troop);
+				}
+				
 				flags.SetBool('MS_UnhideTroop6', True,, 9);
 			}
 		}
@@ -307,6 +335,46 @@ function Timer()
 	else if (localURL == "08_NYC_SMUG")
 	{
 	}
+}
+
+//MADDERS, 6/17/26: Use these for non-cheating AI. Yeah they have radios, but they only tell you so much, right?
+function Killed(Pawn Killer, Pawn Other, name DamageType)
+{
+	if (bHighlanderThisFrame || Other == LastHighlanderSpawn)
+	{
+		return;
+	}
+	
+	bHighlanderThisFrame = True;
+	LastHighlanderSpawn = Other;
+	
+	if (RiotCop(Other) != None)
+	{
+		Spawn(class'PsuedoPathNodeHighlander',, 'LastHighlander', Other.Location);
+	}
+}
+
+function PsuedoPathNodeHighlander VMDGetHighlanderPoint()
+{
+	local PsuedoPathNodeHighlander TNode;
+	
+	forEach AllActors(class'PsuedoPathNodeHighlander', TNode)
+	{
+		if (TNode.bTheOne)
+		{
+			return TNode;
+		}
+	}
+	
+	return None;
+}
+
+function VMDInitiateUNATCOSearch(ScriptedPawn Troop)
+{
+	Troop.bKeepWeaponDrawn = True;
+	Troop.SetOrders('RunningTo', 'LastHighlander', true);
+	Troop.SetEnemy(None);
+	Troop.EnterWorld();
 }
 
 // ----------------------------------------------------------------------
