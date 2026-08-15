@@ -579,7 +579,7 @@ function Frob(Actor Frobber, Inventory frobWith)
 function GrabProjectile(DeusExPlayer player)
 {
 	local Inventory item;
-
+	
 	if (player != None)
 	{
 		if (spawnWeaponClass != None)		// spawn the weapon
@@ -629,7 +629,7 @@ function GrabProjectile(DeusExPlayer player)
 			}
 			else
 			{
-				item.Destroy();			// destroy the weapon/ammo if it can't be picked up
+				item.Destroy(); // destroy the weapon/ammo if it can't be picked up
 			}
 			player.FrobTarget = None;
 		}
@@ -715,9 +715,9 @@ simulated function Tick(float deltaTime)
       		bHadLocalTarget = (bHadLocalTarget || (Target != None));
    	}
 
-	if (bTracking && ((Target != None) || ((Level.NetMode != NM_Standalone) && (bHasNetworkTarget)) || ((Level.Netmode != NM_Standalone) && (bHadLocalTarget))))
+	if (bTracking && (Target != None || (Level.NetMode != NM_Standalone && bHasNetworkTarget) || (Level.Netmode != NM_Standalone && bHadLocalTarget)))
 	{
-		// check it's range
+		// check its range
 		dist = Abs(VSize(Target.Location - Location));
 		if (dist > MaxRange)
 		{
@@ -771,7 +771,9 @@ simulated function Tick(float deltaTime)
 	dist = Abs(VSize(initLoc - Location));
 	
 	if (dist > AccurateRange)		// start descent due to "gravity"
-		Acceleration = Region.Zone.ZoneGravity / 2;
+	{
+		Acceleration = Region.Zone.ZoneGravity * 0.5;
+	}
 	
    	if ((Role < ROLE_Authority) && (bAggressiveExploded))
       		Explode(Location, vect(0,0,1));
@@ -881,7 +883,7 @@ simulated function SpawnEffects(Vector HitLocation, Vector HitNormal, Actor Othe
 			mark.DrawScale = FClamp(damage/30, 0.5, 3.0);
 			mark.ReattachDecal();
 		}
-
+		
 		ExplosionDecal = None;
 	}
 	else if ((mov != None) && !mov.bDestroyed && mov.bBreakable)
