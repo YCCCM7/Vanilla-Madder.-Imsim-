@@ -1028,6 +1028,21 @@ function DeusExWeapon GetOwningWeapon(DeusExAmmo A)
 	return None;
 }
 
+function bool HasStuckProjectiles()
+{
+	local int i;
+	
+	for (i=0; i<ArrayCount(StuckProjectiles); i++)
+	{
+		if ((StuckProjectiles[i] != None) && (StuckCount[i] > 0))
+		{
+			return true;
+		}
+	}
+	
+	return false;
+}
+
 // ----------------------------------------------------------------------
 // Frob()
 //
@@ -1096,7 +1111,7 @@ function Frob(Actor Frobber, Inventory frobWith)
 			DeusExRootWindow(player.rootWindow).hud.receivedItems.RemoveItems();
 		}
 		
-		if ((Inventory != None) || ((StuckProjectiles[0] != None) && (StuckCount[0] > 0)))
+		if (Inventory != None || HasStuckProjectiles())
 		{
 			ItemsFound += LootStuckProjectiles(Player);
 			
@@ -2438,7 +2453,7 @@ function string VMDGetItemName()
 	
 	Ret = ItemName;
 	
-	if ((Inventory == None) && (StuckProjectiles[0] == None))
+	if ((Inventory == None) && (!HasStuckProjectiles()))
 	{
 		Ret = Ret@MsgEmptySuffix;
 	}
