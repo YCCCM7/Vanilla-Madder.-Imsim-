@@ -104,8 +104,8 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 {
 	if (AmmoOverchargedBattery(AmmoType) != None)
 	{
-     		FirePitchMin = 1.200000;
-     		FirePitchMax = 1.400000;
+		FirePitchMin = 1.200000;
+		FirePitchMax = 1.400000;
 		
 		if (ReloadCount != 2)
 		{
@@ -128,6 +128,12 @@ function VMDAlertPostAmmoLoad( bool bInstant )
 	}
 }
 
+// MADDERS, 5/26/26: Missing with prod feels bad. Don't let us.
+simulated function float CalculateAccuracy()
+{
+	return 0.0;
+}
+
 function bool VMDCanBeDualWielded()
 {
 	return true;
@@ -136,7 +142,12 @@ function bool VMDCanBeDualWielded()
 //MADDERS, 10/6/25: Our one melee test weapon.
 function bool VMDCanDualWield()
 {
-	return ShouldUseGP2();
+	if ((VMDBufferPlayer(Owner) != None) && (VMDBufferPlayer(Owner).bUseGunplayVersionTwo))
+	{
+		return true;
+	}
+	
+	return false;
 }
 
 defaultproperties
