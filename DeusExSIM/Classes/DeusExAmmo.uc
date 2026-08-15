@@ -340,8 +340,10 @@ simulated function bool UpdateInfo(Object winObject)
 
 	winInfo = PersonaInfoWindow(winObject);
 	if (winInfo == None)
+	{
 		return False;
-
+	}
+	
 	winInfo.SetTitle(itemName);
 	winInfo.SetText(Description $ winInfo.CR() $ winInfo.CR());
 
@@ -386,7 +388,9 @@ function GiveTo(Pawn Other)
 	foreach BasedActors(class'Actor', A)
 	{
 		if (A.Base == Self)
+		{	
 			A.SetBase(None);
+		}
 	}
 	
 	Super.GiveTo(Other);
