@@ -66,6 +66,11 @@ function SaveSetting()
 	if ( resText != player.ConsoleCommand("GetCurrentRes") )
 	{
 		player.ConsoleCommand("SetRes " $ resText);
+		
+		if (DeusExRootWindow(GetRootWindow()) != None)
+		{
+			DeusExRootWindow(GetRootWindow()).AddTimer(0.2, False,, 'VMDHackCheckUIScale');
+		}
 	}
 }
 
