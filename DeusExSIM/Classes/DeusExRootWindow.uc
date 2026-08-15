@@ -72,13 +72,14 @@ var VMDHUDDisplayLayer VMDLayers[6];
 var AugmentationDisplayWindow augDisplay;
 var VMDHUDSkillNotifier SkillNotifier;
 
-var EInputKey DodgeKeys[3], HackKey;
+var EInputKey DodgeKeys[3], ScopeKeys[3], HackKey;
 
 //MADDERS, 11/13/25: Autosave fix related.
 var Rotator OldViewRotation;
 
 var bool bExitPrompted;
-var localized string TitleViewportRestartRequired[2], StrViewportRestartRequired[2];
+var localized string TitleViewportRestartRequired[2], StrViewportRestartRequired[2],
+			TitleConfigRestartRequired, StrConfigRestartRequired;
 
 // ----------------------------------------------------------------------
 // InitWindow()
@@ -91,7 +92,8 @@ event InitWindow()
 	
 	VMDInitNativeCrap();
 	
-	VMDUpdateDodgeKeys();
+	VMDUpdateReadableKeys();
+	AddTimer(0.2, False,, 'VMDHackCheckUIScale');
 	
 	Super.InitWindow();
 	
@@ -487,7 +489,9 @@ function RefreshDisplay(float DeltaTime)
         	GetTopWindow().RefreshWindow(DeltaTime);
    	}
  	if (hud != None)
+	{
         	hud.belt.RefreshHUDDisplay(DeltaTime);
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -567,10 +571,15 @@ function AddInventory(inventory item)
 function DeleteInventory(inventory item)
 {
 	if (item != None)
+	{
 		if (hud != None)
+		{
 			if (hud.belt != None)
+			{
 				hud.belt.RemoveObjectFromBelt(item);
-
+			}
+		}
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -1353,6 +1362,14 @@ function VMDInvokeAutoSave()
 	}
 }
 
+function VMDCorrectRotation()
+{
+	if (VMDBufferPlayer(ParentPawn) != None)
+	{
+		VMDBufferPlayer(ParentPawn).ViewRotation = OldViewRotation;
+	}
+}
+
 function VMDSetWinDrvLite()
 {
 	local bool bKenties;
@@ -1384,6 +1401,12 @@ function VMDSetWinDrvLite()
 	}
 }
 
+function VMDWarnOutdatedConfig()
+{
+	bExitPrompted = True;
+	MessageBox(TitleConfigRestartRequired, StrConfigRestartRequired, 1, False, Self);
+}
+
 function VMDSetWinDrvLiteMap()
 {
 	local bool bKenties;
@@ -1413,7 +1436,7 @@ function VMDSetWinDrvLiteMap()
 	//}
 }
 
-function VMDUpdateDodgeKeys()
+function VMDUpdateReadableKeys()
 {
 	local int i, Pos, Pos2, UsePos;
 	local string KeyName, Alias;
@@ -1425,6 +1448,10 @@ function VMDUpdateDodgeKeys()
 	DodgeKeys[0] = IK_None;
 	DodgeKeys[1] = IK_None;
 	DodgeKeys[2] = IK_None;
+	
+	ScopeKeys[0] = IK_None;
+	ScopeKeys[1] = IK_None;
+	ScopeKeys[2] = IK_None;
 	
 	// Now loop through all the keynames and generate
 	// human-readable versions of keys that are mapped.
@@ -1468,9 +1495,57 @@ function VMDUpdateDodgeKeys()
 						DodgeKeys[2] = HackKey;
 					}
 				}
+				if ("ToggleScope" ~= Alias)
+				{
+					//MADDERS, 8/27/23: Both int and GetEnum tell me type mismatch.
+					//Suck on my SetPropertyText, nerd.
+					SetPropertyText("HackKey", string(GetEnum(enum'EInputKey', i)));
+					
+					if (ScopeKeys[0] == IK_None)
+					{
+						ScopeKeys[0] = HackKey;
+					}
+					else if (ScopeKeys[1] == IK_None)
+					{
+						ScopeKeys[1] = HackKey;
+					}
+					else if (ScopeKeys[2] == IK_None)
+					{
+						ScopeKeys[2] = HackKey;
+					}
+				}
 			}
 		}
 	}
+}
+
+function bool ReadableKeyIsDown(name KeyType)
+{
+	local int i;
+	
+	switch(KeyType)
+	{
+		case 'Dodge':
+			for (i=0; i<ArrayCount(DodgeKeys); i++)
+			{
+				if ((DodgeKeys[i] != IK_None) && (IsKeyDown(DodgeKeys[i])))
+				{
+					return true;
+				}
+			}
+		break;
+		case 'Scope':
+			for (i=0; i<ArrayCount(ScopeKeys); i++)
+			{
+				if ((ScopeKeys[i] != IK_None) && (IsKeyDown(ScopeKeys[i])))
+				{
+					return true;
+				}
+			}
+		break;
+	}
+	
+	return false;
 }
 
 function VMDInitNativeCrap()
@@ -1487,7 +1562,8 @@ function VMDInitNativeCrap()
 	
 	//MADDERS, 11/23/25: Detect kentie's launcher via hashing. If it's our guy, disable WinDrvLite.
 	THash = class'VMDFileFinder'.Static.GetLauncherHash();
-	if ((THash == 158066641) && (DXP != None) && (!class'VMDStaticFunctions'.Static.UsingKentiesLauncher(DXP)))
+	//Log("HASH DEBUG?"@THash);
+	if ((THash == 158066641 || THash == -1915074599) && DXP != None && !class'VMDStaticFunctions'.Static.UsingKentiesLauncher(DXP))
 	{
 		forEach DXP.GetEntryLevel().AllActors(class'Actor', A)
 		{
@@ -1514,12 +1590,60 @@ function VMDInitNativeCrap()
 	class'VMDNative.VMDTraceTextureFixer'.Static.AssertTraceTextureHook();
 }
 
+function VMDHackCheckUIScale()
+{
+	local bool bResoSafe;
+	local int TarIndex;
+	local MenuUISliderButtonWindowMini TSlider;
+	local VMDBufferPlayer VMP;
+	local VMDMenuOptionsImproved TMenu;
+	
+	VMP = VMDBufferPlayer(GetPlayerPawn());
+	TMenu = VMDMenuOptionsImproved(GetTopWindow());
+	if (VMP != None)
+	{
+		bResoSafe = True;
+		if (WinClipRect.ClipWidth < 640 || WinClipRect.ClipHeight < 480)
+		{
+			if (WinClipRect.ClipWidth < 30 || WinClipRect.ClipHeight < 30)
+			{
+				return;
+			}
+			bResoSafe = false;
+		}
+		
+		if (!bResoSafe)
+		{
+			VMP.BarfUIScale -= 1;
+			VMP.CustomUIScale -= 1;
+			VMP.SaveConfig();
+			if (TMenu != None)
+			{
+				TarIndex = TMenu.VMDGetSettingIndex("UI Scaling");
+				if (TarIndex > -1)
+				{
+					TSlider = TMenu.GetMiniSliderFromIndex(TarIndex);
+					if (TSlider != None)
+					{
+						TSlider.WinSlider.SetValue(VMP.BarfUIScale);
+						TSlider.WinSlider.SetThumbStep(VMP.BarfUIScale);
+					}
+				}
+			}
+			
+			AddTimer(0.2, False,, 'VMDHackCheckUIScale');
+		}
+	}
+}
+
 defaultproperties
 {
      TitleViewportRestartRequired(0)="Restart Required"
      TitleViewportRestartRequired(1)="Restart Required"
      StrViewportRestartRequired(0)="Your input handler has been upgraded to a more modern version. A game restart is required to take effect."
-     StrViewportRestartRequired(1)="Your input handler has been reverted, because you are using Kentie's Launcher. A game restart is required to take effect."
+     StrViewportRestartRequired(1)="Your input handler has been reverted, because you are using Kentie's Launcher. A game restart is required to take effect.|n(Press Enter)"
+     TitleConfigRestartRequired(0)="Purge Required"
+     StrConfigRestartRequired(0)="Your configuration file appears to be outdated. Please purge old configs files, as outlined in the included FAQ."
      
      VMDLayerNames(0)=Blood
      VMDLayerNames(1)=Hunger
