@@ -15,7 +15,9 @@ var float ChemMult, ScrapMult; //MADDERS, 4/20/25: Only used temporarily.
 function Destroyed()
 {
 	if((Pawn(Base) != None) && (Pawn(Base).CarriedDecoration == self))
+	{
 		Pawn(Base).DropDecoration();
+	}
 	
 	Super.Destroyed();
 }
@@ -153,11 +155,11 @@ simulated function Frag(class<fragment> FragType, vector Momentum, float DSize, 
 					DeusExPickup(Dropped).VMDAttemptCrateSwap(StoredSeed);
 					if (VMDChemicals(Dropped) != None)
 					{
-						VMDChemicals(Dropped).NumCopies = VMDChemicals(Dropped).NumCopies * ChemMult;
+						VMDChemicals(Dropped).NumCopies = Max(6, VMDChemicals(Dropped).NumCopies * ChemMult);
 					}
 					if (VMDScrapMetal(Dropped) != None)
 					{
-						VMDScrapMetal(Dropped).NumCopies = VMDScrapMetal(Dropped).NumCopies * ScrapMult;
+						VMDScrapMetal(Dropped).NumCopies = Max(6, VMDScrapMetal(Dropped).NumCopies * ScrapMult);
 					}
 				}
 				if (inventory(dropped) != None)
@@ -368,6 +370,8 @@ function bool VMDContentsImmuneToSwap(string CheckStr)
 
 defaultproperties
 {
+     ChemMult=1.000000
+     ScrapMult=1.000000
      bBlockSight=True // Transcended - Added
      numThings=1
      bFlammable=True
