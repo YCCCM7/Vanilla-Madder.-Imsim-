@@ -134,7 +134,7 @@ function string VMDGetAdvancedDescription()
 	
 	for (i=0; i<= MaxLevel; i++)
 	{
-		Ret = Ret$"|n|n"$SprintF(AdvancedDescLevels[i], int((LevelValues[i]-20.0) / 0.2));
+		Ret = Ret$"|n|n"$SprintF(AdvancedDescLevels[i], int(LevelValues[i] / 0.2));
 	}
 	
 	return Ret;
