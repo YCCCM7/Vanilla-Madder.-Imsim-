@@ -176,9 +176,10 @@ function UpdateItemText()
 			if ((Weapon.VMDHasJankyAmmo()) && (Weapon.ReloadCount > 0))
 			{
 				if (weapon.AmmoType.AmmoAmount > 0) //MADDERS, 5/24/23: Used to be 1, not 0.
+				{
 					itemText = CountLabel @ weapon.AmmoType.AmmoAmount;
+				}
 			}
-
 		}
 		else if (item.IsA('DeusExPickup') && (!item.IsA('NanoKeyRing')))
 		{
