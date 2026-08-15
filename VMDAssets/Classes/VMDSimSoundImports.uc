@@ -24,6 +24,9 @@ class VMDSimSoundImports extends VMDSimImportsParent abstract;
 
 #exec AUDIO IMPORT FILE="Sounds\TaserSlugImpact.wav" NAME="TaserSlugImpact" GROUP="Weapons"
 
+#exec AUDIO IMPORT FILE="Sounds\MineModeStartSub6.wav" NAME="MineModeStart" GROUP="Weapons"
+#exec AUDIO IMPORT FILE="Sounds\MineModeEndSub6.wav" NAME="MineModeEnd" GROUP="Weapons"
+
 #exec AUDIO IMPORT FILE="Sounds\DoggoBark.wav" NAME="DoggoBark" GROUP="Animal"
 
 #exec AUDIO IMPORT FILE="Sounds\ShipWheel2_No_Squeak.wav" NAME="ShipWheel2NS" GROUP="Generic"
