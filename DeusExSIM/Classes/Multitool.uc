@@ -8,13 +8,6 @@ var int HandSkinIndex;
 var MultitoolKeypadOverlayManager LastKeypadManager;
 var Actor LastHackTarget;
 
-replication
-{
-   	//client to server function
-   	reliable if ((Role < ROLE_Authority) && (bNetOwner))
-      		GeneratePoints, DontUseOnce;
-}
-
 function GenerateSkilledBreak(float HackValue)
 {
 	HackValue = (1.0 - HackValue);
@@ -31,8 +24,10 @@ function GenerateSkilledBreak(float HackValue)
 //MADDERS: Use render of overlays to show JC hands.
 simulated event RenderOverlays( Canvas Can )
 {
- 	local Texture TTex;
 	local bool bFemale;
+	local byte OldFatness;
+	local int i;
+	local Texture TTex, NonHandTex[8];
 	local VMDBufferPlayer VMBP;
 	
  	//Object load annoying. Do this instead.
@@ -99,8 +94,27 @@ simulated event RenderOverlays( Canvas Can )
    			break;
   		}
   		
+		OldFatness = Fatness;
+		if (bFemale)
+		{
+			Fatness = Max(0, Fatness - 3);
+		}
+		
+		for(i=0; i<ArrayCount(Multiskins); i++)
+		{
+			NonHandTex[i] = Multiskins[i];
+			Multiskins[i] = Texture'PinkMaskTex';
+		}
   		MultiSkins[HandSkinIndex] = TTex;
   		Super.RenderOverlays(Can);
+		
+		Fatness = OldFatness;
+		for(i=0; i<ArrayCount(Multiskins); i++)
+		{
+			Multiskins[i] = NonHandTex[i];
+		}
+   		MultiSkins[HandSkinIndex] = Texture'PinkMaskTex';
+ 		Super.RenderOverlays(Can);
   		
   		MultiSkins[HandSkinIndex] = Default.Multiskins[HandSkinIndex];
  	}
@@ -152,161 +166,6 @@ function UseOnce()
 	LastHackTarget = None;
 	
 	Super.UseOnce();
-}
-
-function DontUseOnce()
-{
-	local DeusExPlayer player;
-	
-	player = DeusExPlayer(Owner);
-	
-	//MADDERS: Spend tools only if we're warmed up, or aren't free.
-	if (Keypad(LastHackTarget) == None)
-	{
-		if ((NumCopies > 1) && (!IsFreebie(LastHackTarget))) NumCopies--;
-		if (HackableDevices(LastHackTarget) != None) HackableDevices(LastHackTarget).bFirstHackSpent = true;
-	}
-	GotoState('StopIt');
-	
-	UpdateBeltText();
-}
-
-function bool IsFreebie(Actor HackTar)
-{
-	//Keypads only spend multitools the first time.
-	if (Keypad(HackTar) != None)
-	{
-		//MADDERS: Hacking for real means no freebies.
-		if (!Keypad(HackTar).GetCodebreakerPreference()) return false;
-		if (Keypad(HackTar).bAltHacking) return false;
-		if (Keypad(HackTar).bFirstHackSpent) return false;
-		return true;
-	}
-	
-	return false;
-}
-
-//Use these for setup and wipe.
-function ActivateProxy()
-{
-	local Keypad KeyBoi;
-	
-	if (FindKeypad(KeyBoi))
-	{
-		if ((!KeyBoi.bAltHacking) && (KeyBoi.GetCodebreakerPreference()))
-		{
-			GeneratePoints();
-			PlaySound(Sound'TouchTone3',,,,, VMDGetMiscPitch2());
-		}
-	}
-}
-
-function DeactivateProxy()
-{
-	local Keypad K;
-	local DeusExPlayer DXP;
-	local float TSkill;
-	local HackableDevices HD;
-	
-	DXP = DeusExPlayer(Owner);
-	K = Keypad(LastHackTarget);
-	HD = HackableDevices(LastHackTarget);
-	
-	//MADDERS: Spend tools only if we're warmed up, or aren't free.
-	if ((DXP != None) && (DXP.SkillSystem != None) && (K != None))
-	{
-		TSkill = DXP.SkillSystem.GetSkillLevelValue(class'SkillTech');
-		
-		if (IsFreebie(K))
-		{
-		}
-		else
-		{
-			//MADDERS, 12/14/20: Oops. Left this in.
-			//if ((HD != None) && (HD.HackStrength > 0.0)) GenerateSkilledBreak(TSkill);
-			//if (NumCopies > 1) NumCopies--;
-			K.bFirstHackSpent = true;
-		}
-	}
-	WipePoints();
-}
-
-//-------------------------------
-//SETUP AND WIPE FUNCTIONS!
-function bool FindKeypad(out Keypad OutKey)
-{
- 	local DeusExPlayer DXP;
- 	local Actor HitAct;
- 	local vector StartLoc, EndLoc, HitNorm, HitLoc;
- 	
- 	if (DeusExPlayer(Owner) == None) return false;
- 	
- 	DXP = DeusExPlayer(Owner);
- 	
- 	StartLoc = DXP.Location + (vect(0,0,1) * DXP.BaseEyeHeight);
- 	EndLoc = StartLoc + (vector(DXP.ViewRotation) * MaxRange);
- 	HitAct = DXP.Trace(HitLoc, HitNorm, EndLoc, StartLoc, True);
- 	
- 	if (Keypad(HitAct) != None)
- 	{
-  		OutKey = Keypad(HitAct);
-  		return True;
- 	}
- 	
- 	return false;
-}
-
-function bool IsMulti(String Search, string Comp)
-{
- 	local string TStr;
- 	local int i, Count;
- 	
- 	for (i=0; i<Len(Comp); i++)
- 	{     
-  		TStr = Mid(Comp, i, 1);
-  		if (TStr ~= Search) Count++;
- 	}
- 	
- 	return (Count > 1);
-}
-
-function bool IsMegaMulti(String Search, string Comp)
-{
- 	local string TStr;
- 	local int i, Count;
- 	
- 	for (i=0; i<Len(Comp); i++)
- 	{     
-  		TStr = Mid(Comp, i, 1);
-  		if (TStr ~= Search) Count++;
- 	}
- 	
- 	return (Count > 2);
-}
-
-simulated function WipePoints()
-{
- 	if (LastKeypadManager != None) LastKeypadManager.Destroy();
-}
-
-simulated function GeneratePoints()
-{
- 	local Keypad InPad;
- 	local string Chunker;
- 	local int i;
- 	
- 	if (!FindKeypad(InPad)) return;
- 	if (InPad.HackedValidCode ~= "")
- 	{
- 	 	for (i=0; i<Len(InPad.ValidCode); i++)
-  		{
-   			Chunker = Chunker$Rand(10);
-  		}
-  		InPad.HackedValidCode = Chunker;
- 	}
- 	
- 	LastKeypadManager = Spawn(class'MultitoolKeypadOverlayManager', Owner,, InPad.Location, InPad.Rotation);
- 	LastKeypadManager.GeneratePoints(InPad, DeusExPlayer(Owner));
 }
 
 function float GetHackPotency(Actor RelTar)
@@ -393,7 +252,7 @@ defaultproperties
      maxCopies=10
      bCanHaveMultipleCopies=True
      ItemName="Multitool"
-     PlayerViewOffset=(X=20.000000,Y=10.000000,Z=-16.000000)
+     PlayerViewOffset=(X=30.000000,Y=12.000000,Z=-18.000000)
      PlayerViewMesh=LodMesh'DeusExItems.MultitoolPOV'
      LeftPlayerViewMesh=LodMesh'MultitoolPOVLeft'
      PickupViewMesh=LodMesh'DeusExItems.Multitool'
