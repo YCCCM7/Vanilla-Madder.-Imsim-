@@ -184,10 +184,17 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 		//03_NYC_BROOKLYNBRIDGESTATION: Pivot fixes, but also hide the hidden wall panel
 		case "03_NYC_BROOKLYNBRIDGESTATION":
 			//MADDERS, 10/10/25: Bad damage trigger burns you inside the pipe. Sigh.
+			//MADDERS, 7/28/26: Also increase base damage to make this worth paying mind to.
 			A = FindActorBySeed(class'DamageTrigger', 1);
 			if (A != None)
 			{
+				DamageTrigger(A).DamageAmount = 40;
 				A.SetCollisionSize(80, A.CollisionHeight);
+			}
+			A = FindActorBySeed(class'DamageTrigger', 0);
+			if (A != None)
+			{
+				DamageTrigger(A).DamageAmount = 80;
 			}
 			
 			if (!bRevisionMapSet)
@@ -257,6 +264,40 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 			if (!bRevisionMapSet)
 			{
 			}
+			else
+			{
+				A = FindActorBySeed(class'Light', 234);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 30);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 37);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 41);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 39);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 34);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+			}
+			
 			//4/13/23: Fix for civvies freaking the fuck out.
 			for(TPawn = Level.PawnList; TPawn != None; TPawn = TPawn.NextPawn)
 			{

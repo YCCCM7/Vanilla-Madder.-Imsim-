@@ -6,6 +6,8 @@ class VMDMapFixerM04 extends VMDMapFixer;
 //MADDERS: We got a whole fucking orgy of things to fix. Switch/case to save power like a mother fucker.
 function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPlayer VMP, out class<VMDStaticFunctions> SF)
 {
+	local Vector LaserSpots[4];
+	
 	Super.CommitMapFixing(MapName, Flags, VMP, SF);
 	
 	switch(MapName)
@@ -57,6 +59,7 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 				else if (PaulDenton(SP) != None)
 				{
 					//SP.bReactFutz = false;
+					PaulDenton(SP).bPsychicGasCheat = True;
 				}
 			}
 		break;
@@ -182,6 +185,35 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					else if (MedicalBot(SP) != None)
 					{
 						MedicalBot(SP).bHubBot = false;
+					}
+				}
+			}
+			else
+			{
+				LaserSpots[0] = Vect(-151, 1153, -208);
+				LaserSpots[1] = Vect(-151, 1153, -176);
+				LaserSpots[2] = Vect(64, 1296, -208);
+				LaserSpots[3] = Vect(64, 1296, -176);
+				
+				forEach AllActors(class'Actor', A)
+				{
+					if (LaserTrigger(A) != None)
+					{
+						for(i=0; i<ArrayCount(LaserSpots); i++)
+						{
+							if (IsApproximateLocation(A, LaserSpots[i]))
+							{
+								A.Tag = 'MazeLasers';
+								break;
+							}
+						}
+					}
+					else if (ControlPanel(A) != None)
+					{
+						if (IsApproximateLocation(A, Vect(-120, 964, -160)))
+						{
+							ControlPanel(A).UnTriggerEvent[1] = 'MazeLasers';
+						}
 					}
 				}
 			}

@@ -55,6 +55,16 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					}
 				}
 			}
+			//MADDERS, 6/15/26: Some stupid failure of pathing. Sending this guard to the shadow realm.
+			//Which, in turn, ruins the vinny route by proxy.
+			else
+			{
+				A = FindActorBySeed(class'Soldier', 3);
+				if (A != None)
+				{
+					A.Destroy();
+				}
+			}
 		break;
 		//09_NYC_GRAVEYARD: Make the janitor invulnerable, so we can't kill him and bug the opening sequence.
 		//This is god awful, but part of this is handlined in Mission09's script.

@@ -235,6 +235,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 			}
 			else
 			{
+				A = FindActorBySeed(class'Trigger', 0);
+				if (A != None)
+				{
+					A.Event = 'BARF';
+					A.Destroy();
+				}
 			}
 		break;
 	}

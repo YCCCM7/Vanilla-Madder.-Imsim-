@@ -98,6 +98,29 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					TCamp.bLastOpened = true;
 				}
 			}
+			else
+			{
+				A = FindActorBySeed(class'Light', 216);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 218);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 220);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+				A = FindActorBySeed(class'Light', 234);
+				if (A != None)
+				{
+					A.LightType = LT_None;
+				}
+			}
 			
 			if (Flags.GetBool('VMD_SavedMiguel'))
 			{

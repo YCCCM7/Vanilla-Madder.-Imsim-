@@ -221,6 +221,13 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 					TCamp.bLastOpened = true;
 				}
 			}
+			else
+			{
+				if (bRevisionMapSet)
+				{
+					class'VMDNative.VMDTerrainReskinner'.Static.SetSurfaceTexture(XLevel, "", Texture(DynamicLoadObject("CoreTexMisc.Glass.WhiteNoise_A01", class'Texture', False)));
+				}
+			}
 		break;
 		//10_PARIS_CATACOMBS_TUNNELS: Weird fragment classes.
 		case "10_PARIS_CATACOMBS_TUNNELS":

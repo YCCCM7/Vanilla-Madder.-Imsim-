@@ -76,6 +76,12 @@ function CommitMapFixing(out string MapName, out FlagBase Flags, out VMDBufferPl
 						BeamTrigger(A).TriggerType = TT_PlayerProximity;
 					}
 				}
+				
+				A = FindActorBySeed(class'DeusExMover', 36);
+				if (bool(A))
+				{
+					Mover(A).KeyNum = 0;
+				}
 			}
 			
 			//4/13/23: Fix for civvies freaking the fuck out.
