@@ -176,7 +176,7 @@ function ConfigurationChanged()
 	local float qWidth, qHeight;
 	local float compassWidth, compassHeight;
 	local float beltWidth, beltHeight;
-	local float ammoWidth, ammoHeight;
+	local float ammoWidth, ammoHeight, AmmoX, AmmoY, DefAmmoWidth, DefAmmoHeight;
 	local float hitWidth, hitHeight;
 	local float infoX, infoY, infoTop, infoBottom;
 	local float infoWidth, infoHeight, maxInfoWidth, maxInfoHeight;
@@ -187,7 +187,8 @@ function ConfigurationChanged()
 	local float recWidth, recHeight, recPosY;
 	local float logTop;
 	
-	local float LightWidth, LightHeight;
+	local bool FlagLightCram;
+	local float LightWidth, LightHeight, LightX, LightY;
 	local float NotifierWidth, NotifierHeight;
 	
 	//DXRando stuff.
@@ -256,13 +257,16 @@ function ConfigurationChanged()
 	
 	if (ammo != None)
 	{
+		Ammo.QueryPreferredSize(DefAmmoWidth, DefAmmoHeight);
 		if (ammo.IsVisible())
 		{
 			ammo.QueryPreferredSize(ammoWidth, ammoHeight);
-			ammo.ConfigureChild(0, height-ammoHeight, ammoWidth, ammoHeight);
+			AmmoX = 0;
+			AmmoY = height-ammoHeight;
+			ammo.ConfigureChild(AmmoX, AmmoY, ammoWidth, ammoHeight);
 			if (SecondaryAmmo != None)
 			{
-				SecondaryAmmo.ConfigureChild(0, height-ammoHeight*2, ammoWidth, ammoHeight);
+				SecondaryAmmo.ConfigureChild(AmmoX, AmmoY-ammoHeight, ammoWidth, ammoHeight);
 			}
 		}
 		else
@@ -339,13 +343,27 @@ function ConfigurationChanged()
     	if (LightGem != None)
 	{
 		LightGem.QueryPreferredSize(LightWidth, LightHeight);
-		LightGem.ConfigureChild(FMin((Width / 2) - (LightWidth / 2), Width - BeltWidth - LightWidth - 20), Height - LightHeight, LightWidth, LightHeight);
+		LightX = FMin((Width / 2) - (LightWidth / 2), Width - BeltWidth - LightWidth - 20);
+		LightY = Height - LightHeight;
+		
+		//MADDERS, 5/17/26: Fix light gem clipping into ammo. Ugh.
+		if ((LightX < AmmoX + DefAmmoWidth) && (DefAmmoWidth > 0))
+		{
+			FlagLightCram = True;
+		}
+		
+		if (FlagLightCram)
+		{
+			LightX = AmmoX + DefAmmoWidth;
+			LightY -= BeltHeight;
+		}
+		LightGem.ConfigureChild(LightX, LightY, LightWidth, LightHeight);
 	}
 	
 	// Damage display
 	//
 	// Left side, under the compass
-
+	
 	if (damageDisplay != None)
 	{
 		// Doesn't check to see if it might bump into the Hit Display 
@@ -354,11 +372,11 @@ function ConfigurationChanged()
 		//MADDERS, 10/3/22: Offset our damage gem to not be underneath smells. Hacky +42.
 		damageDisplay.ConfigureChild(0, hitHeight + compassHeight + 4 + 42, damageWidth, damageHeight);
 	}
-
+	
 	// Active Items, includes Augmentations and various charged Items
 	// 
 	// Upper right corner
-
+	
 	if (activeItems != None)
 	{
 		itemsWidth = activeItems.QueryPreferredWidth(height - beltHeight);
