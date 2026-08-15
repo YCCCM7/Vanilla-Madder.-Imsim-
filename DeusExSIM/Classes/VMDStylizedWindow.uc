@@ -76,9 +76,13 @@ event StyleChanged()
 	if (bBlockTranslucency) bTranslucent = false;
 	
 	if (bTranslucent)
+	{
 		SetBackgroundStyle(DSTY_Translucent);
+	}
 	else
+	{
 		SetBackgroundStyle(DSTY_Masked);
+	}
 	
 	if (bMenuColors)
 	{

@@ -45,6 +45,7 @@ event DrawWindow(GC gc)
 	local float UnivScale, HackModX, HackModY;
 	
 	TSkill = SkillIcons[SkillIconIndex];
+	GC.EnableSmoothing(False);
 	
 	TBorder = LevelBorders[CurSkillLevel];
 	bHoverAlert = true;

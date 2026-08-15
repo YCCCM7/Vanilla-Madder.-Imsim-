@@ -44,7 +44,7 @@ event DrawWindow(GC gc)
 		}
 		
 		UnivScale = ZoomRenderScale;
-		gc.EnableSmoothing(True);
+		gc.EnableSmoothing(False);
 		gc.DrawStretchedTexture(0, 0, AssignedWidth*UnivScale, AssignedHeight*UnivScale, 0, 0, SourceSizeX, SourceSizeY, InterfaceTex);
 	}
 }
