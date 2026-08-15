@@ -41,7 +41,7 @@ var localized string ShowHealthInfoLabel, ShowStatInfoLabel,
 			strMedkitReductionDesc[4],
 			StrHungerDesc[3],
 			StrBloodSmellDesc[4], StrFoodSmellDesc[6], StrZymeSmellDesc[2], StrSmokeSmellDesc[4],
-			StrAddictionDesc[4], StrWithdrawalDesc[5], StrSubstanceNames[6],
+			StrAddictionDesc[4], StrWithdrawalDesc[5], StrSubstanceNames[6], StrAddictionDurationDescs[4],
 			StrCombatStimDesc[3], StrMedigelDesc[2], StrPharmacistDesc[2], StrSodaBuffDesc[2], StrCandyBuffDesc[2], StrCigarettesBuffDesc[2], StrZymeBuffDesc[2], StrAmbrosiaBuffDesc[2],
 			StrAdaptiveArmorDesc[2], StrBallisticArmorDesc[2], StrHazmatSuitDesc[2], StrRebreatherDesc[2], StrTechGogglesDesc[2],
 			StrInebriationDesc[2],
@@ -318,13 +318,17 @@ function UpdateMedKits()
 	if (winMedKits != None)
 	{
 		winMedKits.SetText(MedKitUseText);
-
+		
 		medKit = MedKit(player.FindInventoryType(Class'MedKit'));
-
+		
 		if (medKit != None)
+		{
 			winMedKits.SetCount(medKit.NumCopies);
+		}
 		else
+		{
 			winMedKits.SetCount(0);	
+		}
 	}
 }
 
@@ -635,9 +639,13 @@ function int GetMedKitHealPoints()
 	medKit = MedKit(player.FindInventoryType(Class'MedKit'));
 
 	if (medKit != None)
+	{
 		return player.CalculateSkillHealAmount(medKit.NumCopies * medKit.healAmount);
+	}
 	else
+	{
 		return 0;
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -1357,6 +1365,22 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 			{
 				TStr[0] = SprintF(StrAddictionDesc[1], StrSubstanceNames[0]);
 				TStr[1] = SprintF(StrAddictionDesc[3], StrWithdrawalDesc[0]);
+				if (VMP.AddictionKickTimers[0] < 300)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[0];
+				}
+				else if (VMP.AddictionKickTimers[0] < 600)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[1];
+				}
+				else if (VMP.AddictionKickTimers[0] < 1200)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[2];
+				}
+				else
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[3];
+				}
 			}
 			else
 			{
@@ -1372,6 +1396,22 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 			{
 				TStr[0] = SprintF(StrAddictionDesc[1], StrSubstanceNames[1]);
 				TStr[1] = SprintF(StrAddictionDesc[3], StrWithdrawalDesc[1]);
+				if (VMP.AddictionKickTimers[1] < 300)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[0];
+				}
+				else if (VMP.AddictionKickTimers[1] < 600)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[1];
+				}
+				else if (VMP.AddictionKickTimers[1] < 1200)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[2];
+				}
+				else
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[3];
+				}
 			}
 			else
 			{
@@ -1386,10 +1426,26 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 	{
 		if (VMP.AddictionStates[2] > 0)
 		{
-			if (VMP.AddictionTimers[1] <= 0)
+			if (VMP.AddictionTimers[2] <= 0)
 			{
 				TStr[0] = SprintF(StrAddictionDesc[1], StrSubstanceNames[2]);
 				TStr[1] = SprintF(StrAddictionDesc[3], StrWithdrawalDesc[2]);
+				if (VMP.AddictionKickTimers[2] < 300)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[0];
+				}
+				else if (VMP.AddictionKickTimers[2] < 600)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[1];
+				}
+				else if (VMP.AddictionKickTimers[2] < 1200)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[2];
+				}
+				else
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[3];
+				}
 			}
 			else
 			{
@@ -1401,10 +1457,26 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 		}
 		if (VMP.AddictionStates[3] > 0)
 		{
-			if (VMP.AddictionTimers[1] <= 0)
+			if (VMP.AddictionTimers[3] <= 0)
 			{
 				TStr[0] = SprintF(StrAddictionDesc[1], StrSubstanceNames[3]);
 				TStr[1] = SprintF(StrAddictionDesc[3], StrWithdrawalDesc[3]);
+				if (VMP.AddictionKickTimers[3] < 300)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[0];
+				}
+				else if (VMP.AddictionKickTimers[3] < 600)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[1];
+				}
+				else if (VMP.AddictionKickTimers[3] < 1200)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[2];
+				}
+				else
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[3];
+				}
 			}
 			else
 			{
@@ -1416,10 +1488,26 @@ function VMDShowStatusInfo(optional bool bUpdateOnly)
 		}
 		if (VMP.AddictionStates[4] > 0)
 		{
-			if (VMP.AddictionTimers[1] <= 0)
+			if (VMP.AddictionTimers[4] <= 0)
 			{
 				TStr[0] = SprintF(StrAddictionDesc[1], StrSubstanceNames[4]);
 				TStr[1] = SprintF(StrAddictionDesc[3], StrWithdrawalDesc[4]);
+				if (VMP.AddictionKickTimers[4] < 300)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[0];
+				}
+				else if (VMP.AddictionKickTimers[4] < 600)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[1];
+				}
+				else if (VMP.AddictionKickTimers[4] < 1200)
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[2];
+				}
+				else
+				{
+					TStr[1] = TStr[1]$CR()$StrAddictionDurationDescs[3];
+				}
 			}
 			else
 			{
@@ -1842,10 +1930,10 @@ function string GetStressBarfStr(VMDBufferPlayer VMP)
    		DXW = DeusExWeapon(VMP.InHand);
    		if ((DXW.AmmoType == None) || (DXW.AmmoType.AmmoAmount < DXW.ReloadCount * 0.2) || (DXW.ClipCount >= DXW.ReloadCount) || (DXW.ClipCount >= (float(DXW.ReloadCount) * 0.8)))
    		{
-    			if (!DXW.bHandToHand)
-    			{
+			if (!DXW.bHandToHand)
+			{
 				TallyStr[TalliedStrings++] = StrStressModifiers[22];
-    			}
+			}
    		}
   	}
 	
@@ -2107,6 +2195,10 @@ defaultproperties
      StrWithdrawalDesc(2)="decreased focus & migraines"
      StrWithdrawalDesc(3)="decreased accuracy"
      StrWithdrawalDesc(4)="decreased focus & lack of coordination"
+     StrAddictionDurationDescs(0)="You will kick your addiction very soon."
+     StrAddictionDurationDescs(1)="You will kick your addiction soon."
+     StrAddictionDurationDescs(2)="You will kick your addiction in a while."
+     StrAddictionDurationDescs(3)="You will kick your addiction in a long while."
      StrCombatStimDesc(0)="You are hopped up on combat stims"
      StrCombatStimDesc(1)="You are under extreme stress, have 65%% bonus melee speed/aim focus rate, and 35%% bonus movement speed. You will crash in %d second(s)."
      StrCombatStimDesc(2)="You are under extreme stress, have 65%% bonus melee speed/aim focus rate, and 35%% bonus movement speed. Additionally, you have %d second(s) more clarity against visual effects. You will crash in %d second(s)."
@@ -2123,7 +2215,7 @@ defaultproperties
      StrZymeBuffDesc(0)="You are blitzed via zyme"
      StrZymeBuffDesc(1)="Lord only knows what all is happening to you, but it'll continue for another %d second(s)."
      StrAmbrosiaBuffDesc(0)="You have taken a dose of ambrosia"
-     StrAmbrosiaBuffDesc(1)="It is counteracting your kilswitch's effects for %d more second(s)."
+     StrAmbrosiaBuffDesc(1)="It is counteracting your killswitch's effects for %d more second(s)."
      StrAdaptiveArmorDesc(0)="You are wearing thermoptic camo"
      StrAdaptiveArmorDesc(1)="This hides your visual signature to humans, robots, and lasers. It has %d second(s) more power left in its reserves."
      StrBallisticArmorDesc(0)="You are wearing ballistic armor"
