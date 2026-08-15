@@ -602,6 +602,7 @@ function SaveSettings()
 	local bool OldFullscreen;
 	local string TDevice, NewPathStr;
 	local Engine TEngine;
+	local ChargedPickup TCharge;
 	local VMDBufferPlayer VMP;
 	local VMDTutorialConfigSwitch TSwitch;
 	
@@ -610,9 +611,14 @@ function SaveSettings()
 	VMP = VMDBufferPlayer(Player);
 	if (VMP != None)
 	{
+		forEach VMP.AllActors(class'ChargedPickup', TCharge)
+		{
+			TCharge.VMDUpdateLatentSound();
+		}
+		
 		if (bPreviousGP2 != VMP.bUseGunplayVersionTwo)
 		{
-			VMP.UpdateItemRefsualGP2();
+			VMP.UpdateItemRefusalGP2();
 		}
 		
 		VMP.bHUDShowAllAugs = true;
@@ -631,6 +637,7 @@ function SaveSettings()
 		}
 		
 		VMP.CustomUIScale = (VMP.BarfUIScale+1);
+		Root.AddTimer(0.2, False,, 'VMDHackCheckUIScale');
 		
 		//MADDERS, 6/24/24: Wicked hack for updating fullscreen preference.
 		OldFullscreen = bool(GetConfig("WinDrv.WindowsClient", "StartupFullscreen")) || bool(GetConfig("WinDrvLite.WindowsClientLite", "StartupFullscreen"));
@@ -656,7 +663,7 @@ function SaveSettings()
 		//MADDERS, 11/11/25: Use some Revision-based code related to adjusting paths to include NV1.5 or not.
 		if (VMP.bUseNewVision15)
 		{
-			AddPathToTop("..\\NewVision\\Textures\\*.utx");
+			AddPathToTop("..\\NewVision\\Textures\\*.utx", "NewVision");
 		}
 		else
 		{
@@ -748,13 +755,13 @@ function SaveSettings()
 	}
 	
 	// bAltSpyDroneView
-	/*if ((Player != None) && (DeusExRootWindow(Player.rootWindow)) && (DeusExRootWindow(Player.rootWindow).augDisplay != None))
-	{
-		if (DeusExRootWindow(Player.rootWindow).augDisplay.winDrone != None)
-		{
-			DeusExRootWindow(Player.rootWindow).augDisplay.UpdateWinDrone();
-		}
-	}*/
+	//if ((Player != None) && (DeusExRootWindow(Player.rootWindow)) && (DeusExRootWindow(Player.rootWindow).augDisplay != None))
+	//{
+	//	if (DeusExRootWindow(Player.rootWindow).augDisplay.winDrone != None)
+	//	{
+	//		DeusExRootWindow(Player.rootWindow).augDisplay.UpdateWinDrone();
+	//	}
+	//}
 }
 
 function SetRowVariable(int UseRow, int NewVal)
@@ -842,18 +849,28 @@ function string ExtractLabelValue(string StartStr, int PosDes)
 
 function int VMDGetSettingIndex(string FindSetting)
 {
-	local int i;
+	local int i, Offset;
 	
 	FindSetting = CAPS(FindSetting);
 	for(i=0; i<ArrayCount(StrSetting); i++)
 	{
+		if (StrSetting[i] == "")
+		{
+			Offset += 1;
+		}
+		
 		if (CAPS(Default.StrSetting[i]) == FindSetting)
 		{
-			return i;
+			return i - Offset;
 		}
 	}
 	
 	return -1;
+}
+
+function MenuUISliderButtonWindowMini GetMiniSliderFromIndex(int TarIndex)
+{
+	return MiniSliders[TarIndex];
 }
 
 function MiniSliderChanged()
@@ -891,7 +908,7 @@ final function ReplaceTextOut(out string Text, string Replace, string With)
 {
 	local int i;
 	local string Input;
-
+	
 	Input = Text;
 	Text = "";
 	i = InStr(Input, Replace);
@@ -906,8 +923,16 @@ final function ReplaceTextOut(out string Text, string Replace, string With)
 
 function LoadPaths()
 {
-	local int FindPos;
+	local int FindPos, i;
 	local string PathStr, EntryStr;
+	local class<Object> TLoad;
+	
+	TLoad = class<Object>(DynamicLoadObject("DirectoryTest.DirectoryTestActor", class'Class', True));
+	if (TLoad == None)
+	{
+		Root.VMDWarnOutdatedConfig();
+		return;
+	}
 	
 	PathStr = Player.ConsoleCommand("Get system paths");
 	PathStr = Mid(PathStr, 1, Len(PathStr) - 2);
@@ -978,7 +1003,7 @@ function bool PathsContain(string StrToMatch)
 	return false;
 }
 
-function AddPathToTop(string NewPath)
+function AddPathToTop(string NewPath, string ConflictPath)
 {
 	local int i;
 	
@@ -988,7 +1013,7 @@ function AddPathToTop(string NewPath)
 	}
 	
 	//MADDERS, 11/11/25: Don't let us add duplicates.
-	if (PathsContain(NewPath))
+	if (PathsContain(ConflictPath))
 	{
 		return;
 	}
@@ -1122,285 +1147,293 @@ defaultproperties
      strSetting(13)="Holster For Decorations"
      varSetting(13)="bDecorationFrobHolster"
      strDescription(13)="If enabled, trying to grab a decoration (such as a container or box) will holster your in-hand item if it would be obstructive."
-     strSetting(14)="No Screen Flash"
-     varSetting(14)="VMDbNoScreenFlash"
-     strDescription(14)="If enabled, the screen will not use flashing, as seen in the original game prior to the multiplayer patch. This is also disabled by Epilepsy Reduction."
-     OverrideSettingCaps(15)=7
-     strSetting(15)="Roll Input Window"
-     varSetting(15)="BarfTacticalRollTime"
-     strDescription(15)="The time window allowed for pushing jump after ducking to use the Tactical Roll talent. Increments by 0.025 seconds at base."
-     OverrideLabelValues(15)="0.10s|0.125s|0.15s|0.175s|0.20s|0.225s|0.25s"
+     strSetting(14)="Mine Mode Sounds"
+     varSetting(14)="bMineModeFeedback"
+     strDescription(14)="If enabled, grenades will play a pitch up and pitch down sound when starting or ending mine emplacement mode."
+     strSetting(15)="No Screen Flash"
+     varSetting(15)="VMDbNoFlash"
+     strDescription(15)="If enabled, the screen will not use flashing, as seen in the original game prior to the multiplayer patch. This is also disabled by Epilepsy Reduction."
+     OverrideSettingCaps(16)=7
+     strSetting(16)="Roll Input Window"
+     varSetting(16)="BarfTacticalRollTime"
+     strDescription(16)="The time window allowed for pushing jump after ducking to use the Tactical Roll talent. Increments by 0.025 seconds at base."
+     OverrideLabelValues(16)="0.10s|0.125s|0.15s|0.175s|0.20s|0.225s|0.25s"
+     OverrideSettingCaps(17)=3
+     strSetting(17)="Tactical Gear Feedback"
+     varSetting(17)="bTacticalGearFeedback"
+     strDescription(17)="When or if tactical gear should make a noise, when it is active. Only affects the player."
+     OverrideLabelValues(17)="None|Finite Duration|All"
      
-     OverrideSettingCaps(16)=1
-     strSetting(16)=" "
-     varSetting(16)="BARF"
-     OverrideLabelValues(16)=" "
-     strDescription(16)=""
-     OverrideSettingCaps(17)=1
-     strSetting(17)="----Advanced Display Settings--"
-     varSetting(17)="BARF"
-     OverrideLabelValues(17)="----"
-     strDescription(17)=""
+     OverrideSettingCaps(21)=1
+     strSetting(21)=" "
+     varSetting(21)="BARF"
+     OverrideLabelValues(21)=" "
+     strDescription(21)=""
+     OverrideSettingCaps(22)=1
+     strSetting(22)="----Advanced Display Settings--"
+     varSetting(22)="BARF"
+     OverrideLabelValues(22)="----"
+     strDescription(22)=""
      
-     strSetting(18)="D3D10/11 Precaching"
-     varSetting(18)="bD3DPrecachingEnabled"
-     strDescription(18)="Toggle D3D10/11 precaching, for optimal performance with DDS texture enhancements. Caching will be loaded when enabled. Don't panic."
-     OverrideSettingCaps(19)=12
-     strSetting(19)="FPS Cap"
-     varSetting(19)="FPSCapBarf"
-     strDescription(19)="The target FPS to render the game at, Uncapped or 40-240. Increments by 20 units at base. Decreasing may improve performance consistency, but in most cases you should aim for 60 or above."
-     OverrideLabelValues(19)="Uncapped|40|60|80|100|120|140|160|180|200|220|240"
-     strSetting(20)="New Vision 1.5"
-     varSetting(20)="bUseNewVision15"
-     strDescription(20)="If enabled, New Vision 1.5 textures will be loaded instead of vanilla equivalents."
-     strSetting(21)="Start Game Fullscreen"
-     varSetting(21)="BarfStartupFullscreen"
-     strDescription(21)="Toggle whether the game starts in windowed or fullscreen mode automatically. Changing this will toggle your current fullscreen status for convenience."
-     OverrideSettingCaps(22)=3
-     strSetting(22)="UI Scaling"
-     varSetting(22)="BarfUIScale"
-     strDescription(22)="The scale with which to draw the user interface. Available in 1x and 2x, thanks to Kentie's hard work on DX1. Do note: 2x may be too large for some screens in VMD, depending on target resolution."
-     OverrideLabelValues(22)="Auto|1x|2x"
-     strSetting(23)="VSync"
-     varSetting(23)="VSyncBarf"
-     strDescription(23)="The whether or not to slow FPS down to at most 60, in order to eliminate screen tearing caused by rapid changes on the display."
-     //OverrideSettingCaps(23)=7
-     ///strSetting(23)="Render Device (Backup)"
-     ///varSetting(23)="RenderDeviceBarf"
-     ///strDescription(23)="If the render device window doesn't work for you, you may change it here. It will only cycle through valid, existing devices. Restart to apply."
-     ///OverrideLabelValues(23)="3DFX Glide (Old)|Software (Old)|Open GL|DirectX 7 (Old)|DirectX 9|DirectX 10|DirectX 11|Unknown"
+     strSetting(23)="D3D10/11 Precaching"
+     varSetting(23)="bD3DPrecachingEnabled"
+     strDescription(23)="Toggle D3D10/11 precaching, for optimal performance with DDS texture enhancements. Caching will be loaded when enabled. Don't panic."
+     OverrideSettingCaps(24)=12
+     strSetting(24)="FPS Cap"
+     varSetting(24)="FPSCapBarf"
+     strDescription(24)="The target FPS to render the game at, Uncapped or 40-240. Increments by 20 units at base. Decreasing may improve performance consistency, but in most cases you should aim for 60 or above."
+     OverrideLabelValues(24)="Uncapped|40|60|80|100|120|140|160|180|200|220|240"
+     strSetting(25)="New Vision 1.5"
+     varSetting(25)="bUseNewVision15"
+     strDescription(25)="If enabled, New Vision 1.5 textures will be loaded instead of vanilla equivalents."
+     strSetting(26)="Start Game Fullscreen"
+     varSetting(26)="BarfStartupFullscreen"
+     strDescription(26)="Toggle whether the game starts in windowed or fullscreen mode automatically. Changing this will toggle your current fullscreen status for convenience."
+     OverrideSettingCaps(27)=5
+     strSetting(27)="UI Scaling"
+     varSetting(27)="BarfUIScale"
+     strDescription(27)="The scale with which to draw the user interface. Available in 1x-4x, thanks to Kentie's hard work on DX1. UI cannot exceed a certain relative scale, for safety reasons."
+     OverrideLabelValues(27)="Auto|1x|2x|3x|4x"
+     strSetting(28)="VSync"
+     varSetting(28)="VSyncBarf"
+     strDescription(28)="The whether or not to slow FPS down to at most 60, in order to eliminate screen tearing caused by rapid changes on the display. This setting is only supported by D3D10 and 11 devices."
+     //OverrideSettingCaps(28)=7
+     ///strSetting(28)="Render Device (Backup)"
+     ///varSetting(28)="RenderDeviceBarf"
+     ///strDescription(28)="If the render device window doesn't work for you, you may change it here. It will only cycle through valid, existing devices. Restart to apply."
+     ///OverrideLabelValues(28)="3DFX Glide (Old)|Software (Old)|Open GL|DirectX 7 (Old)|DirectX 9|DirectX 10|DirectX 11|Unknown"
      
-     OverrideSettingCaps(24)=1
-     strSetting(24)=" "
-     varSetting(24)="BARF"
-     OverrideLabelValues(24)=" "
-     strDescription(24)=""
-     OverrideSettingCaps(25)=1
-     strSetting(25)="----Camera Settings-----------"
-     varSetting(25)="BARF"
-     OverrideLabelValues(25)="----"
-     strDescription(25)=""
+     OverrideSettingCaps(34)=1
+     strSetting(34)=" "
+     varSetting(34)="BARF"
+     OverrideLabelValues(34)=" "
+     strDescription(34)=""
+     OverrideSettingCaps(35)=1
+     strSetting(35)="----Camera Settings-----------"
+     varSetting(35)="BARF"
+     OverrideLabelValues(35)="----"
+     strDescription(35)=""
      
-     strSetting(26)="Dynamic Camera"
-     varSetting(26)="bUseDynamicCamera"
-     strDescription(26)="If enabled, the player's view will be offset forward slightly, much like one's eyeballs in their actual skull. In very rare cases, players may get motion sickness from this effect."
-     strSetting(27)="Hand Tilt Effects"
-     varSetting(27)="bAllowPlayerHandsTiltEffects"
-     strDescription(27)="If enabled, immersive, empty player hands will sway the screen subtly in stride with their current action."
-     strSetting(28)="Pickup Tilt Effects"
-     varSetting(28)="bAllowPickupTiltEffects"
-     strDescription(28)="If enabled, animations on the keyring, lockpick, and multitool will slightly sway the screen."
-     strSetting(29)="Weapon Tilt Effects"
-     varSetting(29)="bAllowTiltEffects"
-     strDescription(29)="If enabled, most animations on weapons will slightly sway the screen."
+     strSetting(36)="Dynamic Camera"
+     varSetting(36)="bUseDynamicCamera"
+     strDescription(36)="If enabled, the player's view will be offset forward slightly, much like one's eyeballs in their actual skull. In very rare cases, players may get motion sickness from this effect."
+     strSetting(37)="Hand Tilt Effects"
+     varSetting(37)="bAllowPlayerHandsTiltEffects"
+     strDescription(37)="If enabled, immersive, empty player hands will sway the screen subtly in stride with their current action."
+     strSetting(38)="Pickup Tilt Effects"
+     varSetting(38)="bAllowPickupTiltEffects"
+     strDescription(38)="If enabled, animations on the keyring, lockpick, and multitool will slightly sway the screen."
+     strSetting(39)="Weapon Tilt Effects"
+     varSetting(39)="bAllowTiltEffects"
+     strDescription(39)="If enabled, most animations on weapons will slightly sway the screen."
      
-     OverrideSettingCaps(30)=1
-     strSetting(30)=" "
-     varSetting(30)="BARF"
-     OverrideLabelValues(30)=" "
-     strDescription(30)=""
-     OverrideSettingCaps(31)=1
-     strSetting(31)="----HUD Settings------------"
-     varSetting(31)="BARF"
-     OverrideLabelValues(31)="----"
-     strDescription(31)=""
+     OverrideSettingCaps(45)=1
+     strSetting(45)=" "
+     varSetting(45)="BARF"
+     OverrideLabelValues(45)=" "
+     strDescription(45)=""
+     OverrideSettingCaps(46)=1
+     strSetting(46)="----HUD Settings------------"
+     varSetting(46)="BARF"
+     OverrideLabelValues(46)="----"
+     strDescription(46)=""
      
-     strSetting(32)="HUD Master Visibility"
-     varSetting(32)="bHUDVisible"
-     strDescription(32)="Whether or not to display the entirety of the HUD. Only augmentation HUD and visual effects will be drawn over the game view if it is disabled."
-     strSetting(33)="Aim Focuser Visibility"
-     varSetting(33)="bAimFocuserVisible"
-     strDescription(33)="Whether or not to display how focused your aim is, which acts a sort of secondary crosshair."
-     strSetting(34)="Ammo Display Visibility"
-     varSetting(34)="bAmmoDisplayVisible"
-     strDescription(34)="Whether or not to display a small portrait of your current item, along with its remaining resources."
-     OverrideSettingCaps(35)=3
-     strSetting(35)="Aug Display Visibility"
-     varSetting(35)="BarfAugDisplayVisibility"
-     strDescription(35)="The degree to which aug icons will be shown."
-     OverrideLabelValues(35)="All|Active|None"
-     strSetting(36)="Compass Visibility"
-     varSetting(36)="bCompassVisible"
-     strDescription(36)="Whether or not to display the compass, for knowing your directional bearing."
-     strSetting(37)="Crosshair Visibility"
-     varSetting(37)="bCrosshairVisible"
-     strDescription(37)="Whether or not to display the crosshair and the hit indicator."
-     strSetting(38)="Datalink Visibility"
-     varSetting(38)="bDatalinkVisible"
-     strDescription(38)="Whether or not to display the datalink messages the player receives."
-
-     strSetting(39)="Drone Alliance Visibility"
-     varSetting(39)="bDroneAllianceVisible"
-     strDescription(39)="Whether or not to display what your drones (if any) think of the target you're looking at."
-     strSetting(40)="Health Portrait Visibility"
-     varSetting(40)="bHitDisplayVisible"
-     strDescription(40)="Whether or not the paper doll of your character's health is displayed, along with its various bars and a directional damage indicator."
-     strSetting(41)="Hit Indicator Icon"
-     varSetting(41)="bHitIndicatorHasVisual"
-     strDescription(41)="If enabled, hits on enemies will be reflected with an indicator on your HUD. White shows a standard hit. Yellow shows an armor hit. Red shows a critical hit. Orange shows both."
-     strSetting(42)="Hit Indicator Sound"
-     varSetting(42)="bHitIndicatorHasAudio"
-     strDescription(42)="If enabled, headshots are reinforced with a 'crunch' sound, for satisfying feedback when you perform well, as well as giving clearer feedback."
-     strSetting(43)="Item Highlight Borders"
-     varSetting(43)="bFrobDisplayBordersVisible"
-     strDescription(43)="Whether or not to display a bounding box around objects within touching range."
-     strSetting(44)="Item Highlight Names"
-     varSetting(44)="bObjectNames"
-     strDescription(44)="Whether or not to display item names for objects within touching range. Lockpick and multitool info is always displayed."
-     strSetting(45)="Light Gem Visibility"
-     varSetting(45)="bLightGemVisible"
-     strDescription(45)="Whether or not to display a light gem that recolors itself based on how exposed you are to enemy vision."
-
-     strSetting(46)="Lightweight Scope View"
-     varSetting(46)="bLightweightScopeView"
-     strDescription(46)="Whether or not to use a multiplayer style scope that is less immersive, but provides more peripheral vision."
-
-     strSetting(47)="Log Visibility"
-     varSetting(47)="bLogVisible"
-     strDescription(47)="Whether or not to display a text log with information and various flavor messages specific to VMD."
-     strSetting(48)="Object Belt Visibility"
-     varSetting(48)="bObjectBeltVisible"
-     strDescription(48)="Whether or not the object belt is displayed."
-     strSetting(49)="Received Items Visibility"
-     varSetting(49)="bReceivedItemsVisible"
-     strDescription(49)="Whether or not to display item names for objects within touching range."
-     strSetting(50)="Skill Notifier Visibility"
-     varSetting(50)="bSkillNotifierVisible"
-     strDescription(50)="Whether or not to display icons notifying you of new skill rank ups being possible."
-     strSetting(51)="Smell Indicator Visibility"
-     varSetting(51)="bSmellIndicatorVisible"
-     strDescription(51)="Whether or not to display a set of icons related to active smells. They can always be checked in the status screen."
-     strSetting(52)="Subtitles Visibility"
-     varSetting(52)="bSubtitles"
-     strDescription(52)="Whether or not to display subtitles during conversations."
+     strSetting(47)="HUD Master Visibility"
+     varSetting(47)="bHUDVisible"
+     strDescription(47)="Whether or not to display the entirety of the HUD. Only augmentation HUD and visual effects will be drawn over the game view if it is disabled."
+     strSetting(48)="Aim Focuser Visibility"
+     varSetting(48)="bAimFocuserVisible"
+     strDescription(48)="Whether or not to display how focused your aim is, which acts a sort of secondary crosshair."
+     strSetting(49)="Ammo Display Visibility"
+     varSetting(49)="bAmmoDisplayVisible"
+     strDescription(49)="Whether or not to display a small portrait of your current item, along with its remaining resources."
+     OverrideSettingCaps(50)=3
+     strSetting(50)="Aug Display Visibility"
+     varSetting(50)="BarfAugDisplayVisibility"
+     strDescription(50)="The degree to which aug icons will be shown."
+     OverrideLabelValues(50)="All|Active|None"
+     strSetting(51)="Compass Visibility"
+     varSetting(51)="bCompassVisible"
+     strDescription(51)="Whether or not to display the compass, for knowing your directional bearing."
+     strSetting(52)="Crosshair Visibility"
+     varSetting(52)="bCrosshairVisible"
+     strDescription(52)="Whether or not to display the crosshair and the hit indicator."
+     strSetting(53)="Datalink Visibility"
+     varSetting(53)="bDatalinkVisible"
+     strDescription(53)="Whether or not to display the datalink messages the player receives."
+     strSetting(54)="Drone Alliance Visibility"
+     varSetting(54)="bDroneAllianceVisible"
+     strDescription(54)="Whether or not to display what your drones (if any) think of the target you're looking at."
+     strSetting(55)="Health Portrait Visibility"
+     varSetting(55)="bHitDisplayVisible"
+     strDescription(55)="Whether or not the paper doll of your character's health is displayed, along with its various bars and a directional damage indicator."
+     strSetting(56)="Hit Indicator Icon"
+     varSetting(56)="bHitIndicatorHasVisual"
+     strDescription(56)="If enabled, hits on enemies will be reflected with an indicator on your HUD. White shows a standard hit. Yellow shows an armor hit. Red shows a critical hit. Orange shows both."
+     strSetting(57)="Hit Indicator Sound"
+     varSetting(57)="bHitIndicatorHasAudio"
+     strDescription(57)="If enabled, headshots are reinforced with a 'crunch' sound, for satisfying feedback when you perform well, as well as giving clearer feedback."
+     strSetting(58)="Item Highlight Borders"
+     varSetting(58)="bFrobDisplayBordersVisible"
+     strDescription(58)="Whether or not to display a bounding box around objects within touching range."
+     strSetting(59)="Item Highlight Names"
+     varSetting(59)="bObjectNames"
+     strDescription(59)="Whether or not to display item names for objects within touching range. Lockpick and multitool info is always displayed."
+     strSetting(60)="Light Gem Visibility"
+     varSetting(60)="bLightGemVisible"
+     strDescription(60)="Whether or not to display a light gem that recolors itself based on how exposed you are to enemy vision."
+     strSetting(61)="Lightweight Scope View"
+     varSetting(61)="bLightweightScopeView"
+     strDescription(61)="Whether or not to use a multiplayer style scope that is less immersive, but provides more peripheral vision."
+     strSetting(62)="Log Visibility"
+     varSetting(62)="bLogVisible"
+     strDescription(62)="Whether or not to display a text log with information and various flavor messages specific to VMD."
+     strSetting(63)="Object Belt Visibility"
+     varSetting(63)="bObjectBeltVisible"
+     strDescription(63)="Whether or not the object belt is displayed."
+     strSetting(64)="Received Items Visibility"
+     varSetting(64)="bReceivedItemsVisible"
+     strDescription(64)="Whether or not to display item names for objects within touching range."
+     strSetting(65)="Skill Notifier Visibility"
+     varSetting(65)="bSkillNotifierVisible"
+     strDescription(65)="Whether or not to display icons notifying you of new skill rank ups being possible."
+     strSetting(66)="Smell Indicator Visibility"
+     varSetting(66)="bSmellIndicatorVisible"
+     strDescription(66)="Whether or not to display a set of icons related to active smells. They can always be checked in the status screen."
+     strSetting(67)="Subtitles Visibility"
+     varSetting(67)="bSubtitles"
+     strDescription(67)="Whether or not to display subtitles during conversations."
      
-     OverrideSettingCaps(53)=1
-     strSetting(53)=" "
-     varSetting(53)="BARF"
-     OverrideLabelValues(53)=" "
-     strDescription(53)=""
-     OverrideSettingCaps(54)=1
-     strSetting(54)="----Gameplay Systems------------"
-     varSetting(54)="BARF"
-     OverrideLabelValues(54)="----"
-     strDescription(54)=""
+     OverrideSettingCaps(73)=1
+     strSetting(73)=" "
+     varSetting(73)="BARF"
+     OverrideLabelValues(73)=" "
+     strDescription(73)=""
+     OverrideSettingCaps(74)=1
+     strSetting(74)="----Gameplay Systems------------"
+     varSetting(74)="BARF"
+     OverrideLabelValues(74)="----"
+     strDescription(74)=""
      
-     OverrideSettingCaps(55)=3
-     strSetting(55)="Addiction System"
-     varSetting(55)="bAddictionEnabled"
-     strDescription(55)="Set to what degree you can get addicted to substances: None, Major, or All. Minor is comprised of petty things such as sugar and caffeine."
-     OverrideLabelValues(55)="Off|Major|All"
-     strSetting(56)="Classic Skill Purchasing"
-     varSetting(56)="bClassicSkillPurchasing"
-     strDescription(56)="If enabled, purchasing skills will bring up a prompt menu instead of relying on held inputs."
-     strSetting(57)="Crafting System"
-     varSetting(57)="bCraftingSystemEnabled"
-     strDescription(57)="Enable or disable a crafting system, incorporating both Medicine and Hardware skills. On Nightmare and higher difficulty, this will also replace some loot sources with chemicals and scrap."
-     strSetting(58)="Instant Crafting"
-     varSetting(58)="bUseInstantCrafting"
-     strDescription(58)="If enabled, Hardware-based and Medicine-based crafting occurs instantly, and will not close menus unnecessarily."
-     strSetting(59)="Environmental Sounds"
-     varSetting(59)="bEnvironmentalSoundsEnabled"
-     strDescription(59)="If enabled, select sounds will play in the environment, but for immersive purposes. This includes the heartbeat sound at high stress and crafting sounds."
-     strSetting(60)="Gunplay 2.0 (ALPHA)"
-     varSetting(60)="bUseGunplayVersionTwo"
-     strDescription(60)="When enabled, gunplay is radically overhauled to be more like that of a tactial shooter, versus Deus Ex's RPG-heavy RPG-shooter. While not game breaking, the balance and presentation is currently underbaked."
-     strSetting(61)="Hunger System"
-     varSetting(61)="bHungerEnabled"
-     strDescription(61)="Toggle whether you require food to sustain yourself. This system aims to be immersive and discourage save abuse on Gallows difficulty."
-     strSetting(62)="Hunger Bio Usage"
-     varSetting(62)="bBioHungerEnabled"
-     strDescription(62)="Toggle whether bio energy will be consumed instead of taking damage, if hunger runs out."
-     strSetting(63)="Immersive Killswitch"
-     varSetting(63)="bImmersiveKillswitch"
-     strDescription(63)="Toggle whether any situations with the killswitch will apply debuffs. This system aims to add immersion and challenge."
-     strSetting(64)="Smell System"
-     varSetting(64)="bSmellsEnabled"
-     strDescription(64)="Toggle whether foods and blood can produce smell profiles. This system aims to be immersive and discourages excessive food storage and especially excessive murder."
-     strSetting(65)="Skill Talents System"
-     varSetting(65)="bSkillAugmentsEnabled"
-     strDescription(65)="Enable or disable the talents system on top of normal skill progression. These add functional upgrades. When disabled, 'essential' talents will be treated as if boughten."
-     OverrideSettingCaps(66)=3
-     strSetting(66)="Stress System"
-     varSetting(66)="bStressEnabled"
-     strDescription(66)="Toggle whether injuries and environmental factors can make your character get stressed. If enabled, good management gives benefit vs no stress system at all."
-     OverrideLabelValues(66)="Disabled|No Shake|Enabled"
+     OverrideSettingCaps(75)=3
+     strSetting(75)="Addiction System"
+     varSetting(75)="bAddictionEnabled"
+     strDescription(75)="Set to what degree you can get addicted to substances: None, Major, or All. Minor is comprised of petty things such as sugar and caffeine."
+     OverrideLabelValues(75)="Off|Major|All"
+     strSetting(76)="Classic Skill Purchasing"
+     varSetting(76)="bClassicSkillPurchasing"
+     strDescription(76)="If enabled, purchasing skills will bring up a prompt menu instead of relying on held inputs."
+     strSetting(77)="Crafting System"
+     varSetting(77)="bCraftingSystemEnabled"
+     strDescription(77)="Enable or disable a crafting system, incorporating both Medicine and Hardware skills. On Nightmare and higher difficulty, this will also replace some loot sources with chemicals and scrap."
+     strSetting(78)="Instant Crafting"
+     varSetting(78)="bUseInstantCrafting"
+     strDescription(78)="If enabled, Hardware-based and Medicine-based crafting occurs instantly, and will not close menus unnecessarily."
+     strSetting(79)="Environmental Sounds"
+     varSetting(79)="bEnvironmentalSoundsEnabled"
+     strDescription(79)="If enabled, select sounds will play in the environment, but for immersive purposes. This includes the heartbeat sound at high stress and crafting sounds."
+     strSetting(80)="Gunplay 2.0 (ALPHA)"
+     varSetting(80)="bUseGunplayVersionTwo"
+     strDescription(80)="When enabled, gunplay is radically overhauled to be more like that of a tactial shooter, versus Deus Ex's RPG-heavy RPG-shooter. While not game breaking, the balance and presentation is currently underbaked."
+     strSetting(81)="Hunger System"
+     varSetting(81)="bHungerEnabled"
+     strDescription(81)="Toggle whether you require food to sustain yourself. This system aims to be immersive and discourage save abuse on Gallows difficulty."
+     strSetting(82)="Hunger Bio Usage"
+     varSetting(82)="bBioHungerEnabled"
+     strDescription(82)="Toggle whether bio energy will be consumed instead of taking damage, if hunger runs out."
+     strSetting(83)="Immersive Killswitch"
+     varSetting(83)="bImmersiveKillswitch"
+     strDescription(83)="Toggle whether any situations with the killswitch will apply debuffs. This system aims to add immersion and challenge."
+     strSetting(84)="Smell System"
+     varSetting(84)="bSmellsEnabled"
+     strDescription(84)="Toggle whether foods and blood can produce smell profiles. This system aims to be immersive and discourages excessive food storage and especially excessive murder."
+     strSetting(85)="Skill Talents System"
+     varSetting(85)="bSkillAugmentsEnabled"
+     strDescription(85)="Enable or disable the talents system on top of normal skill progression. These add functional upgrades. When disabled, 'essential' talents will be treated as if boughten."
+     OverrideSettingCaps(86)=3
+     strSetting(86)="Stress System"
+     varSetting(86)="bStressEnabled"
+     strDescription(86)="Toggle whether injuries and environmental factors can make your character get stressed. If enabled, good management gives benefit vs no stress system at all."
+     OverrideLabelValues(86)="Disabled|No Shake|Enabled"
      
-     OverrideSettingCaps(67)=1
-     strSetting(67)=" "
-     varSetting(67)="BARF"
-     OverrideLabelValues(67)=" "
-     strDescription(67)=""
-     OverrideSettingCaps(68)=1
-     strSetting(68)="----Misc Settings------------"
-     varSetting(68)="BARF"
-     OverrideLabelValues(68)="----"
-     strDescription(68)=""
+     OverrideSettingCaps(92)=1
+     strSetting(92)=" "
+     varSetting(92)="BARF"
+     OverrideLabelValues(92)=" "
+     strDescription(92)=""
+     OverrideSettingCaps(93)=1
+     strSetting(93)="----Misc Settings------------"
+     varSetting(93)="BARF"
+     OverrideLabelValues(93)="----"
+     strDescription(93)=""
      
-     strSetting(69)="Allow Any NG Plus"
-     varSetting(69)="bAllowAnyNGPlus"
-     strDescription(69)="If enabled, female JCs are allowed to NG plus into campaigns with improper use of pronouns, which may otherwise harm immersion."
-     strSetting(70)="Allow Female JC"
-     varSetting(70)="bAllowFemJC"
-     strDescription(70)="Disable this if the Lay D Denton Project (or another parallel project) isn't installed."
-     strSetting(71)="Allow Vanilla Reskins"
-     varSetting(71)="bVanillaReskinsEnabled"
-     strDescription(71)="If enabled, non-critical NPCs throughout the vanilla campaign will have their skins updated. This setting is only applied during a map's first load."
-     strSetting(72)="Controller Augs Display Points"
-     varSetting(72)="bAugControllerShowEnergyPoints"
-     strDescription(72)="If enabled, the controller aug menu will display raw energy points and not a percentage. Recommended for DX Rando."
-     strSetting(73)="Enemy Damage Gate Noise"
-     varSetting(73)="bDamageGateBreakNoise"
-     strDescription(73)="If enabled, enemies on high difficulties will make a distinct feedback sound for having their damage gates broken."
-     strSetting(74)="Immersive Player Hands"
-     varSetting(74)="bPlayerHandsEnabled"
-     strDescription(74)="If enabled, your empty hands will draw your actual hands on your screen, instead of nothing."
-     strSetting(75)="Jump Duck Sound"
-     varSetting(75)="bJumpDuckFeedbackNoise"
-     strDescription(75)="If enabled, Fit as a Fiddle's jump duck will make a noise for more feedback."
+     strSetting(94)="Allow Any NG Plus"
+     varSetting(94)="bAllowAnyNGPlus"
+     strDescription(94)="If enabled, female JCs are allowed to NG plus into campaigns with improper use of pronouns, which may otherwise harm immersion."
+     strSetting(95)="Allow Female JC"
+     varSetting(95)="bAllowFemJC"
+     strDescription(95)="Disable this if the Lay D Denton Project (or another parallel project) isn't installed."
+     strSetting(96)="Allow Vanilla Reskins"
+     varSetting(96)="bVanillaReskinsEnabled"
+     strDescription(96)="If enabled, non-critical NPCs throughout the vanilla campaign will have their skins updated. This setting is only applied during a map's first load."
+     strSetting(97)="Controller Augs Display Points"
+     varSetting(97)="bAugControllerShowEnergyPoints"
+     strDescription(97)="If enabled, the controller aug menu will display raw energy points and not a percentage. Recommended for DX Rando."
+     strSetting(98)="Enemy Damage Gate Noise"
+     varSetting(98)="bDamageGateBreakNoise"
+     strDescription(98)="If enabled, enemies on high difficulties will make a distinct feedback sound for having their damage gates broken."
+     strSetting(99)="Immersive Player Hands"
+     varSetting(99)="bPlayerHandsEnabled"
+     strDescription(99)="If enabled, your empty hands will draw your actual hands on your screen, instead of nothing."
+     strSetting(100)="Jump Duck Sound"
+     varSetting(100)="bJumpDuckFeedbackNoise"
+     strDescription(100)="If enabled, Fit as a Fiddle's jump duck will make a noise for more feedback."
      
-     //strSetting(76)="Direct Mouse Input"
-     //varSetting(76)="BarfUseDirectInput"
-     //strDescription(76)="If enabled, direct mouse input will be used instead of standard mouse input. This may solve weird mouse movement for some users. Requires a game restart to take effect."
+     //strSetting(101)="Direct Mouse Input"
+     //varSetting(101)="BarfUseDirectInput"
+     //strDescription(101)="If enabled, direct mouse input will be used instead of standard mouse input. This may solve weird mouse movement for some users. Requires a game restart to take effect."
      
-     strSetting(77)="MEGH Recon Ping"
-     varSetting(77)="bMEGHRadarPing"
-     strDescription(77)="If enabled, the MEGH drone will produce radar pings when spotting targets for the first time."
-     strSetting(78)="Modded NG Music"
-     varSetting(78)="bModdedCharacterSetupMusic"
-     strDescription(78)="If enabled, non-vanilla campaigns may change out the character setup music with their main theme. Ya' know. For fun factor."
-     OverrideSettingCaps(79)=3
-     strSetting(79)="Player Damage Gate Noise"
-     varSetting(79)="bDamageGateFeedback"
-     strDescription(79)="When relevant, the player will play a fleshy noise when they lose their damage gate protection, and become vulnerable to one shots. Recommended for difficulties where the player is save gated and deaths are a bigger problem."
-     OverrideLabelValues(79)="Never|W/ Save Gate|Always"
-     strSetting(80)="Prefer Female JC"
-     varSetting(80)="bPreferFemaleTutorial"
-     strDescription(80)="If enabled, new characters (including the tutorial) will default to female."
-     OverrideSettingCaps(81)=4
-     strSetting(81)="Realistic Roll Camera"
-     varSetting(81)="bRealisticRollCamera"
-     strDescription(81)="If enabled, using talents to roll around will move your camera like it would in real life. This can affect either the dodge roll, the fall/tactical roll, or both."
-     OverrideLabelValues(81)="Off|Dodge|Fall|Both"
-     strSetting(82)="Realtime Controller Menus"
-     varSetting(82)="bRealtimeControllerAugs"
-     strDescription(82)="If enabled, the controller-friendly aug and health menus will play in real time, instead of pausing the game. This is not affected by the above setting."
-     strSetting(83)="Realtime UI"
-     varSetting(83)="bRealtimeUI"
-     strDescription(83)="If enabled, menus won't pause the game (except for certain crafting windows, the main menu, and the controller-friendly aug menu)"
+     strSetting(102)="MEGH Recon Ping"
+     varSetting(102)="bMEGHRadarPing"
+     strDescription(102)="If enabled, the MEGH drone will produce radar pings when spotting targets for the first time."
+     strSetting(103)="Modded NG Music"
+     varSetting(103)="bModdedCharacterSetupMusic"
+     strDescription(103)="If enabled, non-vanilla campaigns may change out the character setup music with their main theme. Ya' know. For fun factor."
+     OverrideSettingCaps(104)=3
+     strSetting(104)="Player Damage Gate Noise"
+     varSetting(104)="bDamageGateFeedback"
+     strDescription(104)="When relevant, the player will play a fleshy noise when they lose their damage gate protection, and become vulnerable to one shots. Recommended for difficulties where the player is save gated and deaths are a bigger problem."
+     OverrideLabelValues(104)="Never|W/ Save Gate|Always"
+     strSetting(105)="Prefer Female JC"
+     varSetting(105)="bPreferFemaleTutorial"
+     strDescription(105)="If enabled, new characters (including the tutorial) will default to female."
+     OverrideSettingCaps(106)=4
+     strSetting(106)="Realistic Roll Camera"
+     varSetting(106)="bRealisticRollCamera"
+     strDescription(106)="If enabled, using talents to roll around will move your camera like it would in real life. This can affect either the dodge roll, the fall/tactical roll, or both."
+     OverrideLabelValues(106)="Off|Dodge|Fall|Both"
+     strSetting(107)="Realtime Controller Menus"
+     varSetting(107)="bRealtimeControllerAugs"
+     strDescription(107)="If enabled, the controller-friendly aug and health menus will play in real time, instead of pausing the game. This is not affected by the above setting."
+     strSetting(108)="Realtime UI"
+     varSetting(108)="bRealtimeUI"
+     strDescription(108)="If enabled, menus won't pause the game (except for certain crafting windows, the main menu, and the controller-friendly aug menu)"
+     strSetting(109)="Smell Sounds"
+     varSetting(109)="bSmellLevelFeedback"
+     strDescription(109)="If enabled, smell levels changing will play accompanying sounds."
      
-     OverrideSettingCaps(84)=1
-     strSetting(84)=" "
-     varSetting(84)="BARF"
-     OverrideLabelValues(84)=" "
-     strDescription(84)=""
-     OverrideSettingCaps(85)=1
-     strSetting(85)="++++Revision Settings++++++++++++"
-     varSetting(85)="BARF"
-     OverrideLabelValues(85)="----"
-     strDescription(85)=""
+     OverrideSettingCaps(115)=1
+     strSetting(115)=" "
+     varSetting(115)="BARF"
+     OverrideLabelValues(115)=" "
+     strDescription(115)=""
+     OverrideSettingCaps(116)=1
+     strSetting(116)="++++Revision Settings++++++++++++"
+     varSetting(116)="BARF"
+     OverrideLabelValues(116)="----"
+     strDescription(116)=""
      
-     strSetting(86)="Use Revision Soundtrack"
-     varSetting(86)="bUseRevisionSoundtrack"
-     strDescription(86)="If enabled, Revision maps will use the newer Revision soundtrack."
+     strSetting(117)="Use Revision Soundtrack"
+     varSetting(117)="bUseRevisionSoundtrack"
+     strDescription(117)="If enabled, Revision maps will use the newer Revision soundtrack."
 }
