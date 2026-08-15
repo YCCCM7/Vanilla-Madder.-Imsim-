@@ -596,7 +596,7 @@ simulated function Bool AreSlotsFull(Augmentation augToCheck)
 simulated function Float CalcEnergyUse(float deltaTime)
 {
 	local int ActiveAugs;
-	local float energyUse, energyMult;
+	local float energyUse, energyMult, SoundMult, TUse;
 	local Augmentation anAug;
 	local VMDBufferAugmentation VMA,  PowerAug;
 	
@@ -618,6 +618,7 @@ simulated function Float CalcEnergyUse(float deltaTime)
 		
 		if (ActiveAugs <= 0)
 		{
+			Player.SoundVolume = 64;
 			Player.AmbientSound = None;
 		}
 	}
@@ -659,6 +660,24 @@ simulated function Float CalcEnergyUse(float deltaTime)
       		if (PowerAug.bIsActive || (PowerAug.bPassive && !PowerAug.bDisabled))				
          		energyMult = PowerAug.LevelValues[PowerAug.CurrentLevel];
    	}
+	
+	//MADDERS, 6/8/12: Boost or lower aug noise based on urgency.
+	if ((Player.AmbientSound != None) && (Player != None))
+	{
+		TUse = EnergyUse / DeltaTime;
+		SoundMult = FClamp(TUse, 0.75, 1.35);
+		if (TUse < 0.2)
+		{
+			SoundMult *= 0.5;
+		}
+		
+		Player.SoundVolume = 64 * SoundMult;
+		if (VMDBufferPlayer(Player) == None || VMDBufferPlayer(Player).bBoostAugNoise)
+		{
+			Player.SoundVolume = 160 * SoundMult;
+		}
+	}
+	
 	// check for the power augmentation
 	energyUse *= energyMult;
 
