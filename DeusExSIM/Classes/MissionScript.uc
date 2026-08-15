@@ -236,6 +236,9 @@ function SpawnPoint GetSpawnPoint(Name spawnTag, optional bool bRandom)
 	return aPoint;
 }
 
+//MADDERS, 6/17/26: Stub for use with Mission 8.
+function Killed(Pawn Killer, Pawn Other, name DamageType);
+
 defaultproperties
 {
      checkTime=1.000000
