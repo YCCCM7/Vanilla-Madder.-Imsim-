@@ -103,7 +103,7 @@ defaultproperties
      Concealability=CONC_All //MADDERS: We're keeping it, because why else would it be the HideAGun?
      ShotTime=0.120000
      reloadTime=0.200000
-     HitDamage=20
+     HitDamage=17
      maxRange=24000
      AccurateRange=14400
      bHasMuzzleFlash=False
