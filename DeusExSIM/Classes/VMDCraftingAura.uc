@@ -295,11 +295,11 @@ function UsedUp()
 					{
 						DeusExAmmo(TInv).AmmoAmount = CraftQuan;
 					}
-					if ((DeusExPickup(TInv) != None) && (DeusExPickup(TInv).bCanHaveMultipleCopies))
+					else if ((DeusExPickup(TInv) != None) && (DeusExPickup(TInv).bCanHaveMultipleCopies))
 					{
 						DeusExPickup(TInv).NumCopies = CraftQuan;
 					}
-					if ((DeusExWeapon(TInv) != None) && (DeusExWeapon(TInv).bHandToHand) && (AmmoNone(DeusExWeapon(TInv).AmmoType) == None))
+					else if ((DeusExWeapon(TInv) != None) && (DeusExWeapon(TInv).bHandToHand) && (AmmoNone(DeusExWeapon(TInv).AmmoType) == None))
 					{
 						DeusExWeapon(TInv).PickupAmmoCount = CraftQuan;
 					}
