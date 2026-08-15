@@ -144,6 +144,16 @@ function LoadRevisionImageData()
 	local int i;
 	local Texture TTex;
 	
+	//MADDERS, 6/10/26: Stop us from wiping otherwise good image data for custom images.
+	if (!VMDIsName("DeusEx."))
+	{
+		for(i=0; i<ArrayCount(RevisionImageTextureLoadIDs); i++)
+		{
+			RevisionImageTextures[i] = ImageTextures[i];
+		}
+		return;
+	}
+	
 	//Leave these null if this isn't our map style, or we're non-Revisionable.
 	if (RelatedMapURL == "" || class'VMDStaticFunctions'.Static.GetIntendedMapStyleFromName(Self, RelatedMapURL) != 1)
 	{
@@ -155,6 +165,12 @@ function LoadRevisionImageData()
 		TTex = Texture(DynamicLoadObject(RevisionImageTextureLoadIDs[i], class'Texture', False));
 		RevisionImageTextures[i] = TTex;
 	}
+}
+
+function bool VMDIsName(string S)
+{
+ 	if (InStr(CAPS(String(Class)), CAPS(S)) > -1) return true;
+ 	return false;
 }
 
 defaultproperties
