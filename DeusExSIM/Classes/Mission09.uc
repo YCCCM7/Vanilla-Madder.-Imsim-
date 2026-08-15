@@ -429,8 +429,14 @@ function ShipExplosionEffects(bool bFragments)
 		bobble = vect(300.0,300.0,200.0) + 500.0 * size * VRand();
 		
 		if ((Player != None) && (Player.IsInState('PlayerWalking')) && (Player.Physics != PHYS_Falling) && (VMP == None || !VMP.VMDUsingLadder()))
+		{
 			Player.Velocity += bobble;
-
+			if (bool(VMDBufferPlayer(Player)))
+			{
+				VMDBufferPlayer(Player).bFlingFrameException = True;
+			}
+		}
+		
 		// make all the hanging decorations sway randomly
 		foreach AllActors(class'HangingDecoration', deco)
 		{
