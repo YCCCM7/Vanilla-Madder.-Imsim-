@@ -218,7 +218,10 @@ var travel float OverrideAnimRate, NPCOverrideAnimRate, OverrideReloadAnimRate, 
 var int DrawAnimFrames, HolsterAnimFrames;
 var float DrawAnimRate, HolsterAnimRate;
 
+var float ShotQueueWindow;
+
 var int SecondaryScopeFOV, ZoomInCount; //MADDERS, 11/29/21: Use this for second zoom functionality.
+var int MineModeSoundID;
 
 //MADDERS, 7/2/22: Hacky bullshit for the assault 17 in nihilum.
 var bool VMDHackbOffsetFireMode, VMDHackbReceivedIconBlock;
@@ -716,7 +719,7 @@ function float VMDGetProjectileRangeMult()
 		ARM = 1.35;
 	}
 	
-	RangeMult = (1 + (ModAccurateRange * 0.5)) * ARM;
+	RangeMult = (1.0 + (ModAccurateRange * 0.5)) * ARM;
 	
 	return RangeMult;
 }
@@ -994,7 +997,12 @@ function bool ShouldUseWM2()
 
 function bool ShouldUseGP2()
 {
-	if (VMDIsMeleeWeapon())
+	if (DeusExPlayer(Owner) == None || VMDIsMeleeWeapon())
+	{
+		return false;
+	}
+	
+	if ((bInstantHit) && (!bPenetrating))
 	{
 		return false;
 	}
@@ -1210,7 +1218,7 @@ function GP2AimTick(float DT)
 {
 	local bool bSkillFocus;
 	local int i, SkillLevel, OldSign, NewDir;
-	local float TMult, TVel, TMath, TarExcitement, TarRate, TarStanding, TarDecayStanding, FocusMult, PlayerFocusMod, AccFactor, ScopeMod, Recoil, FactoredRecoil, SwerveFactor, BobFactors[2];
+	local float TMult, TVel, TMath, TarExcitement, TarRate, TarStanding, TarDecayStanding, FocusMult, PlayerFocusMod, AccFactor, ScopeMod, Recoil, FactoredRecoil, SwerveFactor, BobFactors[2], PAnimRate;
 	local Rotator TRot, RollRot, DiffRot, ViewRot, PrepRot;
 	local Vector TAimOff, TMove, XMatrix, YMatrix, ZMatrix;
 	local VMDMatrix TAimOffMTX;
@@ -1489,6 +1497,10 @@ function GP2AimTick(float DT)
 				TMove = Normal(DXP.Velocity << DXP.Rotation);
 				if (BobPacketProgress <= 0.0)
 				{
+					BobPacketProgress = 0.0;
+					CurBobPacket.Pitch = 0;
+					CurBobPacket.Yaw = 0;
+					
 					//Scale bob by our targeted excitement, so slower footsteps fuck things up less.
 					//At 0.33 * 4.0 at most, that's 133% bob at full sprint.
 					BobFactors[0] = PrimaryBobFactors[SkillLevel] * 0.33 * TarExcitement;
@@ -1526,18 +1538,21 @@ function GP2AimTick(float DT)
 					}
 				}
 				
+				PAnimRate = DXP.AnimRate;
+				if (PAnimRate < 0) PAnimRate = 1.0;
+				
 				switch(DXP.AnimSequence)
 				{
 					case 'Run':
 					case 'Run2h':
-						BobPacketProgress += DXP.AnimRate * DT * 2.0 * (18.0 / 10.0);
+						BobPacketProgress += PAnimRate * DT * 2.0 * (18.0 / 10.0);
 					break;
 					case 'Walk':
 					case 'Walk2h':
-						BobPacketProgress += DXP.AnimRate * DT * 2.0 * (10.0 / 10.0);
+						BobPacketProgress += PAnimRate * DT * 2.0 * (10.0 / 10.0);
 					break;
 					case 'CrouchWalk':
-						BobPacketProgress += DXP.AnimRate * DT * 2.0 * (5.0 / 9.0);
+						BobPacketProgress += PAnimRate * DT * 2.0 * (5.0 / 9.0);
 					break;
 					default:
 						BobPacketProgress += 1.0 * DT * 4.0;
@@ -1761,11 +1776,13 @@ simulated function setHand( float Hand )
 function bool VMDFakeSuperHandlePickupQuery( inventory Item )
 {
 	local int OldAmmo;
+	local DeusExWeapon DXW;
 	local Pawn P;
 
 	if (Item.Class == Class)
 	{
-		if ((Weapon(item).bWeaponStay) && (!Weapon(item).bHeldItem || Weapon(item).bTossedOut))
+		DXW = DeusExWeapon(Item);
+		if (DXW.bWeaponStay && (!DXW.bHeldItem || DXW.bTossedOut))
 		{
 			return true;
 		}
@@ -1808,7 +1825,7 @@ function bool VMDFakeSuperHandlePickupQuery( inventory Item )
 
 function Frob(Actor Other, Inventory FrobWith)
 {
-	Super.Frob(Other, FrobWith);	
+	Super.Frob(Other, FrobWith);
 }
 
 auto state Pickup
@@ -1867,7 +1884,7 @@ auto state Pickup
 		if (bDeleteMe || Other == Owner) return;
 		
 		// If touched by a player pawn, let him pick this up.
-		if(ValidTouch(Other))
+		if (ValidTouch(Other))
 		{
 			if (Level.Game.LocalLog != None)
 			{
@@ -1894,7 +1911,7 @@ auto state Pickup
 			{
 				Pawn(Other).ReceiveLocalizedMessage(PickupMessageClass, 0, None, None, Self.Class);
 			}
-			PlaySound (PickupSound);		
+			PlaySound(PickupSound);		
 			if (Level.Game.Difficulty > 1)
 			{
 				Other.MakeNoise(0.1 * Level.Game.Difficulty);
@@ -2040,6 +2057,30 @@ function VMDPlayTranqFailNoise()
 	{
 		Pawn(Owner).PlaySound(Sound'BatonHitHard', SLOT_Interface, 1.0,,, 0.7);
 		Pawn(Owner).PlaySound(Sound'BatonHitHard', SLOT_Interact, 1.0,,, 0.7);
+	}
+}
+
+function VMDPlayMineModeStart()
+{
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Owner);
+	if ((VMP != None) && (VMP.bMineModeFeedback))
+	{
+		StopSound(MineModeSoundID);
+		MineModeSoundID = VMP.PlaySound(Sound'MineModeStart', SLOT_Misc, VMP.SoundDampening,,, VMDGetMiscPitch());
+	}
+}
+
+function VMDPlayMineModeEnd()
+{
+	local VMDBufferPlayer VMP;
+	
+	VMP = VMDBufferPlayer(Owner);
+	if ((VMP != None) && (VMP.bMineModeFeedback))
+	{
+		StopSound(MineModeSoundID);
+		MineModeSoundID = VMP.PlaySound(Sound'MineModeEnd', SLOT_Misc, VMP.SoundDampening,,, VMDGetMiscPitch());
 	}
 }
 
@@ -3033,7 +3074,9 @@ function GiveTo(Pawn Other)
 	foreach BasedActors(class'Actor', A)
 	{
 		if (A.Base == Self)
+		{
 			A.SetBase(None);
+		}
 	}
 	
 	Super.GiveTo(Other);
@@ -3292,6 +3335,10 @@ function float VMDGetWeaponSkill(string SkillCat)
 						if (GetLevel == 2) Ret += 0.05;
 						else if (GetLevel == 3) Ret += 0.1;
 					break;
+					//MADDERS, 7/31/26: Solely consult with augs for accuracy sake.
+					case "AUG ACCURACY":
+						Ret = VAM.VMDConfigureWepAccuracyMod(Self);
+					break;
 					//MADDERS: Neither consult with augs, nor nerf values for reload speed.
 					case "RELOAD":
 						Ret += player.SkillSystem.GetSkillLevelValue(GoverningSkill);
@@ -3351,6 +3398,10 @@ function float VMDGetWeaponSkill(string SkillCat)
 					break;
 					//MADDERS: Consult with augs, but nerf our values for accuracy.
 					case "ACCURACY":
+						Ret = NPCVAM.VMDConfigureWepAccuracyMod(Self);
+					break;
+					//MADDERS, 7/31/26: Solely consult with augs for accuracy sake.
+					case "AUG ACCURACY":
 						Ret = NPCVAM.VMDConfigureWepAccuracyMod(Self);
 					break;
 					//MADDERS: Consult with augs, but don't nerf our values for recoil.
@@ -3641,90 +3692,6 @@ function VMDDecipherHandIndex()
 	}
 }
 
-//MADDERS: Scrub our grime off.
-state CleanWeapon
-{
-	ignores Altfire;
-	
-	function ReloadAmmo();
-	function CycleAmmo();
-	
-	function Fire( float F )
-	{
-		GoToState('CleanWeapon', 'ForceEnd');
-	}
-	
-Begin:
-	bLastShotJammed = false;
-	//MADDERS: PS20 is janky AF for anims. Just do this.
-	if (VMDIsWeaponName("HideAGun"))
-	{
-		PlayAnim('Shoot');
-		FinishAnim();
-		Owner.PlaySound(Sound'DeusExSounds.Weapons.StealthPistolReloadEnd', SLOT_None,,, 1024, VMDGetMiscPitch()*2);
-		GrimeLevel = 0;
-	}
-	else
-	{
-		TweenAnim('Still', 0.1);
-		if ((VMDIsWaterZone()) && (!VMDNegateWaterSlow()))
-		{
-			PlayAnim('ReloadBegin', 0.5, 0.1);
-		}
-		else
-		{
-			PlayAnim('ReloadBegin', 0.75, 0.1);
-		}
-		Owner.PlaySound(CockingSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// CockingSound is reloadbegin
-		FinishAnim();
-		do
-		{
-			if ((VMDIsWaterZone()) && (!VMDNegateWaterSlow()))
-			{
-				PlayAnim('Reload', 1.0, 0.1);
-			}
-			else
-			{
-				PlayAnim('Reload', 1.5, 0.1);
-			}
-			Owner.PlaySound(Sound'StealthPistolReloadEnd', SLOT_None,,, 1024, VMDGetMiscPitch()*1.5);
-			FinishAnim();
-			
-			//MADDERS: Scale cleaning speed like you would with damage.
-			GrimeLevel -= 40 * VMDGetWeaponSkill("Damage");
-		}
-		until (GrimeLevel <= 0);
-		
-		if ((VMDIsWaterZone()) && (!VMDNegateWaterSlow()))
-		{
-			PlayAnim('ReloadEnd', 0.84, 0.1);
-		}
-		else
-		{
-			PlayAnim('ReloadEnd', 1.25, 0.1);
-		}
-		Owner.PlaySound(AltFireSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// AltFireSound is reloadend
-		FinishAnim();
-	}
-End:	
-	TweenAnim('Still', 0.1);
-	GoToState('Idle');
-
-ForceEnd:
-	if ((VMDIsWaterZone()) && (!VMDNegateWaterSlow()))
-	{
-		PlayAnim('ReloadEnd', 0.84, 0.1);
-	}
-	else
-	{
-		PlayAnim('ReloadEnd', 1.25, 0.1);
-	}
-	Owner.PlaySound(AltFireSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// AltFireSound is reloadend
-	FinishAnim();
-	TweenAnim('Still', 0.1);
-	GoToState('Idle');
-}
-
 function int VMDOpenSpaceLevel(optional bool bPlayerRelevant)
 {
 	local Vector TStart, TEnds[14], HL, HN;
@@ -3791,10 +3758,10 @@ function int VMDGetNumRicochets()
   	Ret = VMDGetRicochetDamage(None) / 8.0;
   	Ret = int(Ret+1.0);
   	
-  	if (Ammo10mmGasCap(AmmoType) != None)
+	if (Ammo10mmGasCap(AmmoType) != None)
   	{
-   		Ret = 1;
-  	}
+		Ret = 1;
+	}
 	
  	return Ret;
 }
@@ -4187,7 +4154,11 @@ function float VMDGetCorrectAnimRate( float In, bool bNPC )
  	if ((bNPC) && (NPCOverrideAnimRate > 0)) Ret *= NPCOverrideAnimRate;
  	else if (OverrideAnimRate > 0) Ret *= OverrideAnimRate;
  	
- 	if ((bSemiautoTrigger) && (!Default.bSemiautoTrigger) && (Default.bAutomatic || Default.bBurstFire) && (!bBoltAction)) Ret *= 3; //HACK! Speed up semi auto ROF.
+ 	if (bSemiautoTrigger && !Default.bSemiautoTrigger && (Default.bAutomatic || Default.bBurstFire) && !bBoltAction)
+	{
+		Ret *= 3; //HACK! Speed up semi auto ROF.
+	}
+	
  	if ((bPumpAction) && (PumpPurpose == 2)) Ret = VMDGetCorrectPumpRate(Ret);
 	
 	if (bHandToHand)
@@ -4383,7 +4354,9 @@ function bool VMDHasRackObjection()
 	if ((!bPumpAction) && (!bBoltAction)) return false;
 	
 	if ((VMDBufferPlayer(Owner) != None) && (VMDBufferPlayer(Owner).TaseDuration > 0))
+	{
 		return true;
+	}
 	
 	return false;
 }
@@ -4401,7 +4374,9 @@ function bool VMDHasFireObjection()
 	if ((bAmmoEmpty) && (bHandToHand)) bAmmoEmpty = false;
 	
 	if ((VMDBufferPlayer(Owner) != None) && (VMDBufferPlayer(Owner).TaseDuration > 0) && (bHandToHand))
+	{
 		return true;
+	}
 	
 	bLastShotJammed = false;
 	
@@ -4459,22 +4434,30 @@ function bool VMDHasFireObjection()
 function bool VMDHasReloadObjection()
 {
 	if ((VMDBufferPlayer(Owner) != None) && (VMDBufferPlayer(Owner).TaseDuration > 0))
+	{
 		return true;
+	}
 	
 	//MADDERS, 1/27/21: Exploitable for shotguns, to say the least.
 	if ((IsInState('NormalFire')) && (bSingleLoaded) && (ClipCount < ReloadCount))
+	{
 		return true;
+	}
 	
 	//Nihilum, more consistent hot swapping.
 	if (IsA('WeaponTakaraGun'))
 	{
 		//MADDERS: Cockblock 20mm reloads.
 		if (VMDIsQuickSwapAmmoFA(AmmoType))
+		{
 			return true;
+		}
 	}
 	
 	if ((VMDIsQuickSwapAmmoFA(AmmoType)) && (ClipCount < ReloadCount))
+	{
 		return true;
+	}
 	
 	return false;
 }
@@ -4781,8 +4764,7 @@ simulated function VMDDrawExplosionEffects(vector HitLocation, vector HitNormal,
 
 function VMDHandlePrimaryAmmoEffects(Actor Other, Vector L, Vector N)
 {
-	local float TDamage;
-	local float DecalMult, BlastMult, BlastDamageMult, TRadius;
+	local float TDamage, DecalMult, BlastMult, BlastDamageMult, TRadius;
 	local class<DeusExDecal> DecalType;
 	local DeusExDecal Decal;
 	
@@ -4888,12 +4870,14 @@ function GiveAmmo( Pawn Other )
 	
 	DXP = DeusExPlayer(Other);
 	
-	if ( AmmoName == None )
+	if (AmmoName == None)
+	{
 		return;
+	}
 	
 	AmmoType = Ammo(Other.FindInventoryType(AmmoName));
 	
-	if ( AmmoType != None )
+	if (AmmoType != None)
 	{
 		//MADDERS, 02/04/21: Show icons for our ammo here.
 		DXA = DeusExAmmo(AmmoType);
@@ -4908,7 +4892,7 @@ function GiveAmmo( Pawn Other )
 			}
 			
 			//MADDERS, 8/19/23: Don't spawn grenades, shurikens, etc if we somehow had max ammo then picked up the weapon.
-			if ((AmmoGrabbed < PickupAmmoCount) && (!VMDHasJankyAmmo()))
+			if ((AmmoGrabbed < PickupAmmoCount) && (!VMDHasJankyAmmo()) && (ScriptedPawn(Other) == None))
 			{
 				TLoc = Location - (Vect(0,0,1) * CollisionHeight) + (Vect(0,0,1) * AmmoName.Default.CollisionHeight);
 				
@@ -4931,7 +4915,7 @@ function GiveAmmo( Pawn Other )
 		//See Pawn.AddInventory for why and how we're dodging this accessed none.
 		//See Ammo10mm, AmmoPlasma, AmmoRocket, and Ammo3006.
 		//These are why it's either owned or bCrateSummoned at any moment in time.
-		AmmoType = Spawn(AmmoName, Self);			// Create ammo type required
+		AmmoType = Spawn(AmmoName, Self); // Create ammo type required
 		
 		//MADDERS, 02/04/21: Show icons for our ammo here.
 		DXA = DeusExAmmo(AmmoType);
@@ -5336,11 +5320,11 @@ function VMDRenderBlock( Canvas Canvas )
 simulated event RenderOverlays( Canvas Can )
 {
 	local bool bFemale;
-	local byte OldFatness;
+	local byte OldFatness, NoHandFatness;
 	local int i, BL;
 	local float OldSG, RM;
 	local ERenderStyle OldStyle;
-  	local Texture TTex, OldTex[8], CloakTex[9], OldTexture;
+  	local Texture TTex, OldTex[8], NonHandTex[8], NonHandTexture, CloakTex[9], OldTexture;
 	local VMDBufferPlayer VMBP;
 	
 	CloakTex[0] = Texture'VMDCloakFX01';
@@ -5491,6 +5475,27 @@ simulated event RenderOverlays( Canvas Can )
 		
 		if (VMDOwnerIsCloaked())
 		{
+			ScaleGlow *= 0.1;
+			Style = STY_Translucent;
+			
+			NoHandFatness = Fatness;
+			if (bFemale)
+			{
+				Fatness = Max(0, Fatness-3);
+			}
+			for (i=0; i<ArrayCount(Multiskins); i++)
+			{
+				if (VMDCanSwapSkinIndex("Cloak", i))
+				{
+					Multiskins[i] = Texture'PinkMaskTex'; //Texture'WhiteStatic';
+				}
+			}
+			if (HandSkinIndex[0] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[0]] = CloakTex[HandSkinIndex[0]];
+			if (HandSkinIndex[1] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[1]] = CloakTex[HandSkinIndex[1]];
+			Texture = Texture'PinkMaskTex';
+			VMDRenderBlock(Can);
+			
+			Fatness = NoHandFatness;
 			for (i=0; i<ArrayCount(Multiskins); i++)
 			{
 				if (VMDCanSwapSkinIndex("Cloak", i))
@@ -5498,16 +5503,28 @@ simulated event RenderOverlays( Canvas Can )
 					Multiskins[i] = CloakTex[i+1]; //Texture'WhiteStatic';
 				}
 			}
+			if (HandSkinIndex[0] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[0]] = Texture'PinkMaskTex';
+			if (HandSkinIndex[1] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[1]] = Texture'PinkMaskTex';
 			
-			ScaleGlow *= 0.1;
-			Style = STY_Translucent;
 			Texture = CloakTex[8];
 			VMDRenderBlock(Can);
 		}
 		else
 		{
 			//#ByteProblems ~MADDERS
-  			if (HandSkinIndex[0] < ArrayCount(Multiskins)) MultiSkins[HandSkinIndex[0]] = TTex;
+			NoHandFatness = Fatness;
+			if (bFemale)
+			{
+				Fatness = Max(0, Fatness-3);
+			}
+			NonHandTexture = Texture;
+			Texture = Texture'PinkMaskTex';
+			for (i=0; i<ArrayCount(Multiskins); i++)
+			{
+				NonHandTex[i] = Multiskins[i];
+				Multiskins[i] = Texture'PinkMaskTex';
+			}
+  			if (HandSkinIndex[0] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[0]] = TTex;
 			if (HandSkinIndex[1] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[1]] = TTex;
   			VMDRenderBlock(Can); //MADDERS: Hack for FOV fix.
 			
@@ -5543,6 +5560,20 @@ simulated event RenderOverlays( Canvas Can )
 				
   				VMDRenderBlock(Can);
 			}
+			
+			Style = STY_Normal;
+			Fatness = NoHandFatness;
+			Texture = NonHandTexture;
+			for (i=0; i<ArrayCount(Multiskins); i++)
+			{
+				Multiskins[i] = NonHandTex[i];
+			}
+			if (HandSkinIndex[0] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[0]] = Texture'PinkMaskTex';
+			if (HandSkinIndex[1] < ArrayCount(Multiskins)) Multiskins[HandSkinIndex[1]] = Texture'PinkMaskTex';
+  			VMDRenderBlock(Can); //MADDERS: Hack for FOV fix.
+			
+			BL = VMBP.VMDGetBloodLevel();
+			
 			//Next, render grime on our gun for info sake.
 			if (VMDGetGrimeLevel() > 0)
 			{
@@ -5721,14 +5752,18 @@ function TravelPostAccept()
 	
 	// make sure the AmmoName matches the currently loaded AmmoType
 	if (AmmoType != None)
+	{
 		AmmoName = AmmoType.Class;
+	}
 	
 	if (!bInstantHit)
 	{
 		if (ProjectileClass != None)
+		{
 			ProjectileSpeed = ProjectileClass.Default.speed;
-
-		// make sure the projectile info matches the actual AmmoType
+		}
+		
+		// make sure the projectile info matches the actual Ammo Type
 		// since we can't "var travel class" (AmmoName and ProjectileClass)
 		if (AmmoType != None)
 		{
@@ -6054,12 +6089,14 @@ function bool HandlePickupQuery(Inventory Item)
 				
 				defAmmo.AddAmmo( Weapon(Item).PickupAmmoCount );
 				
-				if ( Level.NetMode != NM_Standalone )
+				if (Level.NetMode != NM_Standalone)
 				{
-					if (( player != None ) && ( player.InHand != None ))
+					if ((player != None) && (player.InHand != None))
 					{
-						if ( DeusExWeapon(item).class == DeusExWeapon(player.InHand).class )
+						if (DeusExWeapon(item).class == DeusExWeapon(player.InHand).class)
+						{
 							ReadyToFire();
+						}
 					}
 				}
 			}
@@ -6139,7 +6176,11 @@ function ReloadAmmo()
 		return;
 	}
 	
-	if (VMDHasReloadObjection() && (DualWieldPartner == None || DualWieldPartner.VMDHasReloadObjection())) return;
+	if (VMDHasReloadObjection() && (DualWieldPartner == None || DualWieldPartner.VMDHasReloadObjection()))
+	{
+		return;
+	}
+	
 	if (DualWieldPartner != None && (DualWieldPartner.AnimSequence == 'Reload' || DualWieldPartner.AnimSequence == 'ReloadBegin'))
 	{
 		return;
@@ -6201,7 +6242,7 @@ simulated function float CalculateAccuracy()
 {
 	local bool bCheckIt;
 	local int THand, SkillLevel;
-	local float Accuracy, TAcc, TDiv, TSkill;
+	local float Accuracy, TAcc, TDiv, TSkill, AccCap;
 	
 	local DeusExPlayer player;
 	local ScriptedPawn SP;
@@ -6229,11 +6270,13 @@ simulated function float CalculateAccuracy()
 		// check the player's skill
 		// 0.0 = dead on, 1.0 = way off
 		//MADDERS, 5/2/25: Let accuracy be more organic in GP2.0. We affect aim margin differently.
-		if (!ShouldUseGP2())
+		if (ShouldUseGP2())
 		{
-			Accuracy += TSkill;
+		 	TSkill = VMDGetWeaponSkill("AUG ACCURACY");
 		}
-		else
+		Accuracy += TSkill;
+		
+		if (ShouldUseGP2())
 		{
 			//MADDERS, 5/3/25: Balancing cludge for assault gun not getting buffed yet.
 			if (WeaponAssaultGun(Self) != None)
@@ -6348,11 +6391,14 @@ simulated function float CalculateAccuracy()
 				//GP2.0: We don't give a shit about skill anymore.
 				TDiv = FMax(15.0, 0.0);
 				Accuracy -= FClamp(StandingTimer/TDiv, 0.0, 0.6);
+				AccCap = (1.0 - ModBaseAccuracy);
+				AccCap *= (1.0 + TSkill);
+				AccCap = 0.05 * AccCap;
 				
 				// don't go too low
-				if ((Accuracy < 0.05 * (1.0 - ModBaseAccuracy)) && (TAcc > 0.05 * (1.0 - ModBaseAccuracy)))
+				if ((Accuracy < AccCap) && (TAcc > AccCap))
 				{
-					Accuracy = 0.05 * (1.0 - ModBaseAccuracy);
+					Accuracy = AccCap;
 				}
 			}
 			else
@@ -6910,18 +6956,24 @@ function CycleAmmo()
 	local int i, last;
 	
 	if (NumAmmoTypesAvailable() < 2 || (VMDBufferPlayer(Owner) != None && VMDBufferPlayer(Owner).TaseDuration > 0))
+	{
 		return;
-
+	}
 	for (i=0; i<ArrayCount(AmmoNames); i++)
+	{
 		if (AmmoNames[i] == AmmoName)
+		{
 			break;
-
+		}
+	}
 	last = i;
-
+	
 	do
 	{
 		if (++i >= 3)
+		{
 			i = 0;
+		}
 		
 		bLoadAmmoFudge = false;
 		if (LoadAmmo(i))
@@ -6944,17 +6996,25 @@ function CycleAmmo()
 simulated function bool CanReload()
 {
 	if ((ClipCount > 0) && (ReloadCount != 0) && (AmmoType != None) && (AmmoType.AmmoAmount > 0) && (AmmoType.AmmoAmount > (ReloadCount-ClipCount)))
+	{
 		return true;
+	}
 	else
+	{
 		return false;
+	}
 }
 
 simulated function bool MustReload()
 {
 	if ((AmmoLeftInClip() == 0) && (AmmoType != None) && (AmmoType.AmmoAmount > 0))
+	{
 		return true;
+	}
 	else
+	{
 		return false;
+	}
 }
 
 simulated function int AmmoLeftInClip()
@@ -7048,16 +7108,20 @@ simulated function int NumAmmoTypesAvailable()
 
 function name WeaponDamageType()
 {
-	local name                    damageType;
+	local name damageType;
 	local Class<DeusExProjectile> projClass;
 
 	projClass = Class<DeusExProjectile>(ProjectileClass);
 	if (bInstantHit)
 	{
 		if (StunDuration > 0)
+		{
 			damageType = 'Stunned';
+		}
 		else
+		{
 			damageType = 'Shot';
+		}
 		
 		//MADDERS: Overhauled for consulting with our ammo types.
 		if (DeusExAmmo(AmmoType) != None)
@@ -7081,10 +7145,14 @@ function name WeaponDamageType()
 		}
 	}
 	else if (projClass != None)
+	{
 		damageType = projClass.Default.damageType;
+	}
 	else
+	{
 		damageType = 'None';
-
+	}
+	
 	return (damageType);
 }
 
@@ -7268,6 +7336,18 @@ simulated function Tick(float deltaTime)
 	
 	Super.Tick(deltaTime);
 	
+	if (bLasing)
+	{
+		if (Owner == None || (DeusExPlayer(Owner) != None && DeusExPlayer(Owner).InHand != Self))
+		{
+			LaserOff();
+		}
+		else if (Owner == None || (ScriptedPawn(Owner) != None && ScriptedPawn(Owner).Weapon != Self))
+		{
+			LaserOff();
+		}
+	}
+	
 	//MADDERS: Fix for assault gun ammo pickups, and their ability to break clipcount.
 	if (VMDIsQuickSwapAmmoFA(AmmoType))
 	{
@@ -7405,10 +7485,11 @@ simulated function Tick(float deltaTime)
 		{
 			if ((NearWallCheck()) && (VMDCanPlaceMine()))
 			{
-				if (( Level.NetMode == NM_Standalone ) || !IsAnimating() || (AnimSequence != 'Select'))
+				if (Level.NetMode == NM_Standalone || !IsAnimating() || AnimSequence != 'Select')
 				{
-					if (!bNearWall || (AnimSequence == 'Select'))
+					if (!bNearWall || AnimSequence == 'Select')
 					{
+						VMDPlayMineModeStart();
 						PlayAnim('PlaceBegin', TRate, 0.1);
 						bNearWall = True;
 					}
@@ -7418,142 +7499,144 @@ simulated function Tick(float deltaTime)
 			{
 				if (bNearWall)
 				{
+					VMDPlayMineModeEnd();
 					PlayAnim('PlaceEnd', TRate, 0.1);
 					bNearWall = False;
 				}
 			}
 		}
 		
-      		SoundTimer += deltaTime;
+		SoundTimer += deltaTime;
 		
-      		if ((Level.Netmode == NM_Standalone) || ((Player != None) && (Player.PlayerIsClient())))
-      		{
-         		if (bCanTrack)
-         		{
-           			Target = AcquireTarget();
-            			RealTarget = Target;
-            			
-            			// calculate the range
-            			if (Target != None)
-				{
-               				TargetRange = Abs(VSize(Target.Location - Location));
-            			}
+		if ((Level.Netmode == NM_Standalone) || ((Player != None) && (Player.PlayerIsClient())))
+		{
+			if (bCanTrack)
+			{
+				Target = AcquireTarget();
+				RealTarget = Target;
 				
-            			// update our timers
-            			//SoundTimer += deltaTime;
-            			MaintainLockTimer -= deltaTime;
-            			
-            			// check target and range info to see what our mode is
-            			if ((Target == None) || IsInState('Reload'))
-            			{
-               				if (MaintainLockTimer <= 0)
-               				{				
-                  				SetLockMode(LOCK_None);
-                  				MaintainLockTimer = 0;
-                  				LockTarget = None;
-               				}
-               				else if (LockMode == LOCK_Locked)
-               				{
-                  				Target = LockTarget;
-               				}
-            			}
-            			else if ((Target != LockTarget) && (Pawn(Target) != None) && (LockMode == LOCK_Locked))
-            			{
-               				SetLockMode(LOCK_None);
-               				LockTarget = None;
-            			}
-            			else if (Pawn(Target) == None)
-            			{
-               				if (MaintainLockTimer <=0 )
-               				{
-                  				SetLockMode(LOCK_Invalid);
-               				}
-            			}
-            			else if ((DeusExPlayer(Target) != None) && (Target.Style == STY_Translucent) )
-            			{
-               				//DEUS_EX AMSD Don't allow locks on cloaked targets.
-               				SetLockMode(LOCK_Invalid);
-            			}
-            			else if ((DeusExPlayer(Target) != None) && (Player != None) && (Player.DXGame.IsA('TeamDMGame')) && (TeamDMGame(Player.DXGame).ArePlayersAllied(Player, DeusExPlayer(Target))))
-            			{
-               				//DEUS_EX AMSD Don't allow locks on allies.
-               				SetLockMode(LOCK_Invalid);
-            			}
-            			else
-            			{
-               				if (TargetRange > MaxRange)
-               				{
-                  				SetLockMode(LOCK_Range);
-               				}
-               				else
-               				{
-                  				// change LockTime based on skill
-                  				// -0.7 = max skill
-                  				// DEUS_EX AMSD Only do weaponskill check here when first checking.
-                  				if (LockTimer == 0)
-                  				{
-                     					LockTime = FMax(Default.LockTime + (1.5 * VMDGetWeaponSkill("DAMAGE")), 0.0);
-                     					if ((Level.Netmode != NM_Standalone) && (LockTime < 0.25))
-                        					LockTime = 0.25;
-                  				}
-                  				
+				// calculate the range
+				if (Target != None)
+				{
+					TargetRange = Abs(VSize(Target.Location - Location));
+				}
+				
+				// update our timers
+				//SoundTimer += deltaTime;
+				MaintainLockTimer -= deltaTime;
+				
+				// check target and range info to see what our mode is
+				if ((Target == None) || IsInState('Reload'))
+				{
+					if (MaintainLockTimer <= 0)
+					{				
+						SetLockMode(LOCK_None);
+						MaintainLockTimer = 0;
+						LockTarget = None;
+					}
+					else if (LockMode == LOCK_Locked)
+					{
+						Target = LockTarget;
+					}
+				}
+				else if ((Target != LockTarget) && (Pawn(Target) != None) && (LockMode == LOCK_Locked))
+				{
+					SetLockMode(LOCK_None);
+					LockTarget = None;
+				}
+				else if (Pawn(Target) == None)
+				{
+					if (MaintainLockTimer <=0 )
+					{
+						SetLockMode(LOCK_Invalid);
+					}
+				}
+				else if ((DeusExPlayer(Target) != None) && (Target.Style == STY_Translucent) )
+				{
+					//DEUS_EX AMSD Don't allow locks on cloaked targets.
+					SetLockMode(LOCK_Invalid);
+				}
+				else if ((DeusExPlayer(Target) != None) && (Player != None) && (Player.DXGame.IsA('TeamDMGame')) && (TeamDMGame(Player.DXGame).ArePlayersAllied(Player, DeusExPlayer(Target))))
+				{
+					//DEUS_EX AMSD Don't allow locks on allies.
+					SetLockMode(LOCK_Invalid);
+				}
+				else
+				{
+					if (TargetRange > MaxRange)
+					{
+						SetLockMode(LOCK_Range);
+					}
+					else
+					{
+						// change LockTime based on skill
+						// -0.7 = max skill
+						// DEUS_EX AMSD Only do weaponskill check here when first checking.
+						if (LockTimer == 0)
+						{
+							LockTime = FMax(Default.LockTime + (1.5 * VMDGetWeaponSkill("DAMAGE")), 0.0);
+							if ((Level.Netmode != NM_Standalone) && (LockTime < 0.25))
+							{
+								LockTime = 0.25;
+							}
+						}	
 						if (bZoomed)
 						{
-                  					LockTimer += DeltaTime*2;
+							LockTimer += DeltaTime*2;
 						}
 						else
 						{
 							LockTimer += DeltaTime;
 						}
 						
-		  				if (LockTimer >= LockTime)
-                  				{
-                     					SetLockMode(LOCK_Locked);
-                  				}
-                  				else
-                  				{
-                     					SetLockMode(LOCK_Acquire);
-                  				}
-               				}
-            			}
-            			
-            			// act on the lock mode
-            			switch (LockMode)
-            			{
-            				case LOCK_None:
-               					TargetMessage = msgNone;
-               					LockTimer -= deltaTime;
-               				break;
-            				case LOCK_Invalid:
-               					TargetMessage = msgLockInvalid;
-               					LockTimer -= deltaTime;
-               				break;
-            				case LOCK_Range:
-               					TargetMessage = msgLockRange @ Int(TargetRange/16) @ msgRangeUnit;
-               					LockTimer -= deltaTime;
-               				break;
-            				case LOCK_Acquire:
-               					TargetMessage = msgLockAcquire @ Left(String(LockTime-LockTimer), 4) @ msgTimeUnit;
-               					beepspeed = FClamp((LockTime - LockTimer) / Default.LockTime, 0.2, 1.0);
-               					if ((SoundTimer > beepspeed) && (ScriptedPawn(Owner) == None || ScriptedPawn(Owner).Enemy != None || DeusExPlayer(RealTarget) != None))
-               					{
-                  					Owner.PlaySound(TrackingSound, SLOT_None,,,, VMDGetMiscPitch2());
-                  					SoundTimer = 0;
-               					}
-               				break;
-            				case LOCK_Locked:
-               					// If maintaining a lock, or getting a new one, increment maintainlocktimer
-               					if ((RealTarget != None) && ((RealTarget == LockTarget) || (LockTarget == None)))
-               					{
-                  					if (Level.NetMode != NM_Standalone)
-                     						MaintainLockTimer = default.MaintainLockTimer;
-                  					else
-                     						MaintainLockTimer = 0;
-                  					LockTarget = Target;
-               					}
-               					TargetMessage = msgLockLocked @ Int(TargetRange/16) @ msgRangeUnit;
-               				break;
-            			}
+						if (LockTimer >= LockTime)
+						{
+							SetLockMode(LOCK_Locked);
+						}
+						else
+						{
+							SetLockMode(LOCK_Acquire);
+						}
+					}
+					
+					// act on the lock mode
+					switch (LockMode)
+					{
+						case LOCK_None:
+							TargetMessage = msgNone;
+							LockTimer -= deltaTime;
+						break;
+						case LOCK_Invalid:
+							TargetMessage = msgLockInvalid;
+							LockTimer -= deltaTime;
+						break;
+						case LOCK_Range:
+							TargetMessage = msgLockRange @ Int(TargetRange/16) @ msgRangeUnit;
+							LockTimer -= deltaTime;
+						break;
+						case LOCK_Acquire:
+							TargetMessage = msgLockAcquire @ Left(String(LockTime-LockTimer), 4) @ msgTimeUnit;
+							beepspeed = FClamp((LockTime - LockTimer) / Default.LockTime, 0.2, 1.0);
+							if ((SoundTimer > beepspeed) && (ScriptedPawn(Owner) == None || ScriptedPawn(Owner).Enemy != None || DeusExPlayer(RealTarget) != None))
+							{
+								Owner.PlaySound(TrackingSound, SLOT_None,,,, VMDGetMiscPitch2());
+								SoundTimer = 0;
+							}
+						break;
+						case LOCK_Locked:
+							// If maintaining a lock, or getting a new one, increment maintainlocktimer
+							if ((RealTarget != None) && ((RealTarget == LockTarget) || (LockTarget == None)))
+							{
+								if (Level.NetMode != NM_Standalone)
+									MaintainLockTimer = default.MaintainLockTimer;
+								else
+									MaintainLockTimer = 0;
+								LockTarget = Target;
+							}
+							TargetMessage = msgLockLocked @ Int(TargetRange/16) @ msgRangeUnit;
+						break;
+					}
+				}
          		}
          		else
          		{
@@ -7565,8 +7648,10 @@ simulated function Tick(float deltaTime)
          		}
          		
          		if (LockTimer < 0)
+			{
             			LockTimer = 0;
-      		}
+			}
+		}
    	}
    	else
    	{
@@ -8004,24 +8089,29 @@ function LaserOff()
 	if ((bHasLaser) && (bLasing))
 	{
 		if (Emitter != None)
+		{
 			Emitter.TurnOff();
-		
+		}
 		bLasing = False;
 	}
 }
 
 function LaserToggle()
 {
-	if (VMDBufferPlayer(Owner) != None && VMDBufferPlayer(Owner).TaseDuration > 0) return;
+	if ((VMDBufferPlayer(Owner) != None) && (VMDBufferPlayer(Owner).TaseDuration > 0)) return;
 	
 	if (IsInState('Idle'))
 	{
 		if (bHasLaser)
 		{
 			if (bLasing)
+			{
 				LaserOff();
+			}
 			else
+			{
 				LaserOn();
+			}
 		}
 		//MADDERS, 12/1/21: Don't do this now. We have our own key for this, finally.
 		/*else if ((!bHasLaser) && (!bCanHaveLaser))
@@ -8173,7 +8263,9 @@ simulated function HandToHandAttack()
 			bFireFudge = false;
 			
 			if (DeusExPlayer(Owner) != None)
+			{
 				DeusExPlayer(Owner).UpdateBeltText(Self);
+			}
 		}
 	}
 	
@@ -8199,7 +8291,9 @@ simulated function OwnerHandToHandAttack()
 	local bool bOwnerIsPlayerPawn;
 	
 	if (!bOwnerWillNotify)
+	{
 		return;
+	}
 	
 	// The controlling animator should be the one to do the tracefire and projfire
 	if ((Level.NetMode != NM_Standalone) && (ScriptedPawn(Owner) == None))
@@ -8207,9 +8301,13 @@ simulated function OwnerHandToHandAttack()
 		bOwnerIsPlayerPawn = (DeusExPlayer(Owner) == DeusExPlayer(GetPlayerPawn()));
 
 		if ((Role < ROLE_Authority) && (bOwnerIsPlayerPawn))
+		{
 			ServerHandleNotify(bInstantHit, ProjectileClass, ProjectileSpeed, bWarnTarget);
+		}
 		else if (!bOwnerIsPlayerPawn)
+		{
 			return;
+		}
 	}
 	
 	//MADDERS, 7/27/25: Don't let dead or stunned dudes kill us with melee. It's bad gameplay.
@@ -8219,7 +8317,9 @@ simulated function OwnerHandToHandAttack()
 	}
 	
 	if (ScriptedPawn(Owner) != None)
+	{
 		ScriptedPawn(Owner).SetAttackAngle();
+	}
 	
 	if (bInstantHit)
 	{
@@ -8235,7 +8335,9 @@ simulated function OwnerHandToHandAttack()
 			}
 			
 			if (DeusExPlayer(Owner) != None)
+			{
 				DeusExPlayer(Owner).UpdateBeltText(Self);
+			}
 		}
 	}
 }
@@ -8391,13 +8493,15 @@ simulated function bool ClientFire( float value )
 	if (bHandToHand)
 	{
 		SimAmmoAmount = AmmoType.AmmoAmount - 1;
-
+		
 		bClientReadyToFire = False;
 		bInProcess = True;
 		GotoState('ClientFiring');
 		bPointing = True;
 		if ( PlayerPawn(Owner) != None )
+		{
 			PlayerPawn(Owner).PlayFiring();
+		}
 		PlaySelectiveFiring();
 		PlayFiringSound();
 	}
@@ -8458,8 +8562,10 @@ simulated function bool ClientFire( float value )
 					bClientReadyToFire = False;
 					bInProcess = False;
 					if ((AmmoType.AmmoAmount == 0) && (AmmoName != AmmoNames[0]))
+					{
 						CycleAmmo();
-
+					}
+					
 					ReloadAmmo();
 				}
 			}
@@ -8503,7 +8609,7 @@ function Fire(float Value)
 	if (Level.NetMode != NM_Standalone)  // Turn up the sounds a bit in mulitplayer
 	{
 		sndVolume = TransientSoundVolume * 2.0;
-		if (((DeusExPlayer(Owner) != None) && (DeusExPlayer(Owner).NintendoImmunityTimeLeft > 0.01)) || ((!bClientReady) && (!bListenClient)))
+		if ((DeusExPlayer(Owner) != None && DeusExPlayer(Owner).NintendoImmunityTimeLeft > 0.01) || (!bClientReady && !bListenClient))
 		{
 			if (DeusExPlayer(Owner) != None)
 			{
@@ -8515,10 +8621,11 @@ function Fire(float Value)
 			return;
 		}
 	}
+	
 	// check for surrounding environment
-	if ((EnviroEffective == ENVEFF_Air) || (EnviroEffective == ENVEFF_Vacuum) || (EnviroEffective == ENVEFF_AirVacuum))
+	if (EnviroEffective == ENVEFF_Air || EnviroEffective == ENVEFF_Vacuum || EnviroEffective == ENVEFF_AirVacuum)
 	{
-		if ((VMDIsWaterZone()) && (VMP != None) && (FiringSystemOperation != 1 || !VMDHasSkillAugment('TagTeamClosedWaterproof')))
+		if (VMDIsWaterZone() && VMP != None && (FiringSystemOperation != 1 || !VMDHasSkillAugment('TagTeamClosedWaterproof')))
 		{
 			if (Pawn(Owner) != None)
 			{
@@ -8546,32 +8653,41 @@ function Fire(float Value)
 				{
 					AmmoType.UseAmmo(1);
 				}
-				else return;
+				else
+				{
+					return;
+				}
 			}
 		}
 		if ((Level.NetMode != NM_Standalone) && (!bListenClient))
+		{
 			bClientReady = False;
+		}
 		bReadyToFire = False;
 		GotoState('NormalFire');
-		bPointing=True;
+		bPointing = True;
 		if (Owner.IsA('PlayerPawn'))
+		{
 			PlayerPawn(Owner).PlayFiring();
+		}
 		PlaySelectiveFiring();
 		PlayFiringSound();
 	}
 	// if we are a single-use weapon, then our ReloadCount is 0 and we don't use ammo
-	else if ((ClipCount < ReloadCount) || (ReloadCount == 0))
+	else if (ClipCount < ReloadCount || ReloadCount == 0)
 	{
-		if ((ReloadCount == 0) || AmmoType.UseAmmo(1))
+		if (ReloadCount == 0 || AmmoType.UseAmmo(1))
 		{
 			if ((Level.NetMode != NM_Standalone) && (!bListenClient))
+			{
 				bClientReady = False;
+			}
 			
 			ClipCount++;
 			bFiring = True;
 			bReadyToFire = False;
 			GotoState('NormalFire');
-			if ((Level.NetMode == NM_Standalone) || ((Owner.IsA('DeusExPlayer')) && (DeusExPlayer(Owner).PlayerIsListenClient())))
+			if (Level.NetMode == NM_Standalone || (Owner.IsA('DeusExPlayer') && DeusExPlayer(Owner).PlayerIsListenClient()))
 			{
 				if ((PlayerPawn(Owner) != None) && (!ShouldUseGP2()))		// shake us based on accuracy
 				{
@@ -8594,15 +8710,22 @@ function Fire(float Value)
 				ProjectileFire(ProjectileClass, ProjectileSpeed, bWarnTarget);
 			}
 			if (Owner.IsA('PlayerPawn'))
+			{
 				PlayerPawn(Owner).PlayFiring();
+			}
 			
 			// Don't play firing anim for 20mm
 			if (!VMDHasSelectiveFiringObjection())
+			{
 				PlaySelectiveFiring();
+			}
 			
 			PlayFiringSound();
+			
 			if ((Owner.bHidden) && (Level.Netmode != NM_Standalone))
+			{
 				CheckVisibility();
+			}
 		}
 		else
 		{
@@ -8613,12 +8736,14 @@ function Fire(float Value)
 	{
 		//MADDERS: Make sure we reload on dryfire, if we're an NPC.
 		if (ScriptedPawn(Owner) != None) ReloadAmmo();
-		VMDPlaySimSound( Misc1Sound, SLOT_None, sndVolume, 1024, VMDGetMiscPitch() );		// play dry fire sound
+		VMDPlaySimSound( Misc1Sound, SLOT_None, sndVolume, 1024, VMDGetMiscPitch());		// play dry fire sound
 	}
-
+	
 	// Update ammo count on object belt
 	if (DeusExPlayer(Owner) != None)
+	{
 		DeusExPlayer(Owner).UpdateBeltText(Self);
+	}
 }
 
 function ReadyToFire()
@@ -9099,24 +9224,34 @@ simulated function SimGenerateBullet()
 	{
 		if ((ClipCount < ReloadCount) && (ReloadCount != 0))
 		{
-			if ( AmmoType != None )
+			if (AmmoType != None)
+			{
 				AmmoType.SimUseAmmo();
+			}
 			
 			//MADDERS, 11/30/21: Increment recoil accordingly.
 			VMDIncreaseRecoilIndex();
 			
 			if ( bInstantHit )
+			{
 				TraceFire(currentAccuracy);
+			}
 			else
+			{
 				ProjectileFire(ProjectileClass, ProjectileSpeed, bWarnTarget);
-
+			}
+			
 			SimClipCount++;
-
-			if ( !Self.IsA('WeaponFlamethrower') )
+			
+			if (!Self.IsA('WeaponFlamethrower'))
+			{
 				ServerGenerateBullet();
+			}
 		}
 		else
+		{
 			GotoState('SimFinishFire');
+		}
 	}
 }
 
@@ -9148,15 +9283,21 @@ function GenerateBullet()
 		//MADDERS, 11/30/21: Increment recoil accordingly.
 		VMDIncreaseRecoilIndex();
 		
-		if ( bInstantHit )
+		if (bInstantHit)
+		{
 			TraceFire(currentAccuracy);
+		}
 		else
+		{
 			ProjectileFire(ProjectileClass, ProjectileSpeed, bWarnTarget);
-
+		}
+		
 		ClipCount++;
 	}
 	else
+	{
 		GotoState('FinishFire');
+	}
 }
 
 function PlayLandingSound()
@@ -9261,11 +9402,7 @@ simulated function vector CalcDrawOffset()
 		
 		if ((VMP != None) && (VMP.bUseDynamicCamera))
 		{
-			AddGap = 5;
-			AddGap *= (VMP.CollisionRadius / VMP.Default.CollisionRadius);
-			
-			AddVect = Vector(VMP.ViewRotation) * AddGap;
-			AddVect.Z = 0;
+			//AddVect = VMP.VMDGetDynamicCameraOffset();
 			
 			DrawOffset += AddVect;
 		}
@@ -9646,6 +9783,7 @@ simulated function Projectile ProjectileFire(class<projectile> ProjClass, float 
 		}
 
 	}
+	
 	return proj;
 }
 
@@ -10193,7 +10331,7 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 	local float OldScoutThresh, UsePitch;
 	
 	if (Other != None)
-	{		
+	{
 		if ((VMDBufferDeco(Other) != None) && (DeusExPlayer(Owner) != None))
 		{
 			VMDBufferDeco(Other).bEverNotFrobbed = false;
@@ -10353,7 +10491,7 @@ simulated function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNo
 					}
 				}
 			}
-			if ((Other == Level) || (Other.IsA('Mover')))
+			if (Other == Level || Other.IsA('Mover'))
 			{
 				//MADDERS, 4/15/21: Not ideal, but reveal this mover with 3rd party means.
 				if (Other.IsA('CBreakableGlass'))
@@ -10532,7 +10670,21 @@ simulated function IdleFunction()
 
 simulated function SimFinish()
 {
-	local bool bRefireSemiauto;
+	local bool bRefireSemiauto, FlagRefireRequested;
+	local DeusExPlayer DXP;
+	local DeusExRootWindow DXRW;
+	local Pawn TPawn;
+	local PlayerPawn TPlayer;
+	local VMDBufferPlayer VMP;
+	
+	TPawn = Pawn(Owner);
+	TPlayer = PlayerPawn(Owner);
+	DXP = DeusExPlayer(Owner);
+	if (DXP != None)
+	{
+		DXRW = DeusExRootWindow(DXP.RootWindow);
+	}
+	VMP = VMDBufferPlayer(Owner);
 	
 	ServerGotoFinishFire();
 	
@@ -10546,9 +10698,11 @@ simulated function SimFinish()
 	}
 	
 	if (bHasMuzzleFlash)
+	{
 		EraseMuzzleFlashTexture();
+	}
 	
-	if ((Owner.IsA('DeusExPlayer')) && (DeusExPlayer(Owner).bAutoReload|| VMDIsWeaponName("Hideagun")))
+	if (DXP != None && (DXP.bAutoReload || VMDIsWeaponName("Hideagun")))
 	{
 		if ((SimClipCount >= ReloadCount) && (CanReload()))
 		{
@@ -10556,51 +10710,104 @@ simulated function SimFinish()
 			bClientReadyToFire = False;
 			bInProcess = False;
 			if ((AmmoType.AmmoAmount == 0) && (AmmoName != AmmoNames[0]))
+			{
 				CycleAmmo();
+			}
 			ReloadAmmo();
 		}
 	}
 	
-	if (Pawn(Owner) == None)
+	if (TPawn == None)
 	{
 		GotoState('SimIdle');
 		return;
 	}
-	if (PlayerPawn(Owner) == None)
+	if (TPlayer == None)
 	{
-		if ((Pawn(Owner).bFire != 0) && (FRand() < RefireRate))
+		if ((TPawn.bFire != 0) && (FRand() < RefireRate))
+		{
 			ClientReFire(0);
+		}
 		else
+		{
 			GotoState('SimIdle');
+		}
 		return;
 	}
 	
 	//MADDERS: Config preference for refiring.
-	if (VMDBufferPlayer(Owner) != None)
+	if (VMP != None)
 	{
-		bRefireSemiauto = VMDBufferPlayer(Owner).bRefireSemiauto;
+		bRefireSemiauto = VMP.bRefireSemiauto;
 	}
 	
-	if ((Pawn(Owner).bFire != 0) && (((!bSemiautoTrigger) && (!bBurstFire) ) || bRefireSemiAuto))
+	if (!bHandToHand || !bInstantHit)
 	{
-		ClientReFire(0);
+		if ((bDualWieldSlave) && (VMP != None) && (Abs(VMP.ToggleScopeQueueTime - Level.TimeSeconds) < ShotQueueWindow))
+		{
+			FlagRefireRequested = True;
+			VMP.ToggleScopeQueueTime = -1;
+		}
+		else if ((!bDualWieldSlave) && (VMP != None) && (Abs(VMP.FireQueueTime - Level.TimeSeconds) < ShotQueueWindow))
+		{
+			FlagRefireRequested = True;
+			VMP.FireQueueTime = -1;
+		}
 	}
-	else
+	
+	if ((!bSemiautoTrigger && !bBurstFire) || bRefireSemiAuto || FlagRefireRequested)
 	{
-		GotoState('SimIdle');
+		if (!bDualWieldSlave)
+		{
+			if (TPawn.bFire != 0 || FlagRefireRequested)
+			{
+				ClientRefire(0);
+				return;
+			}
+		}
+		else if (FlagRefireRequested)
+		{
+			ClientRefire(0);
+			return;
+		}
+		else if ((DXRW != None) && (DXRW.ReadableKeyIsDown('Scope')))
+		{
+			ClientRefire(0);
+			return;
+		}
 	}
+	
+	GotoState('SimIdle');
 }
 
 // Finish a firing sequence (ripped off and modified from Engine\Weapon.uc)
 function Finish()
 {
-	local bool bRefireSemiauto, bHandToHandObjection;
+	local bool bRefireSemiauto, bHandToHandObjection, FlagRefireRequested;
+	local DeusExPlayer DXP;
+	local DeusExRootWindow DXRW;
+	local Pawn TPawn;
+	local PlayerPawn TPlayer;
+	local VMDBufferPlayer VMP;
+	
+	TPawn = Pawn(Owner);
+	TPlayer = PlayerPawn(Owner);
+	DXP = DeusExPlayer(Owner);
+	if (DXP != None)
+	{
+		DXRW = DeusExRootWindow(DXP.RootWindow);
+	}
+	VMP = VMDBufferPlayer(Owner);
 	
 	if (Level.NetMode != NM_Standalone)
+	{
 		ReadyClientToFire(True);
+	}
 	
 	if (bHasMuzzleFlash)
+	{
 		EraseMuzzleFlashTexture();
+	}
 	
 	if (bChangeWeapon)
 	{
@@ -10608,59 +10815,102 @@ function Finish()
 		return;
 	}
 	
-	if ((Level.NetMode != NM_Standalone) && IsInState('Active'))
+	if ((Level.NetMode != NM_Standalone) && (IsInState('Active')))
 	{
 		GotoState('Idle');
 		return;
 	}
 	
-	if (Pawn(Owner) == None)
+	if (TPawn == None)
 	{
 		GotoState('Idle');
 		return;
 	}
-	if ( PlayerPawn(Owner) == None )
+	if (TPlayer == None)
 	{
 		//bFireMem = false;
 		//bAltFireMem = false;
-		if (((AmmoType == None) || (AmmoType.AmmoAmount <= 0)) && (ReloadCount != 0))
+		if ((AmmoType == None || AmmoType.AmmoAmount <= 0) && ReloadCount != 0)
 		{
-			Pawn(Owner).StopFiring();
-			Pawn(Owner).SwitchToBestWeapon();
+			TPawn.StopFiring();
+			TPawn.SwitchToBestWeapon();
 		}
-		else if ((Pawn(Owner).bFire != 0) && (FRand() < RefireRate))
+		else if ((TPawn.bFire != 0) && (FRand() < RefireRate))
+		{
 			Global.Fire(0);
-		else if ((Pawn(Owner).bAltFire != 0) && (FRand() < AltRefireRate))
-			Global.AltFire(0);	
+		}
+		else if ((TPawn.bAltFire != 0) && (FRand() < AltRefireRate))
+		{
+			Global.AltFire(0);
+		}
 		else 
 		{
-			Pawn(Owner).StopFiring();
+			TPawn.StopFiring();
 			GotoState('Idle');
 		}
 		return;
 	}
 	
-	if (( Level.NetMode == NM_DedicatedServer ) || ((Level.NetMode == NM_ListenServer) && (Owner.IsA('DeusExPlayer')) && (!DeusExPlayer(Owner).PlayerIsListenClient())))
+	if (Level.NetMode == NM_DedicatedServer || (Level.NetMode == NM_ListenServer && DXP != None && !DXP.PlayerIsListenClient()))
 	{
 		GotoState('Idle');
 		return;
 	}
 	
 	//MADDERS: Config preference for refiring.
-	if (VMDBufferPlayer(Owner) != None)
+	if (VMP != None)
 	{
-		bRefireSemiauto = VMDBufferPlayer(Owner).bRefireSemiauto;
+		bRefireSemiauto = VMP.bRefireSemiauto;
 	}
-	bHandToHandObjection = (!(!bHandToHand || !bInstantHit || !bRefireSemiauto));
+	bHandToHandObjection = !(!bHandToHand || !bInstantHit || !bRefireSemiauto);
 	
-	if (((AmmoType == None) || (ClipCount >= ReloadCount) || ((AmmoType.AmmoAmount <= 0) && (!bHandToHandObjection))) || (Pawn(Owner).Weapon != self))
+	if ((AmmoType == None || ClipCount >= ReloadCount || (AmmoType.AmmoAmount <= 0 && !bHandToHandObjection)) || TPawn.Weapon != Self)
+	{
 		GotoState('Idle');
-	else if ((Pawn(Owner).bFire != 0) && (((!bSemiautoTrigger) && (!bBurstFire)) || bRefireSemiauto)) // /*bFireMem ||*/ 
-		Global.Fire(0);
-	else if (Pawn(Owner).bAltFire != 0)  // /*bAltFireMem ||*/ 
-		Global.AltFire(0);
-	else 
-		GotoState('Idle');
+	}
+	
+	if (!bHandToHand || !bInstantHit)
+	{
+		if ((bDualWieldSlave) && (VMP != None) && (Abs(VMP.ToggleScopeQueueTime - Level.TimeSeconds) < ShotQueueWindow))
+		{
+			FlagRefireRequested = True;
+			VMP.ToggleScopeQueueTime = -1;
+		}
+		else if ((!bDualWieldSlave) && (VMP != None) && (Abs(VMP.FireQueueTime - Level.TimeSeconds) < ShotQueueWindow))
+		{
+			FlagRefireRequested = True;
+			VMP.FireQueueTime = -1;
+		}
+	}
+	
+	if ((!bSemiautoTrigger && !bBurstFire) || bRefireSemiAuto || FlagRefireRequested)
+	{
+		if (!bDualWieldSlave)
+		{
+			if (TPawn.bFire != 0 || FlagRefireRequested)
+			{
+				Global.Fire(0);
+				return;
+			}
+			else if (TPawn.bAltFire != 0)
+			{
+				Global.AltFire(0);
+				return;
+			}
+		}
+		else if (FlagRefireRequested)
+		{
+			Global.Fire(0);
+			return;
+		}
+		else if ((DXRW != None) && (DXRW.ReadableKeyIsDown('Scope')))
+		{
+			Global.Fire(0);
+			return;
+		}
+	}
+	
+	GotoState('Idle');
 }
 
 // ----------------------------------------------------------------------
@@ -10669,32 +10919,27 @@ function Finish()
 
 simulated function bool UpdateInfo(Object winObject)
 {
-	local PersonaInventoryInfoWindow winInfo;
-	local string str;
-	local int i, TReloadCount, TCount;
-	local float mod, ARM, dmg;
-	local bool bHasAmmo;
-	local bool bAmmoAvailable;
-	local class<DeusExAmmo> ammoClass;
+	local bool bHasAmmo, bAmmoAvailable, FlagHasAmmo;
+	local int i, TReloadCount, TCount, ammoAmount, TNumProj, TNumMods, TEff, TMetric;
+	local float mod, ARM, dmg, CustomMult;
+	local string str, TStr;
+	local Ammo weaponAmmo, TAmmo;
 	local Pawn P;
-	local Ammo weaponAmmo;
-	local int ammoAmount, TNumProj, TNumMods;
-	local string TStr;
+	local PersonaInventoryInfoWindow winInfo;
+	local class<DeusExAmmo> ammoClass;
 	
-	//MADDERS: Redundant, but I'm lazy and thus playing it safe.
-	local Ammo TAmmo;
-	local bool FlagHasAmmo;
-	local int TEff, TMetric;
-	local float CustomMult;
-
 	P = Pawn(Owner);
 	if (P == None)
+	{
 		return False;
-
+	}
+	
 	winInfo = PersonaInventoryInfoWindow(winObject);
 	if (winInfo == None)
+	{
 		return False;
-
+	}
+	
 	winInfo.SetTitle(VMDGetItemName());
 	winInfo.SetText(msgInfoWeaponStats);
 	winInfo.AddLine();
@@ -10763,20 +11008,28 @@ simulated function bool UpdateInfo(Object winObject)
 			bAmmoAvailable = True;
 		}
 	}
-
+	
 	// Only draw another line if we actually displayed ammo.
 	if (bAmmoAvailable)
+	{
 		winInfo.AddLine();	
-
+	}
+	
 	// Ammo loaded
 	if ((AmmoName != class'AmmoNone') && (!bHandToHand) && (ReloadCount != 0))
+	{
 		winInfo.AddAmmoLoadedItem(msgInfoAmmoLoaded, AmmoType.itemName);
-
+	}
+	
 	// ammo info
 	if ((AmmoName == class'AmmoNone') || bHandToHand || (ReloadCount == 0))
+	{
 		str = msgInfoNA;
+	}
 	else
+	{
 		str = AmmoName.Default.ItemName;
+	}
 	
 	for (i=0; i<ArrayCount(AmmoNames); i++)
 	{
@@ -10880,13 +11133,13 @@ simulated function bool UpdateInfo(Object winObject)
 	}
 
 	// clip size
-	if ((Default.ReloadCount == 0) || bHandToHand)
+	if (Default.ReloadCount == 0 || bHandToHand)
 	{
 		str = msgInfoNA;
 	}
 	else
 	{
-		if ( Level.NetMode != NM_Standalone )
+		if (Level.NetMode != NM_Standalone)
 		{
 			str = Default.mpReloadCount @ msgInfoRounds;
 		}
@@ -10927,7 +11180,7 @@ simulated function bool UpdateInfo(Object winObject)
 	}
 	
 	winInfo.AddInfoItem(msgInfoReload, str, HasReloadMod());
-
+	
 	// rate of fire
 	if ((Default.ReloadCount == 0) || bHandToHand)
 	{
@@ -10941,11 +11194,15 @@ simulated function bool UpdateInfo(Object winObject)
 			str = msgInfoAuto;
 		else
 			str = msgInfoSingle;
-
+		
 		if ((AmmoType != class'AmmoNone') && (!bHandToHand) && (ReloadCount != 0))
+		{
 			str = str $ "," @ VMDFormatFloatString(1.0/Default.ShotTime, 0.1, "ROF Gun") @ msgInfoRounds$msgInfoPerSec;
+		}
 		else
+		{
 			str = str $ "," @ VMDFormatFloatString(1.0/Default.ShotTime, 0.1, "ROF Melee") @ msgInfoRoundsPerSec;
+		}
 	}
 	winInfo.AddInfoItem(msgInfoROF, str);
 	
@@ -10962,8 +11219,8 @@ simulated function bool UpdateInfo(Object winObject)
 				Str = Str$","@ModeNames[i];
 			}
 		}
+		winInfo.AddInfoItem(FiringModesLabel, str);
 	}
-	winInfo.AddInfoItem(FiringModesLabel, str);
 	
 	// base accuracy (2.0 = 0%, 0.0 = 100%)
 	if ( Level.NetMode != NM_Standalone )
@@ -11031,16 +11288,22 @@ simulated function bool UpdateInfo(Object winObject)
 	
 	// max range
 	if (bHandToHand)
+	{
 		str = msgInfoNA;
+	}
 	else
 	{
-		if ( Level.NetMode != NM_Standalone )
+		if (Level.NetMode != NM_Standalone)
+		{
 			str = VMDFormatFloatString(Default.mpMaxRange/16.0, 1.0, "Max Range MP") @ msgRangeUnit;
+		}
 		else
+		{
 			str = VMDFormatFloatString(Default.MaxRange/16.0, 1.0, "Max Range SP") @ msgRangeUnit;
+		}
 	}
 	winInfo.AddInfoItem(msgInfoMaxRange, str);
-
+	
 	if (FiringSystemOperation == 1) winInfo.AddInfoItem(FiringSystemLabel, ClosedSystemDesc, false);
 	else if (FiringSystemOperation == 2) winInfo.AddInfoItem(FiringSystemLabel, OpenSystemDesc, false);
 	
@@ -11048,10 +11311,10 @@ simulated function bool UpdateInfo(Object winObject)
 	{
 		WinInfo.AddInfoItem(GrimeLevelLabel, GrimeLevelDesc[VMDGetGrimeLevel()], false);
 	}	
-
+	
 	// mass
 	winInfo.AddInfoItem(msgInfoMass, VMDFormatFloatString(Default.Mass, 1.0, "Mass") @ msgMassUnit);
-
+	
 	// laser mod
 	if (bCanHaveLaser)
 	{
@@ -11065,7 +11328,7 @@ simulated function bool UpdateInfo(Object winObject)
 		str = msgInfoNA;
 	}
 	winInfo.AddInfoItem(msgInfoLaser, str, bCanHaveLaser && bHasLaser && (Default.bHasLaser != bHasLaser));
-
+	
 	// scope mod
 	if (bCanHaveScope)
 	{
@@ -11079,7 +11342,7 @@ simulated function bool UpdateInfo(Object winObject)
 		str = msgInfoNA;
 	}
 	winInfo.AddInfoItem(msgInfoScope, str, bCanHaveScope && bHasScope && (Default.bHasScope != bHasScope));
-
+	
 	// silencer mod
 	if (bCanHaveSilencer)
 	{
@@ -11183,7 +11446,7 @@ simulated function bool UpdateInfo(Object winObject)
 	
 	winInfo.AddLine();
 	winInfo.SetText(Description);
-
+	
 	// If this weapon has ammo info, display it here
 	if (ammoClass != None)
 	{
@@ -11209,17 +11472,25 @@ simulated function UpdateAmmoInfo(Object winObject, Class<DeusExAmmo> ammoClass)
 
 	winInfo = PersonaInventoryInfoWindow(winObject);
 	if (winInfo == None)
+	{
 		return;
-
+	}
+	
 	// Ammo loaded
 	if ((AmmoName != class'AmmoNone') && (!bHandToHand) && (ReloadCount != 0))
+	{
 		winInfo.UpdateAmmoLoaded(AmmoType.itemName);
-
+	}
+	
 	// ammo info
 	if ((AmmoName == class'AmmoNone') || bHandToHand || (ReloadCount == 0))
+	{
 		str = msgInfoNA;
+	}
 	else
+	{
 		str = AmmoName.Default.ItemName;
+	}
 	
 	P = DeusExPlayer(Owner);
 	for (i=0; i<ArrayCount(AmmoNames); i++)
@@ -11235,12 +11506,14 @@ simulated function UpdateAmmoInfo(Object winObject, Class<DeusExAmmo> ammoClass)
 			}
 		}
 	}
-
+	
 	winInfo.UpdateAmmoTypes(str);
-
+	
 	// If this weapon has ammo info, display it here
 	if (ammoClass != None)
+	{
 		winInfo.UpdateAmmoDescription(ammoClass.Default.ItemName $ "|n" $ ammoClass.Default.description);
+	}
 }
 
 // ----------------------------------------------------------------------
@@ -11253,10 +11526,14 @@ simulated final function String BuildPercentString(Float value)
 
 	str = String(Int(Abs(value * 100.0)));
 	if (value < 0.0)
+	{
 		str = "-" $ str;
+	}
 	else
+	{
 		str = "+" $ str;
-
+	}
+	
 	return ("(" $ str $ "%)");
 }
 
@@ -11356,6 +11633,7 @@ simulated function bool HasMaxReloadMod()
 			SkillAugmentMod = 0.2 * int(!VMDHasSkillAugment('RifleModding'));
 		break;
 	}
+	
 	
 	return (ModReloadTime <= (-0.5 + SkillAugmentMod));
 }
@@ -11530,7 +11808,7 @@ state NormalFire
 		local bool FlagCanRefire;
 		
 		// Transcended - Keep firing if melee
-		if (bAutomatic || ((AmmoType != None) && (AmmoType.IsA('AmmoNone')) && (bHandToHand)))
+		if (bAutomatic || (AmmoType != None && AmmoType.IsA('AmmoNone') && bHandToHand))
 		{
 			FlagCanRefire = true;
 			if (Pawn(Owner) == None || Pawn(Owner).bFire == 0) FlagCanRefire = false;
@@ -11540,22 +11818,32 @@ state NormalFire
 			if (FlagCanRefire)
 			{
 				if (PlayerPawn(Owner) != None)
+				{
 					Global.Fire(0);
-				else 
+				}
+				else
+				{
 					GotoState('FinishFire');
+				}
 			}
-			else 
+			else
+			{
 				GotoState('FinishFire');
+			}
 		}
 		else
 		{
 			// if we are a thrown weapon and we run out of ammo, destroy the weapon
 			if ((bHandToHand) && (ReloadCount > 0) && (AmmoType != None) && (AmmoType.AmmoAmount <= 0))
 			{
-				if(bZoomed)
+				if (bZoomed)
+				{
 					ScopeOff();
-				if(bHasLaser)
+				}
+				if (bHasLaser)
+				{
 					LaserOff();
+				}
 				
 				VMDDestroyOnFinishHook();
 				Destroy();
@@ -11656,11 +11944,17 @@ state NormalFire
 	 	
 		//MADDERS: Swooce on in with that reload, and make ps20's smooth to operate.
 		if ((WeaponHideaGun(Self) != None) && (Owner != None))
+		{
 			ReloadAmmo();
+		}
 	 	else if (DeusExPlayer(Owner) != None)
-	  		if ((ClipCount >= ReloadCount) && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun")) && (ReloadCount > 0)) ReloadAmmo();
+		{
+			if (ClipCount >= ReloadCount && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun")) && ReloadCount > 0) ReloadAmmo();
+		}
 	 	else if (ScriptedPawn(Owner) != None)
+		{
 	  		if ((ClipCount >= ReloadCount) && (ReloadCount > 0)) ReloadAmmo();
+		}
 	}
 	function SubstituteOnBelt()
 	{
@@ -11736,7 +12030,9 @@ Begin:
 					// auto switch ammo if we're out of ammo and
 					// we're not using the primary ammo
 					if ((AmmoType.AmmoAmount == 0) && (AmmoName != AmmoNames[0]))
+					{
 						CycleAmmo();
+					}
 					ReloadAmmo();
 				}
 				else
@@ -11773,17 +12069,21 @@ Begin:
 		else
 		{
 			if (bHasMuzzleFlash)
+			{
 				EraseMuzzleFlashTexture();
+			}
 			GotoState('Idle');
 		}
 	}
-	if ((bAutomatic) && (( Level.NetMode == NM_DedicatedServer ) || ((Level.NetMode == NM_ListenServer) && Owner.IsA('DeusExPlayer') && (!DeusExPlayer(Owner).PlayerIsListenClient()))))
+	if (bAutomatic && (Level.NetMode == NM_DedicatedServer || (Level.NetMode == NM_ListenServer && Owner.IsA('DeusExPlayer') && !DeusExPlayer(Owner).PlayerIsListenClient())))
+	{
 		GotoState('Idle');
+	}
 	
 	Sleep(GetShotTime());
 	if (bAutomatic)
 	{
-		GenerateBullet();	// In multiplayer bullets are generated by the client which will let the server know when
+		GenerateBullet(); // In multiplayer bullets are generated by the client which will let the server know when
 		Goto('Begin');
 	}
 	bFiring = False;
@@ -11807,7 +12107,9 @@ Begin:
 	if ((ReloadCount == 0) && (!bHandToHand))
 	{
 		if (DeusExPlayer(Owner) != None)
+		{
 			DeusExPlayer(Owner).RemoveItemFromSlot(Self);   // remove it from the inventory grid
+		}
 		
 		VMDDestroyOnFinishHook();
 		Destroy();
@@ -11829,7 +12131,9 @@ RunBolt:
 	
 	bWasZoomed = bZoomed;
 	if (bWasZoomed)
+	{
 		ScopeOff();
+	}
 	
 	//MADDERS: For use in the plus bow.
 	if ((bPumpAction) && (PumpPurpose != 2))
@@ -11865,7 +12169,9 @@ RunBolt:
 	 	FinishAnim();
 	}
 	if (bWasZoomed)
+	{
 		ScopeOn();
+	}
 	
 	GoTo('Done');
 	
@@ -12067,7 +12373,7 @@ Begin:
 				
 				if (HasAnim('Reload')) LoopAnim('Reload', VMDGetCorrectReloadRate(1.0) );
 				Sleep(GetReloadTime());
-				Owner.PlaySound(AltFireSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// AltFireSound is reloadend
+				Owner.PlaySound(AltFireSound, SLOT_None,,, 1024, VMDGetMiscPitch()); // AltFireSound is reloadend
 				if (HasAnim('ReloadEnd')) PlayAnim('ReloadEnd', VMDGetCorrectReloadRate(1.0) );
 				FinishAnim();
 				NotifyOwner(False);
@@ -12096,9 +12402,11 @@ Begin:
 			{
 				bWasZoomed = bZoomed;
 				if (bWasZoomed)
+				{
 					ScopeOff();
+				}
 				
-				Owner.PlaySound(CockingSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// CockingSound is reloadbegin
+				Owner.PlaySound(CockingSound, SLOT_None,,, 1024, VMDGetMiscPitch()); // CockingSound is reloadbegin
 				if (HasAnim('ReloadBegin')) PlayAnim('ReloadBegin', VMDGetCorrectReloadRate(1.0) );
 				NotifyOwner(True);
 				FinishAnim();
@@ -12136,7 +12444,7 @@ Begin:
 				
 				if (VMDOwnerNotDead())
 				{
-					Owner.PlaySound(AltFireSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// AltFireSound is reloadend
+					Owner.PlaySound(AltFireSound, SLOT_None,,, 1024, VMDGetMiscPitch()); // AltFireSound is reloadend
 				}
 				if (HasAnim('ReloadEnd')) PlayAnim('ReloadEnd', VMDGetCorrectReloadRate(1.0) );
 				FinishAnim();
@@ -12148,7 +12456,7 @@ Begin:
 					if (VMDOwnerNotDead())
 					{
 				 		SawedOffCockSound();
-				 		Owner.PlaySound(CockingSound, SLOT_None,,, 1024, VMDGetMiscPitch());		// CockingSound is reloadbegin
+				 		Owner.PlaySound(CockingSound, SLOT_None,,, 1024, VMDGetMiscPitch()); // CockingSound is reloadbegin
 					}
 				 	PlayAnim('Shoot', VMDGetCorrectPumpRate(1.0), 0.1); //VMDGetCorrectAnimRate(1.0, False)
 				 	AnimFrame = PumpStart;
@@ -12194,7 +12502,7 @@ simulated state ClientFiring
 		local bool FlagCanRefire;
 		
 		bInProcess = False;
-
+		
 		if (bAutomatic || ((AmmoType != None) && (AmmoType.IsA('AmmoNone')) && (bHandToHand)))
 		{
 			FlagCanRefire = true;
@@ -12264,7 +12572,12 @@ simulated state ClientFiring
 	 	Super.EndState();
 	 
 	 	if (DeusExPlayer(Owner) != None)
-	  		if ((ClipCount >= ReloadCount) && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun")) && (ReloadCount > 0)) GoToState('DelayedReload', 'Begin');
+		{
+	  		if (ClipCount >= ReloadCount && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun")) && ReloadCount > 0)
+			{
+				GoToState('DelayedReload', 'Begin');
+			}
+		}
 	}
 Begin:
 	if ((ClipCount >= ReloadCount) && (ReloadCount != 0))
@@ -12284,16 +12597,17 @@ Begin:
 				{
 					bClientReadyToFire = False;
 					bInProcess = False;
-
-
+					
 					if (VMDIsShooting())
 					{
-					 FinishAnim();
+						FinishAnim();
 					}
-
+					
 					if ((AmmoType.AmmoAmount == 0) && (AmmoName != AmmoNames[0]))
+					{
 						CycleAmmo();
-
+					}
+					
 					GoToState('DelayedReload', 'Begin');
 					//ReloadAmmo();
 					//GotoState('SimQuickFinish');
@@ -12581,7 +12895,7 @@ state FlameThrowerOn
 		}
 	}
 Begin:
-	if ( (DeusExPlayer(Owner).Health > 0) && bFlameOn && (ClipCount < ReloadCount))
+	if ((DeusExPlayer(Owner).Health > 0) && (bFlameOn) && (ClipCount < ReloadCount))
 	{
 		if (( flameShotCount == 0 ) && (Owner != None))
 		{
@@ -12656,7 +12970,7 @@ Begin:
 	// reload the weapon if it's empty and autoreload is true
 	if ((ClipCount >= ReloadCount) && (ReloadCount != 0))
 	{
-		if (Owner.IsA('ScriptedPawn') || ( DeusExPlayer(Owner) != None && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun")) ))
+		if (Owner.IsA('ScriptedPawn') || (DeusExPlayer(Owner) != None && (DeusExPlayer(Owner).bAutoReload || VMDIsWeaponName("Hideagun"))))
 		{
 			if (!bDualWieldSlave || DualWieldPartner == None || DualWieldPartner.ClipCount < DualWieldPartner.Reloadcount)
 			{
@@ -12929,6 +13243,7 @@ defaultproperties
      MeleeAnimRates(2)=1.000000
      MoverDamageMult=1.000000
      DisarmChanceMult=1.000000
+     ShotQueueWindow=0.250000
      
      FiringSystemOperation=0
      FiringSystemLabel="Part Style:"
