@@ -125,7 +125,7 @@ function Frob(Actor Frobber, Inventory frobWith)
 			{
 				if (PropName ~= "bUseGunplayVersionTwo")
 				{
-					VMP.UpdateItemRefsualGP2();
+					VMP.UpdateItemRefusalGP2();
 				}
 				VMP.ShowHUD(True);
 			}
